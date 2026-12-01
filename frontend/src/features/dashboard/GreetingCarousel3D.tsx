@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { cn } from "@/utils/cn";
 import { GraduationCap3D } from "./GraduationCap3D";
-import { Backpack3D, Book3D, Globe3D, Pencil3D, Star3D } from "./GreetingIcons3D";
+import { Backpack3D, Book3D, Calendar3D, Globe3D, Star3D } from "./GreetingIcons3D";
 
-const ICONS = [GraduationCap3D, Book3D, Backpack3D, Globe3D, Star3D, Pencil3D];
+const ICONS = [GraduationCap3D, Book3D, Backpack3D, Globe3D, Star3D, Calendar3D];
 const DELAY = 5000;
 
 export function GreetingCarousel3D({ className }: { className?: string }) {
