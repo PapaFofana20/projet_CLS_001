@@ -9,7 +9,7 @@ import { todayIso } from "@/data/school";
 import type { SessionUser } from "@/types";
 import { formatLongDate } from "@/utils/format";
 import { ROLE_LABELS } from "@/utils/permissions";
-import { Avatar } from "@/components/ui/Brand";
+import { ProfileAvatar } from "@/components/ui/Brand";
 import { ContextSwitcher } from "@/components/ui/ContextSwitcher";
 import { Icon } from "@/components/ui/Icon";
 import { ConfirmDialog } from "@/components/ui/Modal";
@@ -58,7 +58,7 @@ export function Topbar({ user, onMenu }: { user: SessionUser; onMenu: () => void
           {user.role === "parent" && <ChildSwitcher id="child-desktop" className="hidden w-52 md:block" />}
           <div className="relative" ref={ref}>
             <button type="button" onClick={() => setMenu((m) => !m)} aria-haspopup="menu" aria-expanded={menu} className="flex min-h-11 items-center gap-3 rounded-full bg-white py-1 pl-1 pr-1 shadow-card sm:pr-4">
-              <Avatar name={fullName} size={36} />
+              <ProfileAvatar size={36} />
               <span className="hidden text-left sm:block">
                 <span className="block text-sm font-bold leading-tight text-ink">{fullName}</span>
                 <span className="block text-xs text-neutral-500">{ROLE_LABELS[user.role]}</span>

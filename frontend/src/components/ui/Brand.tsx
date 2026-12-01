@@ -1,5 +1,6 @@
 // Logo, avatar et petites marques visuelles de l'application.
 import { Link } from "react-router-dom";
+import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/utils/cn";
 import { initialsGrapheme } from "@/utils/format";
 
@@ -41,6 +42,16 @@ export function Avatar({ name, size = 40, className }: { name: string; size?: nu
   return (
     <span aria-hidden="true" style={{ width: size, height: size, fontSize: size * 0.36 }} className={cn("inline-grid shrink-0 place-items-center rounded-full bg-lime font-bold text-forest", className)}>
       {letters}
+    </span>
+  );
+}
+
+// Avatar de profil dans l'en-tête : fond lime et silhouette vert foncé,
+// à la place des initiales. La taille suit celle du bouton qui le contient.
+export function ProfileAvatar({ size = 36, className }: { size?: number; className?: string }) {
+  return (
+    <span aria-hidden="true" style={{ width: size, height: size }} className={cn("inline-grid shrink-0 place-items-center rounded-full bg-lime text-forest", className)}>
+      <Icon name="person" size={Math.round(size * 0.6)} fill />
     </span>
   );
 }

@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { AdminAgent } from "@/types";
+import { ProfileAvatar } from "@/components/ui/Brand";
 import { Icon } from "@/components/ui/Icon";
 import { ConfirmDialog } from "@/components/ui/Modal";
 import { usePlatformStatus } from "@/context/PlatformContext";
@@ -37,9 +38,7 @@ export function AdminTopbar({ agent, onMenu, onLogout }: { agent: AdminAgent; on
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
           <div className="relative" ref={ref}>
             <button type="button" onClick={() => setMenu((m) => !m)} aria-haspopup="menu" aria-expanded={menu} className="flex min-h-11 items-center gap-3 rounded-full bg-white py-1 pl-1 pr-1 shadow-card sm:pr-4">
-              <span className="grid size-8 place-items-center rounded-full bg-lime text-xs font-bold text-forest">
-                {agent.matricule.slice(-2)}
-              </span>
+              <ProfileAvatar size={32} />
               <span className="hidden text-left sm:block">
                 <span className="block text-sm font-bold leading-tight text-ink">{fullName}</span>
                 <span className="block text-xs text-neutral-500">{agent.role} · {agent.matricule}</span>
