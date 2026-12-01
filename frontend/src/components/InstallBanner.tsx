@@ -1,4 +1,6 @@
-// Bandeau d'installation PWA : prompt natif sur Chrome/Edge, instructions sur iOS.
+// Bandeau d'installation PWA : même icône que l'onglet du navigateur, une
+// phrase courte et un seul bouton vert fluo au texte vert foncé.
+import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -9,6 +11,7 @@ import { cn } from "@/utils/cn";
 export function InstallBanner() {
   const { mode, dismiss } = useInstallPrompt();
   const { pathname } = useLocation();
+  const [iosHelp, setIosHelp] = useState(false);
 
   if (mode === "none") return null;
 
@@ -19,29 +22,24 @@ export function InstallBanner() {
     <aside
       aria-label="Installer Classora"
       className={cn(
-        "no-print toast-enter fixed inset-x-4 z-[60] mx-auto flex max-w-md items-start gap-3 rounded-3xl border border-forest/10 bg-white p-3.5 shadow-soft",
+        "no-print toast-enter fixed inset-x-4 z-[60] mx-auto flex max-w-sm items-center gap-3 rounded-3xl border border-forest/10 bg-white p-3.5 shadow-soft",
         aboveNav ? "bottom-[calc(7rem+env(safe-area-inset-bottom))]" : "bottom-[max(1rem,env(safe-area-inset-bottom))] md:bottom-6",
       )}
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-lime text-forest">
-        <Icon name="download" className="text-[22px]" />
-      </span>
+      <img src="/favicon.svg?v=2" alt="" className="size-11 shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold text-ink">Installer Classora</p>
-        <p className="mt-0.5 text-xs leading-relaxed text-neutral-600">
-          {mode === "ios"
-            ? "Appuyez sur Partager, puis sur « Sur l'écran d'accueil » pour l'ajouter à votre téléphone."
-            : "Gardez Classora à portée de main, directement depuis votre menu d'applications."}
+        <p className="text-sm font-semibold leading-snug text-forest">
+          {mode === "ios" && iosHelp
+            ? "Appuyez sur Partager, puis sur « Sur l'écran d'accueil » dans Safari."
+            : "Installer Classora en tant qu'application ?"}
         </p>
-        {mode === "native" ? (
-          <Button size="sm" icon="download" className="mt-2.5" onClick={() => void promptInstall()}>
-            Installer
-          </Button>
-        ) : (
-          <button type="button" onClick={dismiss} className="mt-2 text-xs font-semibold text-forest underline">
-            J'ai compris
-          </button>
-        )}
+        <Button
+          size="sm"
+          className="mt-2 bg-lime text-forest"
+          onClick={mode === "native" ? () => void promptInstall() : () => setIosHelp(true)}
+        >
+          Installer
+        </Button>
       </div>
       <button
         type="button"
