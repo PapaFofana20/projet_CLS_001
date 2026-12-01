@@ -39,7 +39,7 @@ export function GreetingSection() {
 
   const fullName = `${user.firstName} ${user.lastName}`.trim() || "bienvenue";
   const dateLabel = capitalize(
-    new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now),
+    new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }).format(now),
   );
   const timeLabel = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(now);
   const hint = ROLE_HINTS[user.role] ?? "Bienvenue sur votre espace.";
@@ -61,7 +61,7 @@ export function GreetingSection() {
       <div className="relative p-5 sm:p-7">
         <div className="relative pr-[5.75rem] sm:pr-44">
           <p className="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-lime">
-            <span>{ROLE_LABELS[user.role] ?? ""}</span>
+            <span>Espace {ROLE_LABELS[user.role] ?? ""}</span>
             <span aria-hidden="true" className="h-px w-7 bg-lime/60" />
           </p>
           <h2 className="mt-3 text-[28px] font-extrabold leading-[1.06] tracking-[-0.035em] sm:text-[40px]">

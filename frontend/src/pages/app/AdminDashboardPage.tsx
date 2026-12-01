@@ -355,7 +355,7 @@ function AdminGreetingSection() {
           <p className="mt-1.5 flex items-center gap-x-2 text-sm text-white/80">
             <Icon name="calendar_month" className="text-[18px] text-lime" />
             <span className="text-sm">
-              {new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now)}
+              {new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }).format(now)}
             </span>
           </p>
         </div>
