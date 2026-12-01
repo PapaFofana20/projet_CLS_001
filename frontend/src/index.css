@@ -226,6 +226,16 @@ button:active, a:active, [role="button"]:active {
   transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
 }
 
+/* Illustration 3D de la carte d'accueil : flottaison très discrète. */
+@keyframes greeting-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.float-slow { animation: greeting-float 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .float-slow { animation: none; }
+}
+
 /* Transform-origin for popovers/dropdowns/tooltips */
 .popover, .dropdown, .tooltip {
   transform-origin: var(--transform-origin, center);

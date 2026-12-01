@@ -17,14 +17,9 @@ export function GraduationCap3D({ className }: { className?: string }) {
           <stop stopColor="#FFC66E" />
           <stop offset="1" stopColor="#EE8A1E" />
         </linearGradient>
-        <radialGradient id="gc-halo" cx="0" cy="0" r="1" gradientTransform="translate(100 100) rotate(90) scale(82)">
-          <stop stopColor="#4CB572" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#0B3220" stopOpacity="0" />
-        </radialGradient>
       </defs>
 
-      {/* halo et ombre portée */}
-      <circle cx="100" cy="100" r="82" fill="url(#gc-halo)" />
+      {/* ombre portée : le halo est commun au carrousel */}
       <ellipse cx="100" cy="156" rx="45" ry="10" fill="#03230F" opacity="0.4" />
 
       {/* base du bachelier */}

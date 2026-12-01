@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useCurrentUser } from "@/context/AuthContext";
 import { useSchool } from "@/context/SchoolContext";
 import { ROLE_LABELS } from "@/utils/permissions";
-import { GraduationCap3D } from "./GraduationCap3D";
+import { GreetingCarousel3D } from "./GreetingCarousel3D";
 
 /** Salutation selon l'heure locale : Bonjour jusqu'à 14h59, Bonsoir à partir de 15h. */
 export function greetingOf(hour: number): string {
@@ -68,7 +68,7 @@ export function GreetingSection() {
             <span>{greetingOf(now.getHours())},</span>
             <span className="mt-0.5 block text-lime">{fullName}</span>
           </h2>
-          <GraduationCap3D className="absolute -top-3 right-0 size-28 drop-shadow-[0_16px_22px_rgba(0,0,0,0.35)] sm:-top-5 sm:size-40" />
+          <GreetingCarousel3D className="absolute -top-3 right-0 size-28 sm:-top-5 sm:size-40" />
         </div>
 
         <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-white/70 sm:text-sm">{hint}</p>
