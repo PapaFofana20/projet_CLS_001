@@ -1,4 +1,4 @@
-// Navigation du bas sur mobile : trois accès rapides + bouton « Plus ».
+// Navigation du bas sur mobile : quatre raccourcis autour d'un bouton « Plus » central.
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useSchool } from "@/context/SchoolContext";
@@ -11,14 +11,14 @@ import { Icon } from "@/components/ui/Icon";
 import { MoreSheet } from "./MoreSheet";
 
 const PRIMARY_PATHS: Record<Role, string[]> = {
-  directeur: ["/app", "/app/eleves", "/app/paiements"],
-  econome: ["/app", "/app/eleves", "/app/paiements"],
+  directeur: ["/app", "/app/eleves", "/app/paiements", "/app/timetables"],
+  econome: ["/app", "/app/eleves", "/app/paiements", "/app/parametres"],
   secretaire: ["/app", "/app/eleves", "/app/parametres"],
-  surveillant: ["/app", "/app/eleves", "/app/parametres"],
-  instituteur: ["/app", "/app/eleves", "/app/notes"],
-  professeur: ["/app", "/app/eleves", "/app/notes"],
-  eleve: ["/app", "/app/notes", "/app/bulletins"],
-  parent: ["/app", "/app/notes", "/app/paiements"],
+  surveillant: ["/app", "/app/presences", "/app/eleves", "/app/parametres"],
+  instituteur: ["/app", "/app/eleves", "/app/notes", "/app/bulletins"],
+  professeur: ["/app", "/app/notes", "/app/presences", "/app/eleves"],
+  eleve: ["/app", "/app/notes", "/app/bulletins", "/app/timetables"],
+  parent: ["/app", "/app/notes", "/app/paiements", "/app/bulletins"],
 };
 
 const SHORT_LABELS: Record<string, string> = {
@@ -26,8 +26,10 @@ const SHORT_LABELS: Record<string, string> = {
   "/app/eleves": "Élèves",
   "/app/eleves/demandes": "Demandes",
   "/app/inscription-eleve": "Inscrire",
+  "/app/timetables": "EDT",
   "/app/notes": "Notes",
   "/app/bulletins": "Bulletins",
+  "/app/presences": "Présences",
   "/app/paiements": "Paiements",
   "/app/parametres": "Profil",
   "/app/abonnement": "Abo",
@@ -39,13 +41,13 @@ function shortLabel(item: NavItem): string {
   return item.label.length > 12 ? item.label.split(" ")[0] : item.label;
 }
 
-// On garde les trois pages préférées du rôle, le reste reste accessible via « Plus ».
+// On garde les quatre pages préférées du rôle, le reste reste accessible via « Plus ».
 function primaryItems(items: NavItem[], role: Role): NavItem[] {
   const preferred = PRIMARY_PATHS[role]
     .map((path) => items.find((item) => item.to === path))
     .filter((item): item is NavItem => Boolean(item));
   const rest = items.filter((item) => !preferred.some((selected) => selected.to === item.to));
-  return [...preferred, ...rest].slice(0, 3);
+  return [...preferred, ...rest].slice(0, 4);
 }
 
 // Barre de navigation mobile, visible seulement sur petit écran.
@@ -55,6 +57,33 @@ export function BottomNav({ user }: { user: SessionUser }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const items = navFor(user.role, { isHead: (headClasses || []).length > 0, locked: school?.missing });
   const primary = primaryItems(items, user.role);
+  // Deux raccourcis à gauche, deux à droite : le « + » reste au centre même
+  // quand un rôle a moins de quatre entrées (emplacement vide compensé).
+  const left = [primary[0], primary[1]];
+  const right = [primary[2], primary[3]];
+
+  const renderShortcut = (item: NavItem | undefined, slot: number) => {
+    if (!item) return <span key={`vide-${slot}`} aria-hidden="true" className="min-w-0 flex-1" />;
+    return (
+      <NavLink
+        key={item.to}
+        to={item.to}
+        end={item.to === "/app"}
+        aria-label={item.label}
+        onMouseEnter={() => preloadRoute(item.to)}
+        onFocus={() => preloadRoute(item.to)}
+        className={({ isActive }) =>
+          cn(
+            "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[11px] font-semibold leading-none transition",
+            isActive ? "bg-lime text-forest" : "text-white/80",
+          )
+        }
+      >
+        <Icon name={item.icon} className="text-[22px]" />
+        <span className="w-full truncate text-center">{shortLabel(item)}</span>
+      </NavLink>
+    );
+  };
 
   return (
     <>
@@ -62,25 +91,7 @@ export function BottomNav({ user }: { user: SessionUser }) {
         aria-label="Navigation mobile"
         className="no-print fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 flex items-center gap-1 rounded-3xl bg-forest px-1.5 py-1 shadow-soft md:hidden"
       >
-        {primary.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.to === "/app"}
-            aria-label={item.label}
-            onMouseEnter={() => preloadRoute(item.to)}
-            onFocus={() => preloadRoute(item.to)}
-            className={({ isActive }) =>
-              cn(
-                "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[11px] font-semibold leading-none transition",
-                isActive ? "bg-lime text-forest" : "text-white/80",
-              )
-            }
-          >
-            <Icon name={item.icon} className="text-[22px]" />
-            <span className="w-full truncate text-center">{shortLabel(item)}</span>
-          </NavLink>
-        ))}
+        {left.map((item, index) => renderShortcut(item, index))}
         <button
           type="button"
           onClick={() => setMoreOpen(true)}
@@ -88,14 +99,14 @@ export function BottomNav({ user }: { user: SessionUser }) {
           aria-haspopup="dialog"
           aria-expanded={moreOpen}
           aria-controls="more-sheet"
-          className={cn(
-            "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[11px] font-semibold leading-none transition",
-            moreOpen ? "bg-lime text-forest" : "text-white/80",
-          )}
+          className="flex min-h-14 min-w-0 flex-1 flex-col items-center justify-end gap-0.5 rounded-2xl px-1 pb-1 text-[11px] font-semibold leading-none text-white/80 transition"
         >
-          <Icon name="apps" className="text-[22px]" />
-          <span className="w-full truncate text-center">Plus</span>
+          <span className="grid size-12 -mt-7 place-items-center rounded-full bg-lime text-forest shadow-card ring-4 ring-forest">
+            <Icon name="apps" className="text-[24px]" />
+          </span>
+          <span>Plus</span>
         </button>
+        {right.map((item, index) => renderShortcut(item, index + 2))}
       </nav>
       <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} user={user} />
     </>
