@@ -5,6 +5,8 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Tabs } from "@/components/ui/Tabs";
 import { useCurrentUser } from "@/context/AuthContext";
+import { MatriculeCard } from "@/features/subscription/MatriculeCard";
+import { BulletinAccessCard } from "@/features/settings/BulletinAccessCard";
 import { CoefficientsTab, FeesTab } from "@/features/settings/PricingTabs";
 import { CyclesTab, PeriodsTab, ProfileTab, SchoolTab, SubjectsTab } from "@/features/settings/SettingsTabs";
 import { useAsync } from "@/hooks/useAsync";
@@ -41,7 +43,13 @@ export default function SettingsPage() {
       <AsyncView state={state} skeleton={<Skeleton className="h-80 w-full" />}>
         {(o) => (
           <div key={tab}>
-            {tab === "ecole" && <SchoolTab overview={o} onSaved={state.reload} />}
+            {tab === "ecole" && (
+              <div className="space-y-4">
+                <SchoolTab overview={o} onSaved={state.reload} />
+                {o.school && <MatriculeCard school={o.school} />}
+                <BulletinAccessCard />
+              </div>
+            )}
             {tab === "cycles" && <CyclesTab overview={o} onSaved={state.reload} />}
             {tab === "periodes" && <PeriodsTab overview={o} onSaved={state.reload} />}
             {tab === "matieres" && <SubjectsTab overview={o} onSaved={state.reload} />}

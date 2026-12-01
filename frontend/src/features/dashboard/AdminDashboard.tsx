@@ -2,7 +2,6 @@
 // Design aligné sur la console admin : bandeau forêt (HeroCard), tuiles KPI
 // colorées (KpiTile), en-têtes de panneau (PanelHeading) et cartes à en-tête
 // intégrée.
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -10,16 +9,12 @@ import { AsyncView } from "@/components/ui/AsyncView";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { LinkButton } from "@/components/ui/Button";
-import { Switch } from "@/components/ui/Switch";
 import { CYCLE_LABELS } from "@/data/school";
 import { useAsync } from "@/hooks/useAsync";
 import { periodInfo } from "@/services/reportService";
 import { getAdminStats, type AdminStats } from "@/services/statsService";
-import { updateSettings } from "@/services/schoolService";
 import { useSchool } from "@/context/SchoolContext";
 import { useCurrentUser } from "@/context/AuthContext";
-import { useToast } from "@/context/ToastContext";
-import { MatriculeCard } from "@/features/subscription/MatriculeCard";
 import { OnboardingChecklist } from "@/features/subscription/OnboardingChecklist";
 import { formatCurrency, formatNumber } from "@/utils/format";
 import { cn } from "@/utils/cn";
@@ -119,52 +114,11 @@ export function AdminDashboard({ finance = false }: { finance?: boolean }) {
 
 // Assemble les cartes et graphiques a partir des statistiques chargees.
 function Content({ s, finance }: { s: AdminStats; finance: boolean }) {
-  const { school, schoolId, reload, settings } = useSchool();
-  const { toast } = useToast();
-  const [busy, setBusy] = useState(false);
-  const isBlocked = settings?.blockStudentBulletins ?? false;
   const currentUser = useCurrentUser();
-
-  const toggle = async (checked: boolean) => {
-    setBusy(true);
-    try {
-      await updateSettings(schoolId, { blockStudentBulletins: checked });
-      reload();
-      toast(
-        checked ? "Bulletins masqués aux élèves et parents." : "Bulletins visibles aux élèves et parents.",
-      );
-    } catch (e) {
-      toast(e instanceof Error ? e.message : "Impossible de mettre à jour.", "error");
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <div className="space-y-4">
-      {!finance && (
-        <>
-          <OnboardingChecklist user={currentUser} />
-          {school && <MatriculeCard school={school} />}
-          <ContentCard
-            heading={
-              <PanelHeading
-                icon="lock"
-                title="Accès aux bulletins"
-                subtitle="Contrôle l'affichage et le téléchargement des bulletins pour les élèves et parents."
-              />
-            }
-          >
-            <Switch
-              checked={isBlocked}
-              disabled={busy}
-              onChange={(v) => void toggle(v)}
-              label="Bloquer les bulletins (élèves / parents)"
-              description="Quand activé, les bulletins sont masqués et le téléchargement/impression est désactivé."
-            />
-          </ContentCard>
-        </>
-      )}
+      {!finance && <OnboardingChecklist user={currentUser} />}
 
       {/* Bandeau de synthèse (style console admin). */}
       <SummaryBand s={s} finance={finance} />

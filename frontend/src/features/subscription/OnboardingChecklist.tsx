@@ -1,5 +1,6 @@
 // Liste de premiers pas pour le directeur, cochee automatiquement.
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
@@ -19,11 +20,20 @@ interface Step {
   hint: string;
 }
 
+const dismissedKey = (schoolId: string) => `classora:onboarding-dismissed:${schoolId}`;
+
 /**
  * Checklist d'onboarding du directeur : chaque étape se coche automatiquement
  * dès que l'action correspondante est réalisée.
  */
 export function OnboardingChecklist({ user }: { user: SessionUser }) {
+  const [dismissed, setDismissed] = useState(() => {
+    try {
+      return window.localStorage.getItem(dismissedKey(user.schoolId)) === "1";
+    } catch {
+      return false;
+    }
+  });
   const state = useAsync(async () => {
     const [classes, teachers, assignments, students, staff, pending] = await Promise.all([
       Promise.resolve(classesOf(user.schoolId).length),
@@ -36,7 +46,7 @@ export function OnboardingChecklist({ user }: { user: SessionUser }) {
     return { classes, teachers, assignments, students, staff, pending };
   }, [user.schoolId]);
 
-  if (!state.data) return null;
+  if (dismissed || !state.data) return null;
   const d = state.data;
 
   const steps: Step[] = [
@@ -53,11 +63,30 @@ export function OnboardingChecklist({ user }: { user: SessionUser }) {
       <PanelHeading
         icon="play_arrow"
         title="Premiers pas"
-        subtitle="Quatre étapes pour ouvrir votre école aux familles. Elles se valident automatiquement."
+        subtitle="Cinq étapes pour ouvrir votre école aux familles. Elles se valident automatiquement."
         action={
-          <span className="rounded-full bg-lime px-3 py-1 text-xs font-bold text-forest">
-            {done}/{steps.length}
-          </span>
+          <div className="flex items-center gap-2">
+            {done === steps.length && (
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    window.localStorage.setItem(dismissedKey(user.schoolId), "1");
+                  } catch {
+                    /* stockage indisponible : on masque quand même pour la session */
+                  }
+                  setDismissed(true);
+                }}
+                aria-label="Masquer la section Premiers pas"
+                className="grid size-8 place-items-center rounded-full text-neutral-500 transition hover:bg-mist hover:text-forest"
+              >
+                <Icon name="close" className="text-[18px]" />
+              </button>
+            )}
+            <span className="rounded-full bg-lime px-3 py-1 text-xs font-bold text-forest">
+              {done}/{steps.length}
+            </span>
+          </div>
         }
       />
       <ul className="mt-4 grid gap-2 sm:grid-cols-2">
