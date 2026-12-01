@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Avatar } from "@/components/ui/Brand";
 import { Badge } from "@/components/ui/Badge";
+import { BirthDateInput } from "@/components/ui/BirthDateInput";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { AsyncView } from "@/components/ui/AsyncView";
@@ -25,7 +26,7 @@ import { linkChild } from "@/services/authService";
 import { getStudentDetail } from "@/services/studentService";
 import { getStudentGradeHistory } from "@/services/gradeService";
 import { CHILD_CODE_LENGTH, formatMatriculeInput } from "@/utils/matricule";
-import { formatCurrency, formatNumber } from "@/utils/format";
+import { formatCurrency, formatNumber, parseFrDate } from "@/utils/format";
 import { averageTone } from "@/utils/grades";
 import { STUDENT_STATUS_LABELS } from "@/utils/payments";
 import { GradeEvolutionCharts } from "./charts";
@@ -83,13 +84,18 @@ export function ParentHome() {
 
   const addChild = async () => {
     if (matricule.trim().length < 4) return;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
-      toast("Saisissez la date de naissance de l'élève (elle prouve son identité).", "error");
+    const birthIso = parseFrDate(birthDate);
+    if (!birthIso) {
+      toast("Saisissez la date de naissance de l'élève (JJ/MM/AAAA).", "error");
+      return;
+    }
+    if (birthIso > new Date().toISOString().slice(0, 10)) {
+      toast("La date de naissance ne peut pas être dans le futur.", "error");
       return;
     }
     setBusy(true);
     try {
-      const child = await linkChild(user, matricule, birthDate);
+      const child = await linkChild(user, matricule, birthIso);
       toast(`${child.firstName} ${child.lastName} est rattaché à votre compte.`);
       setOpen(false);
       setMatricule("");
@@ -204,7 +210,7 @@ export function ParentHome() {
             <Button
               variant="dark"
               loading={busy}
-              disabled={matricule.trim().length < 4 || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)}
+              disabled={matricule.trim().length < 4 || !parseFrDate(birthDate)}
               onClick={() => void addChild()}
             >
               Rattacher
@@ -228,14 +234,12 @@ export function ParentHome() {
             onChange={(e) => setMatricule(formatMatriculeInput(e.target.value, 20))}
             error={matricule && matricule.trim().length < 4 ? "Matricule invalide." : null}
           />
-          <Input
-            label="Date de naissance de l'élève"
-            type="date"
+          <BirthDateInput
             required
-            max={new Date().toISOString().slice(0, 10)}
-            hint="Second facteur d'identité : elle doit correspondre à la fiche de l'élève."
+            label="Date de naissance de l'élève"
+            hint="Tapez les chiffres (JJ/MM/AAAA) ; les / s'ajoutent seuls. Elle doit correspondre à la fiche de l'élève."
             value={birthDate}
-            onChange={(e) => setBirthDate(e.target.value)}
+            onChange={setBirthDate}
           />
         </div>
       </Modal>

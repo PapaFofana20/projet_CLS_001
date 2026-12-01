@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { BirthDateInput } from "@/components/ui/BirthDateInput";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
@@ -11,7 +12,7 @@ import { PasswordField } from "@/features/auth/PasswordField";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import type { School } from "@/types";
-import { isValidEmail, isValidSnPhone } from "@/utils/format";
+import { isValidEmail, isValidSnPhone, parseFrDate } from "@/utils/format";
 import { passwordError } from "@/utils/password";
 
 interface Props {
@@ -38,8 +39,9 @@ export function StudentSignupForm({ school, onBack }: Props) {
   const errors = {
     studentMatricule: form.studentMatricule.trim().length < 4 ? "Saisissez votre matricule d'élève (ex. EC260001)." : null,
     birthDate: (() => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(form.birthDate)) return "Saisissez votre date de naissance (elle prouve votre identité).";
-      const d = new Date(form.birthDate + "T00:00:00Z");
+      const iso = parseFrDate(form.birthDate);
+      if (!iso) return "Saisissez votre date de naissance (JJ/MM/AAAA) : elle prouve votre identité.";
+      const d = new Date(iso + "T00:00:00Z");
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       if (d > today) return "La date de naissance ne peut pas être dans le futur.";
@@ -67,7 +69,7 @@ export function StudentSignupForm({ school, onBack }: Props) {
       const { user } = await registerEnrolledStudent({
         schoolId: school.id,
         studentMatricule: form.studentMatricule.trim().toUpperCase(),
-        birthDate: form.birthDate,
+        birthDate: parseFrDate(form.birthDate) ?? "",
         email: form.email,
         phone: form.phone,
         password: form.password,
@@ -108,14 +110,11 @@ export function StudentSignupForm({ school, onBack }: Props) {
           onBlur={() => touch("studentMatricule")}
           error={show("studentMatricule")}
         />
-        <Input
-          label="Date de naissance"
-          type="date"
+        <BirthDateInput
           required
-          max={new Date().toISOString().slice(0, 10)}
-          hint="Elle doit correspondre à celle de votre fiche d'inscription : elle prouve que le compte vous appartient."
+          hint="Tapez les chiffres (JJ/MM/AAAA) ; les / s'ajoutent seuls. Elle doit correspondre à votre fiche d'inscription."
           value={form.birthDate}
-          onChange={(e) => setForm((f) => ({ ...f, birthDate: e.target.value }))}
+          onChange={(v) => setForm((f) => ({ ...f, birthDate: v }))}
           onBlur={() => touch("birthDate")}
           error={show("birthDate")}
         />

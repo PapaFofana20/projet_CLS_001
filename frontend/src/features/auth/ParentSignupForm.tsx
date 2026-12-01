@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { BirthDateInput } from "@/components/ui/BirthDateInput";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
@@ -12,7 +13,7 @@ import { PasswordField } from "@/features/auth/PasswordField";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import type { School } from "@/types";
-import { isValidEmail, isValidSnPhone } from "@/utils/format";
+import { isValidEmail, isValidSnPhone, parseFrDate } from "@/utils/format";
 import { passwordError } from "@/utils/password";
 
 interface Props {
@@ -37,7 +38,12 @@ export function ParentSignupForm({ school, onBack }: Props) {
     phone: !isValidSnPhone(form.phone) ? "Format attendu : 77 123 45 67." : null,
     email: !isValidEmail(form.email) ? "Saisissez une adresse e-mail valide." : null,
     studentMatricule: form.studentMatricule.trim().length < 4 ? "Saisissez le matricule de l'élève (ex. EC260001)." : null,
-    birthDate: !/^\d{4}-\d{2}-\d{2}$/.test(form.birthDate) ? "Saisissez la date de naissance de l'élève (elle prouve son identité)." : null,
+    birthDate: (() => {
+      const iso = parseFrDate(form.birthDate);
+      if (!iso) return "Saisissez la date de naissance de l'élève (JJ/MM/AAAA).";
+      if (iso > new Date().toISOString().slice(0, 10)) return "La date de naissance ne peut pas être dans le futur.";
+      return null;
+    })(),
     password: passwordError(form.password, form.confirm),
     confirm: form.confirm !== form.password ? "Les mots de passe ne correspondent pas." : null,
     terms: terms ? null : "Vous devez accepter les CGU et la politique de confidentialité.",
@@ -62,7 +68,7 @@ export function ParentSignupForm({ school, onBack }: Props) {
         phone: form.phone,
         email: form.email,
         studentMatricule: form.studentMatricule.trim().toUpperCase(),
-        birthDate: form.birthDate,
+        birthDate: parseFrDate(form.birthDate) ?? "",
         password: form.password,
       });
       logout();
@@ -94,14 +100,12 @@ export function ParentSignupForm({ school, onBack }: Props) {
         <Input label="Téléphone" type="tel" required placeholder="77 123 45 67" autoComplete="tel" hint="Numéro sénégalais à 9 chiffres." value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} onBlur={() => touch("phone")} error={show("phone")} />
         <Input label="Adresse e-mail" type="email" required autoComplete="email" placeholder="vous@exemple.sn" hint="Cette adresse servira à vous connecter." value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} onBlur={() => touch("email")} error={show("email")} />
         <ChildCodeInput value={form.studentMatricule} onChange={(v) => setForm({ ...form, studentMatricule: v })} error={form.studentMatricule ? show("studentMatricule") : null} />
-        <Input
-          label="Date de naissance de l'élève"
-          type="date"
+        <BirthDateInput
           required
-          max={new Date().toISOString().slice(0, 10)}
-          hint="Elle doit correspondre à la fiche de l'élève : le matricule seul ne suffit pas à prouver le lien de parenté."
+          label="Date de naissance de l'élève"
+          hint="Tapez les chiffres (JJ/MM/AAAA) ; les / s'ajoutent seuls. Elle doit correspondre à la fiche de l'élève."
           value={form.birthDate}
-          onChange={(e) => setForm({ ...form, birthDate: e.target.value })}
+          onChange={(v) => setForm({ ...form, birthDate: v })}
           onBlur={() => touch("birthDate")}
           error={show("birthDate")}
         />
