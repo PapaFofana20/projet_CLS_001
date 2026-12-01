@@ -8,10 +8,9 @@ import { useSchool } from "@/context/SchoolContext";
 import { ROLE_LABELS } from "@/utils/permissions";
 import { GraduationCap3D } from "./GraduationCap3D";
 
-/** Salutation selon l'heure locale : Bonjour (journée) / Bonsoir (soirée et nuit). */
+/** Salutation selon l'heure locale : Bonjour jusqu'à 14h59, Bonsoir à partir de 15h. */
 export function greetingOf(hour: number): string {
-  if (hour >= 18 || hour < 5) return "Bonsoir";
-  return "Bonjour";
+  return hour < 15 ? "Bonjour" : "Bonsoir";
 }
 
 const ROLE_HINTS: Record<string, string> = {

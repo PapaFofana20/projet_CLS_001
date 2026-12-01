@@ -338,7 +338,7 @@ function AdminGreetingSection() {
   }, []);
 
   const hour = now.getHours();
-  const greeting = hour >= 18 || hour < 5 ? "Bonsoir" : "Bonjour";
+  const greeting = hour < 15 ? "Bonjour" : "Bonsoir";
   const fullName = `${agent?.firstName ?? ""} ${agent?.lastName ?? ""}`.trim() || "bienvenue";
 
   return (
