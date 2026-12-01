@@ -67,81 +67,107 @@ export function Book3D({ className }: IconProps) {
   );
 }
 
-/** Cartable forest avec bandeau citron, sangles et poche avant. */
+/** Cartable d'enseignant : serviette lime à rabat, poignée et boucles forest. */
 export function Backpack3D({ className }: IconProps) {
   return (
     <svg viewBox="0 0 200 200" fill="none" className={className} aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id="bp-body" x1="58" y1="62" x2="142" y2="158" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#218A47" />
-          <stop offset="0.55" stopColor="#0E5A2C" />
-          <stop offset="1" stopColor="#06331A" />
+        <linearGradient id="bp-body" x1="56" y1="68" x2="144" y2="158" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#EEFFAF" />
+          <stop offset="0.55" stopColor="#B8FB54" />
+          <stop offset="1" stopColor="#86D13A" />
         </linearGradient>
-        <linearGradient id="bp-side" x1="138" y1="80" x2="160" y2="148" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#0A4723" />
-          <stop offset="1" stopColor="#042B15" />
+        <linearGradient id="bp-flap" x1="52" y1="62" x2="148" y2="126" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#F2FFC0" />
+          <stop offset="0.6" stopColor="#B8FB54" />
+          <stop offset="1" stopColor="#9BE145" />
         </linearGradient>
-        <linearGradient id="bp-lime" x1="58" y1="104" x2="142" y2="120" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#E2FF9B" />
-          <stop offset="1" stopColor="#8FD644" />
+        <linearGradient id="bp-side" x1="140" y1="84" x2="160" y2="150" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#6CB62F" />
+          <stop offset="1" stopColor="#3D8829" />
         </linearGradient>
       </defs>
       {ground}
       <g transform="rotate(-8 100 104)">
-        <path d="M74 74C60 58 60 38 76 34" stroke="#06331A" strokeWidth="9" strokeLinecap="round" />
-        <path d="M126 74C140 58 140 38 124 34" stroke="#06331A" strokeWidth="9" strokeLinecap="round" />
-        <path d="M86 52C86 41 114 41 114 52" stroke="url(#bp-lime)" strokeWidth="6" strokeLinecap="round" />
-        <path d="M138 80C151 86 156 103 154 132C153 145 147 153 137 155L137 80Z" fill="url(#bp-side)" />
-        <path d="M60 94C60 70 75 60 100 60C125 60 140 70 140 94V140C140 151 123 157 100 157C77 157 60 151 60 140Z" fill="url(#bp-body)" />
-        <path d="M66 96C69 78 81 69 96 67" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity="0.26" />
-        <path d="M58 106C70 114 87 118 100 118C113 118 130 114 142 106" stroke="url(#bp-lime)" strokeWidth="6" strokeLinecap="round" />
-        <path d="M74 92C76 78 86 70 100 70C114 70 124 78 126 92" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity="0.16" />
-        <path d="M78 126H122V137C122 145 113 150 100 150C87 150 78 145 78 137Z" fill="#0A4723" />
-        <rect x="94" y="130" width="12" height="9" rx="2.5" fill="url(#bp-lime)" />
+        {/* bandoulière et poignée */}
+        <path d="M70 76C54 62 54 42 70 36" stroke="#0E5A2C" strokeWidth="8" strokeLinecap="round" />
+        <path d="M130 76C146 62 146 42 130 36" stroke="#0E5A2C" strokeWidth="8" strokeLinecap="round" />
+        <path d="M84 52C84 40 116 40 116 52" stroke="#0E5A2C" strokeWidth="7" strokeLinecap="round" />
+        <path d="M88 49C93 45 107 45 112 49" stroke="#E2FF9B" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+
+        {/* panneau latéral puis corps de la serviette */}
+        <path d="M140 84C152 90 156 106 154 134C153 146 147 154 138 156L138 84Z" fill="url(#bp-side)" />
+        <path d="M52 96C52 76 68 66 100 66C132 66 148 76 148 96V138C148 150 130 156 100 156C70 156 52 150 52 138Z" fill="url(#bp-body)" />
+
+        {/* rabat */}
+        <path d="M50 94C50 72 68 60 100 60C132 60 150 72 150 94V112C134 122 114 126 100 126C86 126 66 122 50 112Z" fill="url(#bp-flap)" />
+        <path d="M50 112C66 122 86 126 100 126C114 126 134 122 150 112" stroke="#0E5A2C" strokeWidth="3" strokeLinecap="round" />
+        <path d="M60 80C66 68 78 64 92 63" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" opacity="0.5" />
+
+        {/* sangles de fermeture et boucles forest */}
+        <rect x="76" y="98" width="8" height="52" rx="4" fill="#0E5A2C" />
+        <rect x="116" y="98" width="8" height="52" rx="4" fill="#0E5A2C" />
+        <rect x="74" y="120" width="12" height="10" rx="2.5" fill="#0E5A2C" />
+        <rect x="114" y="120" width="12" height="10" rx="2.5" fill="#0E5A2C" />
+        <circle cx="80" cy="125" r="2" fill="#E2FF9B" />
+        <circle cx="120" cy="125" r="2" fill="#E2FF9B" />
+
+        {/* poche avant */}
+        <path d="M80 132H120V142C120 149 111 153 100 153C89 153 80 149 80 142Z" fill="#86D13A" />
+        <path d="M81 133H119" stroke="#0E5A2C" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
       </g>
     </svg>
   );
 }
 
-/** Globe forest : continents citron et anneau clair en deux plans. */
+/** Globe lime : continents forest, méridiens discrets et anneau en deux plans. */
 export function Globe3D({ className }: IconProps) {
   return (
     <svg viewBox="0 0 200 200" fill="none" className={className} aria-hidden="true" focusable="false">
       <defs>
         <radialGradient id="gl-sphere" cx="0" cy="0" r="1" gradientTransform="translate(76 70) rotate(55) scale(86)">
-          <stop stopColor="#2E9450" />
-          <stop offset="0.5" stopColor="#0E5A2C" />
-          <stop offset="1" stopColor="#042B15" />
+          <stop stopColor="#F0FFC0" />
+          <stop offset="0.5" stopColor="#B8FB54" />
+          <stop offset="1" stopColor="#7BC93A" />
         </radialGradient>
         <linearGradient id="gl-shade" x1="70" y1="60" x2="150" y2="150" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#021A0E" stopOpacity="0" />
-          <stop offset="1" stopColor="#021A0E" stopOpacity="0.72" />
+          <stop stopColor="#0E5A2C" stopOpacity="0" />
+          <stop offset="1" stopColor="#0E5A2C" stopOpacity="0.35" />
         </linearGradient>
         <linearGradient id="gl-ring" x1="38" y1="122" x2="162" y2="82" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#8FD644" />
-          <stop offset="1" stopColor="#E2FF9B" />
+          <stop stopColor="#0E5A2C" />
+          <stop offset="1" stopColor="#1C8242" />
         </linearGradient>
         <clipPath id="gl-clip"><circle cx="100" cy="102" r="52" /></clipPath>
         <clipPath id="gl-front"><rect x="0" y="103" width="200" height="97" /></clipPath>
       </defs>
       {ground}
       <g transform="rotate(-8 100 102)">
-        <ellipse cx="100" cy="102" rx="66" ry="24" transform="rotate(-18 100 102)" stroke="url(#gl-ring)" strokeWidth="3" opacity="0.5" />
+        <ellipse cx="100" cy="102" rx="66" ry="24" transform="rotate(-18 100 102)" stroke="url(#gl-ring)" strokeWidth="3" opacity="0.55" />
         <g clipPath="url(#gl-clip)">
           <circle cx="100" cy="102" r="52" fill="url(#gl-sphere)" />
-          <ellipse cx="100" cy="102" rx="21" ry="52" stroke="#DFFF8C" strokeWidth="1.5" opacity="0.28" />
-          <ellipse cx="100" cy="102" rx="52" ry="20" stroke="#DFFF8C" strokeWidth="1.5" opacity="0.28" />
-          <path d="M74 80C82 70 96 71 101 78C105 85 99 91 92 89C86 87 79 91 75 85C72 81 72 83 74 80Z" fill="#B8FB54" opacity="0.85" />
-          <path d="M110 112C117 106 128 110 128 118C128 125 122 128 118 132C113 136 108 131 106 125C104 119 106 114 110 112Z" fill="#B8FB54" opacity="0.75" />
-          <path d="M84 122C90 118 98 120 100 126C101 132 96 136 90 134C85 132 82 126 84 122Z" fill="#B8FB54" opacity="0.6" />
+
+          {/* méridiens et parallèles */}
+          <ellipse cx="100" cy="102" rx="21" ry="52" stroke="#0E5A2C" strokeWidth="1.5" opacity="0.3" />
+          <ellipse cx="100" cy="102" rx="52" ry="20" stroke="#0E5A2C" strokeWidth="1.5" opacity="0.3" />
+          <path d="M48 102H152" stroke="#0E5A2C" strokeWidth="1.5" opacity="0.3" />
+
+          {/* continents */}
+          <path d="M63 76C72 66 87 66 96 73C102 78 99 85 92 87C88 89 86 94 80 94C73 94 68 88 66 84C63 81 61 79 63 76Z" fill="#0E5A2C" opacity="0.9" />
+          <path d="M105 68C116 64 130 68 135 76C139 82 133 87 126 86C121 85 118 90 112 88C106 86 103 78 105 68Z" fill="#0E5A2C" opacity="0.85" />
+          <path d="M108 104C118 100 132 104 134 112C136 120 130 124 124 122C118 120 116 126 110 123C104 120 103 109 108 104Z" fill="#0E5A2C" opacity="0.9" />
+          <path d="M92 116C99 112 106 116 106 123C106 130 101 136 95 134C90 132 86 125 88 120C89 118 90 117 92 116Z" fill="#0E5A2C" opacity="0.85" />
+          <path d="M70 108C77 104 84 107 84 113C84 119 79 122 74 120C69 118 67 112 70 108Z" fill="#0E5A2C" opacity="0.75" />
+
+          {/* ombre et reflet pour le volume */}
           <circle cx="100" cy="102" r="52" fill="url(#gl-shade)" />
-          <ellipse cx="80" cy="76" rx="18" ry="9" transform="rotate(-28 80 76)" fill="#FFFFFF" opacity="0.22" />
+          <ellipse cx="80" cy="76" rx="18" ry="9" transform="rotate(-28 80 76)" fill="#FFFFFF" opacity="0.35" />
         </g>
-        <circle cx="100" cy="102" r="52" stroke="#042B15" strokeWidth="1.5" opacity="0.6" />
+        <circle cx="100" cy="102" r="52" stroke="#0E5A2C" strokeWidth="1.5" opacity="0.55" />
         <g clipPath="url(#gl-front)">
           <ellipse cx="100" cy="102" rx="66" ry="24" transform="rotate(-18 100 102)" stroke="url(#gl-ring)" strokeWidth="3.5" />
         </g>
-        <circle cx="160" cy="84" r="4.5" fill="#E2FF9B" />
+        <circle cx="160" cy="84" r="4.5" fill="#B8FB54" />
       </g>
     </svg>
   );
