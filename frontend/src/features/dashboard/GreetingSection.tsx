@@ -1,10 +1,12 @@
-// Section de bienvenue du tableau de bord : salutation selon l'heure,
-// nom complet du compte, date du jour et petit rappel adapté au rôle.
+// Section de bienvenue du tableau de bord : carte premium vert profond,
+// salutation mise en valeur, date et repères de l'école en pastilles discrètes.
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { useCurrentUser } from "@/context/AuthContext";
 import { useSchool } from "@/context/SchoolContext";
 import { ROLE_LABELS } from "@/utils/permissions";
+import { GraduationCap3D } from "./GraduationCap3D";
 
 /** Salutation selon l'heure locale : Bonjour (journée) / Bonsoir (soirée et nuit). */
 export function greetingOf(hour: number): string {
@@ -25,7 +27,7 @@ const ROLE_HINTS: Record<string, string> = {
 
 const capitalize = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
-/** Petite section moderne juste sous l'en-tête du tableau de bord. */
+/** Carte d'accueil du tableau de bord. */
 export function GreetingSection() {
   const user = useCurrentUser();
   const { schoolName, settings } = useSchool();
@@ -41,54 +43,76 @@ export function GreetingSection() {
     new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now),
   );
   const timeLabel = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(now);
-  const dayNumber = new Intl.DateTimeFormat("fr-FR", { day: "numeric" }).format(now);
-  const monthLabel = capitalize(new Intl.DateTimeFormat("fr-FR", { month: "long" }).format(now));
-  const weekdayLabel = capitalize(new Intl.DateTimeFormat("fr-FR", { weekday: "long" }).format(now));
   const hint = ROLE_HINTS[user.role] ?? "Bienvenue sur votre espace.";
 
   return (
     <section
       aria-label="Bienvenue"
-      className="relative mb-6 overflow-hidden rounded-3xl bg-forest text-white shadow-card"
+      className="relative mb-6 overflow-hidden rounded-[1.75rem] text-white shadow-[0_24px_50px_-24px_rgba(5,38,20,0.8)] sm:rounded-[2rem]"
+      style={{
+        backgroundImage:
+          "radial-gradient(circle at 88% 8%, rgba(92, 205, 126, 0.28), transparent 42%), linear-gradient(135deg, #0E4028 0%, #0C3521 50%, #082718 100%)",
+      }}
     >
-      <div className="relative flex flex-wrap items-start gap-5 p-5 sm:p-6">
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold uppercase tracking-widest text-lime">{ROLE_LABELS[user.role] ?? ""}</p>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
-            {greetingOf(now.getHours())}, <span className="text-lime">{fullName || "bienvenue"}</span>
-          </h2>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/80">
-            <Icon name="calendar_month" className="text-[18px] text-lime" />
-            {dateLabel} · {timeLabel}
+      {/* halo discret et arcs décoratifs : purement visuels */}
+      <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 size-64 rounded-full border border-white/[0.06]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-6 size-40 rounded-full border border-lime/10" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-16 size-52 rounded-full bg-lime/[0.06] blur-3xl" />
+
+      <div className="relative p-5 sm:p-7">
+        <div className="relative pr-[5.75rem] sm:pr-44">
+          <p className="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-lime">
+            <span>{ROLE_LABELS[user.role] ?? ""}</span>
+            <span aria-hidden="true" className="h-px w-7 bg-lime/60" />
           </p>
-          <p className="mt-2 max-w-xl text-sm text-white/75">{hint}</p>
-          {(schoolName || settings?.schoolYear) && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {schoolName && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">
-                  <Icon name="school" className="text-[16px] text-lime" />
-                  {schoolName}
-                </span>
-              )}
-              {settings?.schoolYear && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">
-                  <Icon name="event" className="text-[16px] text-lime" />
-                  Année scolaire {settings.schoolYear}
-                </span>
-              )}
-            </div>
-          )}
+          <h2 className="mt-3 text-[28px] font-extrabold leading-[1.06] tracking-[-0.035em] sm:text-[40px]">
+            <span>{greetingOf(now.getHours())},</span>
+            <span className="mt-0.5 block text-lime">{fullName}</span>
+          </h2>
+          <GraduationCap3D className="absolute -top-3 right-0 size-28 drop-shadow-[0_16px_22px_rgba(0,0,0,0.35)] sm:-top-5 sm:size-40" />
         </div>
 
-        <div className="hidden shrink-0 flex-col items-center rounded-2xl bg-white/10 px-6 py-4 text-center ring-1 ring-white/10 sm:flex">
-          <span className="text-4xl font-extrabold leading-none text-lime">{dayNumber}</span>
-          <span className="mt-1 text-sm font-bold">{monthLabel}</span>
-          <span className="text-xs text-white/70">{weekdayLabel}</span>
-          <span className="mt-2 inline-flex items-center gap-1 border-t border-white/15 pt-2 text-xs font-semibold text-white/80">
-            <Icon name="schedule" className="text-[16px]" />
-            {timeLabel}
-          </span>
-        </div>
+        <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-white/70 sm:text-sm">{hint}</p>
+
+        <p className="mt-4 flex items-center gap-2 text-xs font-medium text-white/80 sm:text-[13px]">
+          <Icon name="calendar_month" className="text-[18px] text-lime" />
+          <span>{dateLabel} · {timeLabel}</span>
+        </p>
+
+        {(schoolName || settings?.schoolYear) && (
+          <div className="mt-5 flex flex-col gap-2 min-[380px]:flex-row">
+            {schoolName && (
+              <Link
+                to="/app/parametres"
+                className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl bg-white/[0.07] px-3 py-2.5 ring-1 ring-white/10 backdrop-blur-sm transition hover:bg-white/[0.12]"
+              >
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-lime/15 text-lime">
+                  <Icon name="school" className="text-[19px]" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-white/50">Établissement</span>
+                  <span className="line-clamp-2 text-xs font-bold leading-tight text-white">{schoolName}</span>
+                </span>
+                <Icon name="chevron_right" className="shrink-0 text-[18px] text-white/35 transition group-hover:translate-x-0.5" />
+              </Link>
+            )}
+            {settings?.schoolYear && (
+              <Link
+                to="/app/parametres"
+                className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl bg-white/[0.07] px-3 py-2.5 ring-1 ring-white/10 backdrop-blur-sm transition hover:bg-white/[0.12]"
+              >
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-lime/15 text-lime">
+                  <Icon name="event" className="text-[19px]" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-white/50">Année scolaire</span>
+                  <span className="block truncate text-xs font-bold text-white">{settings.schoolYear}</span>
+                </span>
+                <Icon name="chevron_right" className="shrink-0 text-[18px] text-white/35 transition group-hover:translate-x-0.5" />
+              </Link>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );
