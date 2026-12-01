@@ -3,6 +3,7 @@ import React, { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App";
+import { startPwa } from "@/lib/pwa";
 
 /**
  * ErrorBoundary : capte les erreurs de rendu React et les affiche explicitement
@@ -73,6 +74,10 @@ class ErrorBoundary extends React.Component<
 if ("scrollRestoration" in window.history) {
   window.history.scrollRestoration = "manual";
 }
+
+// Pose les écouteurs PWA avant le premier rendu : Chrome peut émettre
+// beforeinstallprompt très tôt, un écouteur monté dans React serait trop tardif.
+startPwa();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

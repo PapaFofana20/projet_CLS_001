@@ -12,6 +12,7 @@ import { SchoolProvider } from "@/context/SchoolContext";
 import { ToastProvider } from "@/context/ToastContext";
 import { MustChangePasswordGuard, ProtectedRoute, PublicOnlyRoute, RoleRoute, ScrollToTop, SubscriptionGuard } from "@/routes/guards";
 import { AdminProtectedRoute, adminGuard } from "@/routes/adminGuards";
+import { InstallBanner } from "@/components/InstallBanner";
 import { MaintenanceGuard, MaintenanceWatcher } from "@/routes/MaintenanceGuard";
 import { ROUTE_ROLES } from "@/routes/navigation";
 
@@ -98,6 +99,8 @@ export default function App() {
             {/* Réagit en direct aux changements de maintenance (activation
                 comme désactivation), y compris sur les routes hors garde. */}
             <MaintenanceWatcher />
+            {/* Bandeau d'installation PWA (prompt natif Chrome/Edge, instructions iOS). */}
+            <InstallBanner />
             {/* Pas de Suspense global autour de <Routes> : il remplaçait
                 toute l'application (layouts compris) par des skeletons
                 pendant le chargement du chunk d'une page. Chaque layout
