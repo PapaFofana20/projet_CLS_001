@@ -15,7 +15,7 @@ import { enrollStudent } from "@/services/studentService";
 import type { Cycle, Parent, StudentOptions } from "@/types";
 import type { SchoolOverview } from "@/services/schoolService";
 import { cn } from "@/utils/cn";
-import { formatCurrency, isValidEmail, isValidSnPhone, parseFrDate } from "@/utils/format";
+import { formatCurrency, formatFrDateInput, isValidEmail, isValidSnPhone, parseFrDate } from "@/utils/format";
 import { discountedMonthly } from "@/utils/payments";
 
 const STEPS = ["Élève", "Parents", "Classe et frais"];
@@ -132,7 +132,17 @@ export function EnrollmentWizard({ overview, parents, childrenByParent }: Props)
             <Input label="Prénom" required placeholder="Ex. Aminata" {...form.field("firstName")} />
             <Input label="Nom" required placeholder="Ex. Diop" {...form.field("lastName")} />
             <Select label="Genre" options={[{ value: "F", label: "Fille" }, { value: "M", label: "Garçon" }]} {...form.field("gender")} />
-            <Input label="Date de naissance" required placeholder="JJ/MM/AAAA" inputMode="numeric" hint="Format attendu : JJ/MM/AAAA." {...form.field("birthDate")} />
+            <Input
+              label="Date de naissance"
+              required
+              placeholder="JJ/MM/AAAA"
+              inputMode="numeric"
+              autoComplete="bday"
+              maxLength={10}
+              hint="Tapez les chiffres : les / s'ajoutent automatiquement (JJ/MM/AAAA)."
+              {...form.field("birthDate")}
+              onChange={(e) => form.set("birthDate", formatFrDateInput(e.target.value))}
+            />
           </div>
         )}
         {step === 1 && (

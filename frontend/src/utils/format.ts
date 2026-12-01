@@ -38,6 +38,18 @@ export function formatLongDate(iso: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/**
+ * Saisie date fr : ajoute automatiquement les slashs au fur et à mesure des chiffres.
+ * « 22052010 » → « 22/05/2010 » ; « 22 » → « 22 » ; « 2205 » → « 22/05 ».
+ * Les caractères non numériques sont ignorés et la saisie est limitée à 8 chiffres.
+ */
+export function formatFrDateInput(value: string): string {
+  const digits = value.replace(/\D/g, "").slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
+
 /** JJ/MM/AAAA saisi → ISO, ou null si invalide */
 export function parseFrDate(value: string): string | null {
   const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
