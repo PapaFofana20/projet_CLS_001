@@ -102,7 +102,7 @@ export function BottomNav({ user }: { user: SessionUser }) {
           className="flex min-h-14 min-w-0 flex-1 flex-col items-center justify-end gap-0.5 rounded-2xl px-1 pb-1 text-[11px] font-semibold leading-none text-white/80 transition"
         >
           <span className="grid size-12 -mt-7 place-items-center rounded-full bg-lime text-forest shadow-card ring-4 ring-forest">
-            <Icon name="apps" className="text-[24px]" />
+            <Icon name="add" className="text-[26px]" />
           </span>
           <span>Plus</span>
         </button>

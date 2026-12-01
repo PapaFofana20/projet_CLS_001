@@ -34,59 +34,106 @@ export function Book3D({ className }: IconProps) {
   );
 }
 
-/** Cartable avec rabat, fermeture orange et bretelles. */
+/** Cartable scolaire : face avant, panneau latéral, rabat, sangles et poche. */
 export function Backpack3D({ className }: IconProps) {
   return (
     <svg viewBox="0 0 200 200" fill="none" className={className} aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id="bp-body" x1="56" y1="62" x2="144" y2="152" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#C7FA67" />
-          <stop offset="1" stopColor="#4C9A2A" />
+        <linearGradient id="bp-front" x1="62" y1="66" x2="136" y2="158" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#D6FF7D" />
+          <stop offset="0.55" stopColor="#8ED642" />
+          <stop offset="1" stopColor="#3F8B2B" />
         </linearGradient>
-        <linearGradient id="bp-flap" x1="56" y1="64" x2="144" y2="106" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#E1FF95" />
-          <stop offset="1" stopColor="#82CC3B" />
+        <linearGradient id="bp-side" x1="138" y1="80" x2="160" y2="146" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#5FA82F" />
+          <stop offset="1" stopColor="#265F1B" />
+        </linearGradient>
+        <linearGradient id="bp-flap" x1="62" y1="60" x2="138" y2="116" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#ECFFB4" />
+          <stop offset="0.6" stopColor="#B8FB54" />
+          <stop offset="1" stopColor="#71BC31" />
+        </linearGradient>
+        <linearGradient id="bp-pocket" x1="78" y1="120" x2="122" y2="150" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#9CE04B" />
+          <stop offset="1" stopColor="#4E9628" />
         </linearGradient>
       </defs>
       {shadow}
-      <path d="M74 70C62 54 62 40 76 36" stroke="#3D8829" strokeWidth="8" strokeLinecap="round" />
-      <path d="M126 70C138 54 138 40 124 36" stroke="#3D8829" strokeWidth="8" strokeLinecap="round" />
-      <rect x="56" y="62" width="88" height="90" rx="26" fill="url(#bp-body)" />
-      <path d="M56 94C56 76 69 64 85 64H115C131 64 144 76 144 94V106H56Z" fill="url(#bp-flap)" />
-      <rect x="76" y="119" width="48" height="27" rx="12" fill="#71BC31" opacity="0.85" />
-      <path d="M60 106H140" stroke="#F4A22A" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="100" cy="106" r="5" fill="#FFC66E" />
-      <path d="M86 52C86 42 114 42 114 52" stroke="#4E9628" strokeWidth="6" strokeLinecap="round" />
-      <path d="M62 74C68 68 78 66 86 66" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity="0.35" />
+
+      {/* bretelles et anse, derrière le sac */}
+      <path d="M74 74C60 58 60 38 76 34" stroke="#316F22" strokeWidth="9" strokeLinecap="round" />
+      <path d="M126 74C140 58 140 38 124 34" stroke="#316F22" strokeWidth="9" strokeLinecap="round" />
+      <path d="M86 52C86 41 114 41 114 52" stroke="#4E9628" strokeWidth="6" strokeLinecap="round" />
+      <path d="M88 50C92 45 108 45 112 50" stroke="#B8FB54" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
+
+      {/* panneau latéral puis corps principal : le décalage donne du volume */}
+      <path d="M138 80C151 86 156 103 154 132C153 145 147 153 137 155L137 80Z" fill="url(#bp-side)" />
+      <path d="M60 94C60 70 75 60 100 60C125 60 140 70 140 94V140C140 151 123 157 100 157C77 157 60 151 60 140Z" fill="url(#bp-front)" />
+      <path d="M64 98C67 79 79 70 96 68" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity="0.35" />
+
+      {/* rabat avec son galon */}
+      <path d="M58 92C58 68 74 58 100 58C126 58 142 68 142 92V106C130 114 113 118 100 118C87 118 70 114 58 106Z" fill="url(#bp-flap)" />
+      <path d="M58 106C70 114 87 118 100 118C113 118 130 114 142 106" stroke="#3D8829" strokeWidth="2.5" strokeLinecap="round" opacity="0.55" />
+      <path d="M66 80C73 68 84 64 96 63" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity="0.4" />
+
+      {/* sangles de fermeture et boucles */}
+      <rect x="78" y="96" width="7" height="48" rx="3.5" fill="#316F22" opacity="0.9" />
+      <rect x="115" y="96" width="7" height="48" rx="3.5" fill="#316F22" opacity="0.9" />
+      <rect x="76" y="116" width="11" height="8" rx="2" fill="#F4A22A" />
+      <rect x="113" y="116" width="11" height="8" rx="2" fill="#F4A22A" />
+
+      {/* poche avant */}
+      <path d="M78 126H122V137C122 145 113 150 100 150C87 150 78 145 78 137Z" fill="url(#bp-pocket)" />
+      <path d="M79 127H121" stroke="#DFFF8C" strokeWidth="2" strokeLinecap="round" opacity="0.5" />
+      <circle cx="100" cy="136" r="3" fill="#FFC66E" />
     </svg>
   );
 }
 
-/** Globe terrestre stylisé avec anneau orange. */
+/** Globe terrestre : éclairage latéral, continentes et anneau en deux plans. */
 export function Globe3D({ className }: IconProps) {
   return (
     <svg viewBox="0 0 200 200" fill="none" className={className} aria-hidden="true" focusable="false">
       <defs>
-        <radialGradient id="gl-sphere" cx="0" cy="0" r="1" gradientTransform="translate(84 78) rotate(60) scale(78)">
-          <stop stopColor="#E9FFA6" />
-          <stop offset="0.55" stopColor="#A9E44C" />
-          <stop offset="1" stopColor="#4E9A2A" />
+        <radialGradient id="gl-sphere" cx="0" cy="0" r="1" gradientTransform="translate(76 70) rotate(55) scale(86)">
+          <stop stopColor="#EDFFB6" />
+          <stop offset="0.42" stopColor="#A9E44C" />
+          <stop offset="1" stopColor="#2F7A24" />
         </radialGradient>
-        <linearGradient id="gl-ring" x1="40" y1="120" x2="160" y2="84" gradientUnits="userSpaceOnUse">
+        <linearGradient id="gl-shade" x1="70" y1="60" x2="150" y2="150" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#062115" stopOpacity="0" />
+          <stop offset="1" stopColor="#062115" stopOpacity="0.7" />
+        </linearGradient>
+        <linearGradient id="gl-ring" x1="38" y1="122" x2="162" y2="82" gradientUnits="userSpaceOnUse">
           <stop stopColor="#EE8A1E" />
           <stop offset="1" stopColor="#FFC66E" />
         </linearGradient>
+        <clipPath id="gl-sphere-clip"><circle cx="100" cy="102" r="52" /></clipPath>
+        <clipPath id="gl-front"><rect x="0" y="103" width="200" height="97" /></clipPath>
       </defs>
       {shadow}
-      <ellipse cx="100" cy="102" rx="66" ry="24" transform="rotate(-18 100 102)" stroke="url(#gl-ring)" strokeWidth="3" />
-      <circle cx="100" cy="102" r="52" fill="url(#gl-sphere)" />
-      <ellipse cx="100" cy="102" rx="21" ry="52" stroke="#2F7A3A" strokeWidth="2" opacity="0.65" />
-      <ellipse cx="100" cy="102" rx="52" ry="20" stroke="#2F7A3A" strokeWidth="2" opacity="0.65" />
-      <path d="M48 102H152" stroke="#2F7A3A" strokeWidth="2" opacity="0.65" />
-      <path d="M76 78C83 70 96 71 101 78C105 84 99 91 92 89C86 87 80 91 76 85C73 81 73 81 76 78Z" fill="#DFFF8C" opacity="0.55" />
-      <path d="M110 111C117 106 128 110 128 118C128 124 122 127 118 131C113 135 108 130 106 124C104 118 106 113 110 111Z" fill="#DFFF8C" opacity="0.5" />
-      <ellipse cx="82" cy="80" rx="17" ry="9" transform="rotate(-28 82 80)" fill="#F0FFC0" opacity="0.32" />
-      <circle cx="158" cy="82" r="4" fill="#FFC66E" />
+
+      {/* moitié arrière de l'anneau */}
+      <ellipse cx="100" cy="102" rx="66" ry="24" transform="rotate(-18 100 102)" stroke="url(#gl-ring)" strokeWidth="3" opacity="0.55" />
+
+      <g clipPath="url(#gl-sphere-clip)">
+        <circle cx="100" cy="102" r="52" fill="url(#gl-sphere)" />
+        <ellipse cx="100" cy="102" rx="21" ry="52" stroke="#2F7A3A" strokeWidth="2" opacity="0.55" />
+        <ellipse cx="100" cy="102" rx="52" ry="20" stroke="#2F7A3A" strokeWidth="2" opacity="0.55" />
+        <path d="M48 102H152" stroke="#2F7A3A" strokeWidth="2" opacity="0.55" />
+        <path d="M74 80C82 70 96 71 101 78C105 85 99 91 92 89C86 87 79 91 75 85C72 81 72 83 74 80Z" fill="#E2FF9B" opacity="0.7" />
+        <path d="M110 112C117 106 128 110 128 118C128 125 122 128 118 132C113 136 108 131 106 125C104 119 106 114 110 112Z" fill="#E2FF9B" opacity="0.6" />
+        <path d="M84 122C90 118 98 120 100 126C101 132 96 136 90 134C85 132 82 126 84 122Z" fill="#E2FF9B" opacity="0.45" />
+        <circle cx="100" cy="102" r="52" fill="url(#gl-shade)" />
+        <ellipse cx="80" cy="76" rx="18" ry="9" transform="rotate(-28 80 76)" fill="#FFFFFF" opacity="0.3" />
+      </g>
+      <circle cx="100" cy="102" r="52" stroke="#2F7A3A" strokeWidth="1.5" opacity="0.5" />
+
+      {/* moitié avant de l'anneau, par-dessus la sphère */}
+      <g clipPath="url(#gl-front)">
+        <ellipse cx="100" cy="102" rx="66" ry="24" transform="rotate(-18 100 102)" stroke="url(#gl-ring)" strokeWidth="3.5" />
+      </g>
+      <circle cx="160" cy="84" r="4.5" fill="#FFC66E" />
     </svg>
   );
 }
