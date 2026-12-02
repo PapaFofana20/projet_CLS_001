@@ -1,6 +1,7 @@
 // Fiche détaillée d'un élève : aperçu, notes, paiements et famille.
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { ActionError } from "@/components/ui/ActionError";
 import { AsyncView } from "@/components/ui/AsyncView";
 import { Avatar } from "@/components/ui/Brand";
 import { Badge } from "@/components/ui/Badge";
@@ -53,6 +54,8 @@ function Detail({ d, onPaymentsChanged }: { d: StudentDetail; onPaymentsChanged:
   const [savingId, setSavingId] = useState<string | null>(null);
   const [acomptePayment, setAcomptePayment] = useState<Payment | null>(null);
   const [acompteAmount, setAcompteAmount] = useState("");
+  // Les notifications toast étant désactivées, l'erreur reste affichée en ligne.
+  const [paymentError, setPaymentError] = useState<string | null>(null);
   const canEditPayments = user.role === "directeur" || user.role === "econome";
 
   // `getStudentDetail` regroupe tous les élèves sans parent (parentId === "").
@@ -62,9 +65,15 @@ function Detail({ d, onPaymentsChanged }: { d: StudentDetail; onPaymentsChanged:
     : [];
   const birthLabel = d.row.birthDate ? `${formatDate(d.row.birthDate)} (${ageFrom(d.row.birthDate, todayIso())} ans)` : "Non renseigné";
 
-  const changePaymentStatus = async (p: Payment, next: ManualPaymentStatus) => {
+  const changePaymentStatus = async (p: Payment, next: ManualPaymentStatus | "partiel") => {
     if (next === manualChoiceOf(p)) return;
-    
+
+    // « Partiel » est calculé par la base, jamais déclaré directement.
+    if (next === "partiel") {
+      setPaymentError("Le statut « Partiel » est calculé automatiquement à partir du montant déjà payé.");
+      return;
+    }
+
     // Si on choisit "Acompte", on ouvre le modal au lieu de sauver directement
     if (next === "acompte") {
       setAcomptePayment(p);
@@ -72,13 +81,16 @@ function Detail({ d, onPaymentsChanged }: { d: StudentDetail; onPaymentsChanged:
       return;
     }
 
+    setPaymentError(null);
     setSavingId(p.id);
     try {
       const updated = await setPaymentManualStatus(user, p.id, next);
       toast(`${p.label} : ${MANUAL_PAYMENT_LABELS[updated.manualStatus ?? next]}.`);
       onPaymentsChanged();
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Changement impossible.", "error");
+      const message = e instanceof Error ? e.message : "Changement impossible.";
+      setPaymentError(`${p.label} · ${message}`);
+      toast(message, "error");
     } finally {
       setSavingId(null);
     }
@@ -88,9 +100,11 @@ function Detail({ d, onPaymentsChanged }: { d: StudentDetail; onPaymentsChanged:
     if (!acomptePayment || !acompteAmount) return;
     const amount = Number(acompteAmount);
     if (!(amount > 0) || amount > acomptePayment.amount) {
+      setPaymentError("Montant invalide.");
       toast("Montant invalide.", "error");
       return;
     }
+    setPaymentError(null);
     setSavingId(acomptePayment.id);
     try {
       // Enregistrer l'acompte comme paiement partiel + statut manuel "acompte"
@@ -101,7 +115,9 @@ function Detail({ d, onPaymentsChanged }: { d: StudentDetail; onPaymentsChanged:
       setAcompteAmount("");
       onPaymentsChanged();
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Impossible d'enregistrer l'acompte.", "error");
+      const message = e instanceof Error ? e.message : "Impossible d'enregistrer l'acompte.";
+      setPaymentError(`${acomptePayment.label} · ${message}`);
+      toast(message, "error");
     } finally {
       setSavingId(null);
     }
@@ -258,6 +274,7 @@ function Detail({ d, onPaymentsChanged }: { d: StudentDetail; onPaymentsChanged:
       {tab === "paiements" && (
         <>
           {canEditPayments && <p className="text-sm text-neutral-600">Pour chaque mois, choisissez le statut : <strong>À venir</strong> par défaut, <strong>Payé</strong> quand la famille a réglé, <strong>Impayé</strong> quand elle n'a pas encore payé.</p>}
+          <ActionError message={paymentError} onClose={() => setPaymentError(null)} />
           <Card padded={false} className="overflow-hidden px-2 pb-2">
             <div className="px-3 pt-4 sm:px-4">
               <PanelHeading icon="payments" title="Échéancier de paiement" subtitle={`${formatCurrency(paidTotal)} payés sur ${formatCurrency(totalDue)}`} />

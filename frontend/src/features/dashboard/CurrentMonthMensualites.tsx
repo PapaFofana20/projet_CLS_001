@@ -4,6 +4,7 @@
 // Deux filtres : une classe (menu déroulant) et une recherche par nom d'élève
 // ou de parent, avec les coordonnées de la famille dans le tableau.
 import { useMemo, useState } from "react";
+import { ActionError } from "@/components/ui/ActionError";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -124,16 +125,22 @@ export function CurrentMonthMensualites() {
   };
 
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
+  // Les toast étant désactivés, l'erreur est affichée en ligne jusqu'à la
+  // prochaine action réussie : l'utilisateur voit pourquoi le clic a échoué.
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const toggleStatus = async (row: PaymentRow, next: "a_venir" | "paye" | "impaye") => {
     if (!canAct) return;
+    setActionError(null);
     setBusyIds((s) => new Set(s).add(row.id));
     try {
       await setPaymentManualStatus(user, row.id, next);
       toast(`${MANUAL_STATUS_LABELS[next]} pour ${row.studentName}.`);
       state.reload();
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Impossible de changer le statut.", "error");
+      const message = e instanceof Error ? e.message : "Impossible de changer le statut.";
+      setActionError(`${row.studentName} · ${message}`);
+      toast(message, "error");
     } finally {
       setBusyIds((s) => { const n = new Set(s); n.delete(row.id); return n; });
     }
@@ -253,6 +260,8 @@ export function CurrentMonthMensualites() {
           </span>
         )}
       </div>
+
+      <ActionError message={actionError} onClose={() => setActionError(null)} />
 
       {state.error ? (
         <ErrorState message={state.error} onRetry={state.reload} />

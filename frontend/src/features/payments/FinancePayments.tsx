@@ -1,5 +1,6 @@
 // Gestion des paiements côté école : mensualités du mois courant avec statut manuel.
 import { useEffect, useMemo, useState } from "react";
+import { ActionError } from "@/components/ui/ActionError";
 import { AsyncView } from "@/components/ui/AsyncView";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -83,6 +84,8 @@ export function FinancePayments({ schoolName, canAct }: { schoolName: string; ca
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [busyStatus, setBusyStatus] = useState<Set<string>>(new Set());
+  // Feedback visible : les notifications toast sont désactivées globalement.
+  const [actionError, setActionError] = useState<{ message: string; tone: "error" | "info" } | null>(null);
 
   const rows = useMemo(() => state.data ?? [], [state.data]);
   useEffect(() => setPage(1), [dq, cls, tab]);
@@ -127,6 +130,7 @@ export function FinancePayments({ schoolName, canAct }: { schoolName: string; ca
 
   const doCash = async () => {
     if (!cash || cashErr) return;
+    setActionError(null);
     setBusy(true);
     try {
       const r = await recordCashPayment(user, cash.id, cashAmount);
@@ -135,20 +139,25 @@ export function FinancePayments({ schoolName, canAct }: { schoolName: string; ca
       state.reload();
       setReceipt(r);
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Encaissement impossible.", "error");
+      const message = e instanceof Error ? e.message : "Encaissement impossible.";
+      setActionError({ message: `${cash.studentName} · ${message}`, tone: "error" });
+      toast(message, "error");
     } finally {
       setBusy(false);
     }
   };
 
   const remind = async () => {
+    setActionError(null);
     setBusy(true);
     try {
       const n = await sendReminders(picked);
       toast(`Relance tracée pour ${n} famille${n > 1 ? "s" : ""}. Pensez à ouvrir WhatsApp pour chaque famille sélectionnée.`);
       setPicked([]);
-    } catch {
-      toast("Envoi impossible.", "error");
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "Envoi impossible.";
+      setActionError({ message, tone: "error" });
+      toast(message, "error");
     } finally {
       setBusy(false);
     }
@@ -175,20 +184,25 @@ export function FinancePayments({ schoolName, canAct }: { schoolName: string; ca
   const changeManualStatus = async (row: PaymentRow, next: ManualChoice) => {
     if (!canAct) return;
     if (next === "partiel") {
-      toast("Le statut « Partiel » est calculé automatiquement à partir du montant déjà payé.");
+      setActionError({ message: "Le statut « Partiel » est calculé automatiquement à partir du montant déjà payé.", tone: "info" });
       return;
     }
     if (next === "acompte") {
-      toast("Choisissez « Encaisser » pour enregistrer un acompte et son montant.");
+      // Un acompte nécessite un montant : on ouvre le même modal que « Encaisser ».
+      setCash(row);
+      setAmount(String(remaining(row)));
       return;
     }
+    setActionError(null);
     setBusyStatus((s) => new Set(s).add(row.id));
     try {
       await setPaymentManualStatus(user, row.id, next);
       toast(`${MANUAL_STATUS_LABELS[next]} pour ${row.studentName}.`);
       state.reload();
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Impossible de changer le statut.", "error");
+      const message = e instanceof Error ? e.message : "Impossible de changer le statut.";
+      setActionError({ message: `${row.studentName} · ${message}`, tone: "error" });
+      toast(message, "error");
     } finally {
       setBusyStatus((s) => { const n = new Set(s); n.delete(row.id); return n; });
     }
@@ -201,18 +215,20 @@ export function FinancePayments({ schoolName, canAct }: { schoolName: string; ca
     </div>
   );
 
-  const manualStatusOptions = (Object.keys(MANUAL_STATUS_LABELS) as ManualChoice[]).map((value) => ({ value, label: MANUAL_STATUS_LABELS[value] }));
+  // « Partiel » n'est pas une valeur déclarable : il est calculé par la base.
+  const manualStatusOptions: ManualChoice[] = ["a_venir", "paye", "impaye", "acompte"];
 
   const manualStatusCell = (p: PaymentRow) => {
     const ms = manualChoiceOfRow(p);
     const isBusy = busyStatus.has(p.id);
+    if (ms === "partiel") return <Badge tone="warning">Partiel (auto)</Badge>;
     return (
       <Select
         compact
         value={ms}
         onChange={(e) => void changeManualStatus(p, e.target.value as ManualChoice)}
         disabled={!canAct || isBusy}
-        options={manualStatusOptions}
+        options={manualStatusOptions.map((value) => ({ value, label: MANUAL_STATUS_LABELS[value] }))}
         className="min-w-[130px]"
       />
     );
@@ -343,6 +359,7 @@ export function FinancePayments({ schoolName, canAct }: { schoolName: string; ca
           >
             <div className="grid gap-3">{filterFields}</div>
           </FilterSheet>
+          <ActionError message={actionError?.message} tone={actionError?.tone} onClose={() => setActionError(null)} />
           {tab === "impayes" ? (
             <>
               <div className="flex flex-wrap items-center gap-3">

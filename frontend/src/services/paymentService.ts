@@ -27,6 +27,30 @@ export function listStudentPayments(schoolId: string, studentId: string): Promis
   return respond(() => paymentsOf(schoolId).filter((p) => p.studentId === studentId));
 }
 
+// Les RPC de statut exigent une référence non vide pour « Payé ». La base en
+// génère une depuis la migration 58 ; on en fournit aussi une ici pour rester
+// compatible avec une base n'ayant reçu que la migration 46.
+function cashReference(): string {
+  const random = Math.floor(Math.random() * 900000) + 100000;
+  const stamp = Date.now().toString(36).slice(-4).toUpperCase();
+  return `EC-${stamp}-${random}`;
+}
+
+/** Traduit un message Postgres en message utilisateur explicite (toasts désactivés). */
+function rpcError(message: string, fallback: string): Error {
+  if (message.includes("Montant invalide")) return new Error("Montant invalide.");
+  if (message.includes("lecture seule")) return new Error("Mode lecture seule : l'abonnement de votre école est expiré.");
+  if (message.includes("Échéance introuvable")) return new Error("Échéance introuvable.");
+  if (message.includes("Statut invalide")) return new Error("Statut invalide.");
+  if (message.includes("Seuls")) return new Error("Seuls l'économe et la direction modifient le statut de paiement.");
+  if (/r[eé]f[eé]rence/i.test(message)) return new Error("Référence de paiement invalide ou déjà utilisée dans l'école.");
+  if (message.includes("Compte inactif")) return new Error("Votre compte n'est pas actif.");
+  if (message.includes("mot de passe temporaire")) return new Error("Vous devez changer votre mot de passe temporaire.");
+  if (message.includes("connecté")) return new Error("Vous devez être connecté.");
+  if (message.includes("acompte")) return new Error("Enregistrez d'abord le montant de l'acompte avant de le déclarer.");
+  return new Error(`${fallback} (${message})`);
+}
+
 /** Encaissement espèces (économe / direction) via RPC serveur. */
 export function recordCashPayment(actor: SessionUser, paymentId: string, amount: number): Promise<PaymentRow> {
   return (async () => {
@@ -34,12 +58,7 @@ export function recordCashPayment(actor: SessionUser, paymentId: string, amount:
       p_payment_id: paymentId,
       p_amount: amount,
     });
-    if (error) {
-      if (error.message.includes("Montant invalide.")) throw new Error("Montant invalide.");
-      if (error.message.includes("Échéance introuvable.")) throw new Error("Échéance introuvable.");
-      if (error.message.includes("lecture seule")) throw new Error("Mode lecture seule : l'abonnement de votre école est expiré.");
-      throw new Error("Impossible d'enregistrer l'encaissement. Réessayez.");
-    }
+    if (error) throw rpcError(error.message, "Impossible d'enregistrer l'encaissement. Réessayez.");
     await hydrate("payments");
     const p = paymentsOf(actor.schoolId).find((x) => x.id === paymentId);
     ensure(!!p, "Échéance introuvable.");
@@ -47,20 +66,25 @@ export function recordCashPayment(actor: SessionUser, paymentId: string, amount:
   })();
 }
 
-/** Choix manuel du statut d'une échéance (fiche élève) : À venir / Payé / Impayé. RPC serveur. */
+/** Choix manuel du statut d'une échéance (fiche élève, tableau de bord) : RPC serveur. */
 export function setPaymentManualStatus(actor: SessionUser, paymentId: string, manualStatus: ManualPaymentStatus): Promise<PaymentRow> {
   return (async () => {
-    const { error } = await supabase.rpc("set_payment_manual_status", {
+    const args: Record<string, unknown> = {
       p_payment_id: paymentId,
       p_manual_status: manualStatus,
-    });
-    if (error) {
-      if (error.message.includes("lecture seule")) throw new Error("Mode lecture seule : l'abonnement de votre école est expiré.");
-      if (error.message.includes("Échéance introuvable.")) throw new Error("Échéance introuvable.");
-      if (error.message.includes("Statut invalide.")) throw new Error("Statut invalide.");
-      if (error.message.includes("Seuls")) throw new Error("Seuls l'économe et la direction modifient le statut de paiement.");
-      throw new Error("Impossible de changer le statut. Réessayez.");
+    };
+    if (manualStatus === "paye") args.p_reference = cashReference();
+
+    let { error } = await supabase.rpc("set_payment_manual_status", args);
+    // Base n'ayant reçu que l'ancienne signature à 2 arguments : on réessaie
+    // sans référence (le RPC historique la générait lui-même).
+    if (error && manualStatus === "paye" && /could not find the function|does not exist|schema cache/i.test(error.message)) {
+      error = (await supabase.rpc("set_payment_manual_status", {
+        p_payment_id: paymentId,
+        p_manual_status: manualStatus,
+      })).error;
     }
+    if (error) throw rpcError(error.message, "Impossible de changer le statut. Réessayez.");
     await hydrate("payments");
     const p = paymentsOf(actor.schoolId).find((x) => x.id === paymentId);
     ensure(!!p, "Échéance introuvable.");
@@ -74,7 +98,7 @@ export function sendReminders(studentIds: string[]): Promise<number> {
     const { data, error } = await supabase.rpc("send_reminders", {
       p_student_ids: studentIds,
     });
-    if (error) throw new Error("Impossible d'envoyer les relances. Réessayez.");
+    if (error) throw rpcError(error.message, "Impossible d'envoyer les relances. Réessayez.");
     return Number(data ?? studentIds.length);
   })();
 }
