@@ -10,14 +10,20 @@ import { preloadRoute } from "@/lib/routePrefetch";
 import { Icon } from "@/components/ui/Icon";
 import { MoreSheet } from "./MoreSheet";
 
+// Quatre raccourcis maximum autour du bouton « Plus ». Chaque rôle n'affiche
+// que les onglets dont il a réellement besoin ; le reste (emploi du temps,
+// bulletins, paramètres…) reste accessible depuis le menu « Plus ».
 const PRIMARY_PATHS: Record<Role, string[]> = {
-  directeur: ["/app", "/app/eleves", "/app/paiements", "/app/timetables"],
-  econome: ["/app", "/app/eleves", "/app/paiements", "/app/parametres"],
+  // Direction : pilotage, inscriptions et finances — pas d'emploi du temps.
+  directeur: ["/app", "/app/eleves", "/app/eleves/demandes", "/app/paiements"],
+  econome: ["/app", "/app/paiements", "/app/eleves", "/app/parametres"],
   secretaire: ["/app", "/app/eleves", "/app/parametres"],
   surveillant: ["/app", "/app/presences", "/app/eleves", "/app/parametres"],
-  instituteur: ["/app", "/app/eleves", "/app/notes", "/app/bulletins"],
-  professeur: ["/app", "/app/notes", "/app/presences", "/app/eleves"],
+  // Enseignants : classe, appel et notes ; l'emploi du temps reste dans « Plus ».
+  instituteur: ["/app", "/app/eleves", "/app/presences", "/app/notes"],
+  professeur: ["/app", "/app/eleves", "/app/presences", "/app/notes"],
   eleve: ["/app", "/app/notes", "/app/bulletins", "/app/timetables"],
+  // Les parents suivent les résultats et les paiements, pas l'EDT de l'école.
   parent: ["/app", "/app/notes", "/app/paiements", "/app/bulletins"],
 };
 
@@ -41,13 +47,18 @@ function shortLabel(item: NavItem): string {
   return item.label.length > 12 ? item.label.split(" ")[0] : item.label;
 }
 
-// On garde les quatre pages préférées du rôle, le reste reste accessible via « Plus ».
+// On garde UNIQUEMENT les pages propres au rôle : plus de remplissage
+// automatique avec les premiers liens restants (c'est ce qui ajoutait l'EDT
+// au directeur). Une entrée indisponible (ex. école verrouillée, bulletins
+// réservés au professeur titulaire) laisse simplement un emplacement vide.
 function primaryItems(items: NavItem[], role: Role): NavItem[] {
   const preferred = PRIMARY_PATHS[role]
     .map((path) => items.find((item) => item.to === path))
     .filter((item): item is NavItem => Boolean(item));
-  const rest = items.filter((item) => !preferred.some((selected) => selected.to === item.to));
-  return [...preferred, ...rest].slice(0, 4);
+  if (preferred.length > 0) return preferred.slice(0, 4);
+  // École sans abonnement : seuls Abonnement et Profil subsistent. On les
+  // garde visibles plutôt que d'afficher une barre vide.
+  return items.slice(0, 4);
 }
 
 // Barre de navigation mobile, visible seulement sur petit écran.
