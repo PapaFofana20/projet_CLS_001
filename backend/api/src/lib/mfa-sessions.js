@@ -1,20 +1,19 @@
 /**
  * Sessions pré-authentifiées MFA (après mot de passe, avant validation TOTP).
  *
- * Le jeton est désormais STATELESS : c'est un payload { agentId, exp, nonce }
- * encodé en base64url et signé en HMAC-SHA256 avec MFA_PREAUTH_SECRET (ou,
- * pour compatibilité, SERVICE_KEY dérivé via SHA-256). Il survit donc à un
- * redémarrage et reste valide derrière plusieurs instances — la signature
- * garantit qu'il ne peut être ni forgé ni modifié.
+ * Le jeton est STATELESS : payload { agentId, exp, nonce } encodé en base64url
+ * et signé en HMAC-SHA256 avec MFA_PREAUTH_SECRET (ou SERVICE_KEY dérivé en
+ * SHA-256 pour compatibilité). Il survit à un redémarrage et reste valide
+ * derrière plusieurs instances.
  *
- * Seul le nonce des jetons déjà consommés est gardé en mémoire (anti-replay)
- * : ce cache reste propre à une instance. Avec plusieurs instances, un jeton
- * consommé sur l'une pourrait être rejoué sur l'autre ; la fenêtre est de
- * 5 minutes et l'échec TOTP ne consomme pas le jeton. Une table dédiée serait
- * nécessaire pour une garantie multi-instance stricte.
+ * Le anti-replay n'est PLUS une Map locale : le nonce est consommé
+ * atomiquement par la RPC Postgres `consume_mfa_nonce` (migration 59).
+ * Ainsi, un jeton utilisé sur une instance ne peut pas être rejoué sur une
+ * autre. En cas d'erreur base on échoue fermé (return null).
  */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { MFA_PREAUTH_SECRET, SERVICE_KEY } from "../config.js";
+import { logError } from "./http.js";
 
 const PRE_AUTH_TTL_MS = 5 * 60_000; // 5 minutes
 
@@ -24,22 +23,11 @@ const SIGNING_KEY = (() => {
   return source || null;
 })();
 
-/** Nonces consommés (anti-replay) : nonce -> expiration du jeton. */
-const CONSUMED_NONCES = new Map();
-
 function signature(payloadB64) {
   return createHmac("sha256", SIGNING_KEY).update(payloadB64).digest("hex");
 }
 
-/** Nettoyage incrémental des nonces expirés. */
-function purgeExpiredNonces() {
-  const now = Date.now();
-  for (const [nonce, exp] of CONSUMED_NONCES.entries()) {
-    if (exp <= now) CONSUMED_NONCES.delete(nonce);
-  }
-}
-
-/** Vérifie signature, expiration et non-consommation. Retourne le payload ou null. */
+/** Vérifie signature et expiration. Retourne le payload ou null. */
 function readSession(token) {
   if (!SIGNING_KEY || typeof token !== "string") return null;
   const parts = token.split(".");
@@ -58,7 +46,7 @@ function readSession(token) {
   if (!payload || typeof payload.agentId !== "string" || typeof payload.nonce !== "string" || typeof payload.exp !== "number") {
     return null;
   }
-  if (payload.exp <= Date.now() || CONSUMED_NONCES.has(payload.nonce)) return null;
+  if (payload.exp <= Date.now()) return null;
   return payload;
 }
 
@@ -75,27 +63,38 @@ export function createPreAuthSession(agentId) {
   return `${payloadB64}.${signature(payloadB64)}`;
 }
 
-/** Consomme (et invalide définitivement) un token. Retourne l'agentId ou null. */
-export function consumePreAuthSession(token) {
-  const payload = readSession(token);
-  if (!payload) return null;
-  CONSUMED_NONCES.set(payload.nonce, payload.exp); // à usage unique
-  purgeExpiredNonces();
-  return payload.agentId;
-}
-
 /**
  * Lit un token SANS le consommer (vérifier le code TOTP avant de détruire le
  * jeton : un code erroné ne doit pas forcer un re-login complet).
- * Retourne l'agentId ou null.
+ * La consommation réelle, atomique, est faite par consumePreAuthSession().
  */
 export function peekPreAuthSession(token) {
   const payload = readSession(token);
   return payload ? payload.agentId : null;
 }
 
-/** Nombre de nonces consommés encore mémorisés (utile pour le monitoring). */
-export function preAuthSessionCount() {
-  purgeExpiredNonces();
-  return CONSUMED_NONCES.size;
+/**
+ * Consomme DÉFINITIVEMENT un token via RPC atomique.
+ * Retourne l'agentId si le jeton était valide et pas encore utilisé, sinon null.
+ */
+export async function consumePreAuthSession(token, svc) {
+  const payload = readSession(token);
+  if (!payload) return null;
+  let data;
+  let error;
+  try {
+    ({ data, error } = await svc.rpc("consume_mfa_nonce", {
+      p_nonce: payload.nonce,
+      p_agent_id: payload.agentId,
+      p_expires_at: new Date(payload.exp).toISOString(),
+    }));
+  } catch (e) {
+    logError("mfa-nonce", e);
+    return null;
+  }
+  if (error) {
+    logError("mfa-nonce", error);
+    return null;
+  }
+  return data === true ? payload.agentId : null;
 }

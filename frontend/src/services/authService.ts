@@ -57,14 +57,17 @@ export async function hasAuthSession(): Promise<boolean> {
 }
 
 /** Profils de la session courante ; null si non connecté. */
-export async function currentSession(): Promise<SessionUser | null> {
+export async function currentSession(options: { forceData?: boolean } = {}): Promise<SessionUser | null> {
   const { data } = await supabase.auth.getSession();
   const session = data.session;
   if (!session?.user) {
     await clearCache();
     return null;
   }
-  await hydrateAll();
+  // Le bootstrap charge le cache une seule fois (mémo 60 s dans db.ts).
+  // `forceData` est réservé aux changements qui doivent être visibles
+  // immédiatement (décision de la direction, changement de mot de passe).
+  await hydrateAll({ force: options.forceData === true });
   const profile = db.users.find((u) => u.id === session.user.id);
   if (!profile) {
     // Compte Auth sans profil scolaire exploitable (peut être un agent admin

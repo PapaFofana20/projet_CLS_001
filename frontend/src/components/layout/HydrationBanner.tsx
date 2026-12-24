@@ -20,7 +20,9 @@ export function HydrationBanner({ className }: { className?: string }) {
   const retry = useCallback(async () => {
     setRetrying(true);
     try {
-      await hydrateAll();
+      // Retry explicite : le mémo de bootstrap ne doit pas court-circuiter
+      // la nouvelle tentative après un incident réseau.
+      await hydrateAll({ force: true });
     } finally {
       setRetrying(false);
       sync();

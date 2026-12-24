@@ -1,0 +1,359 @@
+/*
+ * Classora — Animated Educational Doodle Splash Screen
+ * Fusion du splash vert profond d'origine et d'un univers scolaire illustré
+ * dessiné à la main (cartables, cahiers, livres, crayons, règles, globes…).
+ * Trois plans de profondeur, zone centrale dégagée, mouvements GPU-friendly.
+ */
+
+#splash-screen {
+  --sp-deep: #0f3d1e;
+  --sp-deep-mid: #13522e;
+  --sp-green: #26a34f;
+  --sp-lime: #c6f068;
+
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 58% 48% at 50% 50%, rgba(38, 163, 79, 0.22) 0%, transparent 74%),
+    radial-gradient(ellipse 90% 90% at 50% 50%, var(--sp-deep-mid) 0%, var(--sp-deep) 100%);
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  contain: strict;
+}
+
+/* ---------------------------------------------------------------------------
+   Arrière-plan : auras émeraude very subtiles + micro-trame architecturale
+   --------------------------------------------------------------------------- */
+
+.sp-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sp-aura {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(68px);
+  background: radial-gradient(circle, rgba(62, 201, 113, 0.16) 0%, transparent 68%);
+  will-change: transform, opacity;
+}
+
+.sp-aura--a {
+  top: -24%;
+  left: -12%;
+  width: 52vmax;
+  height: 52vmax;
+  animation: sp-aura-a 24s ease-in-out infinite alternate;
+}
+
+.sp-aura--b {
+  right: -16%;
+  bottom: -26%;
+  width: 58vmax;
+  height: 58vmax;
+  animation: sp-aura-b 29s ease-in-out infinite alternate;
+}
+
+.sp-texture {
+  position: absolute;
+  inset: 0;
+  opacity: 0.38;
+  background-image: radial-gradient(rgba(198, 240, 104, 0.13) 0.8px, transparent 0.8px);
+  background-size: 34px 34px;
+  -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 50%, transparent 18%, #000 88%);
+  mask-image: radial-gradient(ellipse 78% 72% at 50% 50%, transparent 18%, #000 88%);
+}
+
+/* ---------------------------------------------------------------------------
+   Illustrations : positionnement organique par variables CSS, 3 profondeurs
+   --------------------------------------------------------------------------- */
+
+.sp-item {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w, 100px);
+  transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(var(--s, 1));
+  transform-origin: center;
+  will-change: transform;
+}
+
+.sp-item--far { z-index: 1; }
+.sp-item--mid { z-index: 2; }
+.sp-item--near { z-index: 3; }
+
+/* Apparition progressive, décalée dans le temps */
+.sp-item-in {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.88);
+  animation: sp-doodle-in 950ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) forwards;
+}
+
+/* Flottement continu, indépendant de l'apparition */
+.sp-float {
+  transform-origin: center;
+  will-change: transform;
+}
+
+.sp-doodle {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Variantes de mouvement : lent, organique, jamais mécanique */
+.sp-float--bob {
+  animation: sp-bob 7.4s ease-in-out var(--fd, 0s) infinite;
+}
+.sp-float--bob-slow {
+  animation: sp-bob-slow 9.6s ease-in-out var(--fd, 0s) infinite;
+}
+.sp-float--tilt {
+  animation: sp-tilt 8.2s ease-in-out var(--fd, 0s) infinite;
+}
+.sp-float--tilt-slow {
+  animation: sp-tilt-slow 11s ease-in-out var(--fd, 0s) infinite;
+}
+.sp-float--book {
+  animation: sp-book 6.8s ease-in-out var(--fd, 0s) infinite;
+}
+.sp-float--slide {
+  animation: sp-slide 10.4s ease-in-out var(--fd, 0s) infinite;
+}
+.sp-float--bulb {
+  animation: sp-bulb 6.2s ease-in-out var(--fd, 0s) infinite;
+}
+.sp-float--twinkle {
+  animation: sp-twinkle 5.4s ease-in-out var(--fd, 0s) infinite;
+}
+.sp-float--drift {
+  animation: sp-drift 28s ease-in-out var(--fd, 0s) infinite;
+}
+.sp-float--drift-rev {
+  animation: sp-drift-rev 34s ease-in-out var(--fd, 0s) infinite;
+}
+
+/* Rotation lente des continents à l'intérieur du globe */
+.sp-globe-roll {
+  animation: sp-globe-roll 20s linear infinite;
+}
+
+/* ---------------------------------------------------------------------------
+   Logo : centre exact, taille d'origine, halo lumineux + balayage sur le mot
+   --------------------------------------------------------------------------- */
+
+.sp-logo-stage {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: clamp(180px, 68vw, 320px);
+  aspect-ratio: 480 / 103;
+}
+
+.sp-logo-halo {
+  position: absolute;
+  width: 185%;
+  height: 360%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(38, 163, 79, 0.32) 0%,
+    rgba(19, 82, 46, 0.24) 42%,
+    transparent 74%
+  );
+  filter: blur(18px);
+  animation: sp-halo-pulse 4.6s ease-in-out infinite;
+}
+
+.sp-logo-wrap {
+  position: relative;
+  width: 100%;
+  opacity: 0;
+  transform: scale(0.97);
+  transition:
+    opacity 1050ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#splash-screen[data-phase="hold"] .sp-logo-wrap,
+#splash-screen[data-phase="exit"] .sp-logo-wrap {
+  opacity: 1;
+  transform: scale(1);
+}
+
+#splash-screen[data-phase="exit"] .sp-logo-wrap {
+  transform: scale(1.018);
+  transition: transform var(--sp-exit-duration, 850ms) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sp-logo-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 60px rgba(198, 240, 104, 0.4));
+  animation: sp-logo-breath 4.4s ease-in-out infinite;
+  will-change: filter;
+}
+
+.sp-logo-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    104deg,
+    transparent 34%,
+    rgba(198, 240, 104, 0.1) 44%,
+    rgba(246, 255, 214, 0.7) 50%,
+    rgba(198, 240, 104, 0.1) 56%,
+    transparent 66%
+  );
+  background-size: 260% 100%;
+  background-position: 115% 0;
+  -webkit-mask-image: url("/images/logo-lime.webp");
+  mask-image: url("/images/logo-lime.webp");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  opacity: 0;
+  animation: sp-logo-sheen 3.4s cubic-bezier(0.36, 0, 0.24, 1) 0.7s both;
+}
+
+@supports not ((-webkit-mask-image: url("x")) or (mask-image: url("x"))) {
+  .sp-logo-sheen { display: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   Keyframes
+   --------------------------------------------------------------------------- */
+
+@keyframes sp-aura-a {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.7; }
+  100% { transform: translate3d(6%, 5%, 0) scale(1.12); opacity: 1; }
+}
+
+@keyframes sp-aura-b {
+  0% { transform: translate3d(0, 0, 0) scale(1.08); opacity: 0.65; }
+  100% { transform: translate3d(-5%, -6%, 0) scale(0.95); opacity: 1; }
+}
+
+@keyframes sp-doodle-in {
+  0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.88); }
+  100% { opacity: var(--o, 0.92); transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes sp-bob {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-1.5deg); }
+  50% { transform: translate3d(0, -12px, 0) rotate(1.5deg); }
+}
+
+@keyframes sp-bob-slow {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-2deg) scale(1); }
+  50% { transform: translate3d(3px, -9px, 0) rotate(2deg) scale(1.035); }
+}
+
+@keyframes sp-tilt {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-6deg); }
+  50% { transform: translate3d(2px, -6px, 0) rotate(6deg); }
+}
+
+@keyframes sp-tilt-slow {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); }
+  50% { transform: translate3d(-3px, -8px, 0) rotate(4deg); }
+}
+
+@keyframes sp-book {
+  0%, 100% { transform: translate3d(0, 4px, 0) scale(0.99); }
+  50% { transform: translate3d(0, -8px, 0) scale(1.025); }
+}
+
+@keyframes sp-slide {
+  0%, 100% { transform: translate3d(-7px, 2px, 0) rotate(-2deg); }
+  50% { transform: translate3d(9px, -5px, 0) rotate(2deg); }
+}
+
+@keyframes sp-bulb {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.97); opacity: 0.86; }
+  50% { transform: translate3d(0, -7px, 0) scale(1.045); opacity: 1; }
+}
+
+@keyframes sp-twinkle {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.85); opacity: 0.28; }
+  40% { transform: translate3d(2px, -4px, 0) scale(1.15); opacity: 0.95; }
+  70% { transform: translate3d(0, -2px, 0) scale(0.95); opacity: 0.45; }
+}
+
+@keyframes sp-drift {
+  0% { transform: translate3d(-28px, 10px, 0) rotate(-3deg) scale(0.96); opacity: 0.55; }
+  50% { transform: translate3d(24px, -14px, 0) rotate(2deg) scale(1.03); opacity: 0.9; }
+  100% { transform: translate3d(-28px, 10px, 0) rotate(-3deg) scale(0.96); opacity: 0.55; }
+}
+
+@keyframes sp-drift-rev {
+  0% { transform: translate3d(26px, -12px, 0) rotate(2deg) scale(1.02); opacity: 0.5; }
+  50% { transform: translate3d(-22px, 12px, 0) rotate(-3deg) scale(0.95); opacity: 0.85; }
+  100% { transform: translate3d(26px, -12px, 0) rotate(2deg) scale(1.02); opacity: 0.5; }
+}
+
+@keyframes sp-globe-roll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-116px); }
+}
+
+@keyframes sp-halo-pulse {
+  0%, 100% { transform: scale(0.94); opacity: 0.72; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes sp-logo-breath {
+  0%, 100% { filter: drop-shadow(0 0 54px rgba(198, 240, 104, 0.34)) brightness(1); }
+  50% { filter: drop-shadow(0 0 78px rgba(198, 240, 104, 0.52)) brightness(1.045); }
+}
+
+@keyframes sp-logo-sheen {
+  0% { background-position: 115% 0; opacity: 0; }
+  12% { opacity: 0.85; }
+  72% { background-position: -15% 0; opacity: 0.85; }
+  100% { background-position: -15% 0; opacity: 0; }
+}
+
+/* ---------------------------------------------------------------------------
+   Responsive : composition resserrée sur smartphone, centre toujours dégagé
+   --------------------------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  #splash-screen { background: radial-gradient(ellipse 92% 70% at 50% 50%, #13522e 0%, #0f3d1e 100%); }
+  .sp-item {
+    left: var(--mx, var(--x));
+    top: var(--my, var(--y));
+    transform: translate(-50%, -50%) rotate(var(--mr, var(--r, 0deg))) scale(var(--ms, 0.62));
+  }
+  .sp-aura { filter: blur(42px); }
+  .sp-logo-halo { filter: blur(12px); }
+  .sp-item--hide-sm { display: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   Accessibilité : mouvement réduit → composition statique, sans apparition brutale
+   --------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  #splash-screen *,
+  #splash-screen *::before,
+  #splash-screen *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .sp-item-in { opacity: var(--o, 0.92); transform: none; }
+  .sp-logo-wrap { opacity: 1; transform: none; }
+  .sp-logo-sheen { display: none; }
+}

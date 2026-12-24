@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import { useCurrentUser } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
-import { hydrateAll } from "@/services/db";
+import { hydrate } from "@/services/db";
 import { enrollStudent } from "@/services/studentService";
 import type { SchoolOverview } from "@/services/schoolService";
 import { downloadCsvTemplate, parseStudentsCsv, type CsvStudentRow } from "@/utils/csvImport";
@@ -116,9 +116,9 @@ export function StudentCsvImport({ overview, onImported }: Props) {
         results.push(...settled);
         setProgress({ done: Math.min(i + BATCH_SIZE, validRows.length), total: validRows.length });
       }
-      // Chaque ligne a été inscrite avec `skipHydrate` : une seule
-      // synchronisation globale est faite ici, après tous les lots.
-      await hydrateAll();
+      // Chaque ligne a été inscrite avec `skipHydrate` : on ne recharge que
+      // les trois tables réellement modifiées (au lieu des 16 du bootstrap).
+      await Promise.all([hydrate("students"), hydrate("parents"), hydrate("payments")]);
     } catch (e) {
       // La synchronisation finale ne doit pas masquer les inscriptions réussies.
       toast(e instanceof Error ? e.message : "Synchronisation impossible.", "error");

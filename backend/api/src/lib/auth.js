@@ -6,6 +6,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_URL, SERVICE_KEY } from "../config.js";
+import { notifyAlert } from "./metrics.js";
 
 /** Client service_role — NE JAMAIS l'exposer au navigateur.
  * Instance unique (singleton) réutilisée par toutes les routes, afin d'éviter
@@ -68,6 +69,8 @@ export async function revokeUserSessions(svc, userId, maxRetries = 3) {
     }
   }
   console.warn("[revoke-sessions]", lastError?.message ?? lastError);
+  try { notifyAlert?.("revoke_sessions_failed", lastError?.message ?? String(lastError)); } catch {}
+  if (throwOnFailure) throw lastError;
 }
 
 /** Profil de l'appelant (JWT vérifié + ligne profiles). Entrée : svc, req. Sortie : profil normalisé ou null. */
@@ -147,8 +150,9 @@ export async function audit(svc, entry) {
       entity_id: entry.entityId ?? null,
       payload: entry.payload ?? {},
     });
-  } catch {
-    // L'audit ne doit jamais faire échouer l'opération métier.
+  } catch (e) {
+    console.warn("[audit] �chec d'insertion :", e?.message ?? String(e));
+    try { notifyAlert?.("audit_insert_failed", e?.message ?? String(e)); } catch {}
   }
 }
 

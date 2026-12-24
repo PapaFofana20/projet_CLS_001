@@ -7,6 +7,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_URL, SERVICE_KEY } from "../config.js";
 import { unauthorized, forbidden, ok, logError } from "./http.js";
+import { notifyAlert } from "./metrics.js";
 import { decryptTOTPSecret } from "./secretCrypto.js";
 
 /**
@@ -61,8 +62,9 @@ export async function getCallerAdminAgent(svc, req) {
 
   if (error || !agent) return null;
 
-  // Une clé de chiffrement absente ou tournée ne doit pas provoquer un 500
-  // global : on neutralise le MFA de cet agent et on journalise l'échec.
+  // Fail-closed : un secret TOTP illisible (clé tournée, corruption) ne doit
+  // pas désactiver silencieusement le second facteur. On refuse l'accès et
+  // on alerte pour forcer le ré-enrôlement.
   let totpSecret = null;
   let totpEnabled = agent.totp_enabled === true;
   if (agent.totp_secret) {
@@ -70,7 +72,8 @@ export async function getCallerAdminAgent(svc, req) {
       totpSecret = decryptTOTPSecret(agent.totp_secret);
     } catch (e) {
       logError("auth-admin:decrypt-totp", e);
-      totpEnabled = false;
+      try { notifyAlert?.("mfa_decrypt_failed", e?.message ?? String(e)); } catch {}
+      return null;
     }
   }
 
@@ -113,12 +116,18 @@ export async function getCallerAdminAgent(svc, req) {
  * la console en boucle « Second facteur requis ».
  */
 export async function hasValidMfaSession(svc, agentId) {
-  const { data: mfaRows } = await svc
+  const { data: mfaRows, error } = await svc
     .from("admin_mfa_sessions")
     .select("id")
     .eq("agent_id", agentId)
     .gt("expires_at", new Date().toISOString())
     .limit(1);
+  if (error) {
+    // Erreur infra : on �choue ferm� mais on alerte (pas un simple "pas de session").
+    console.warn("[mfa-session] erreur de lecture :", error?.message ?? String(error));
+    try { notifyAlert?.("mfa_session_read_failed", error?.message ?? String(error)); } catch {}
+    return false;
+  }
   return Boolean(mfaRows && mfaRows.length > 0);
 }
 
@@ -193,7 +202,8 @@ export async function auditAdmin(svc, entry) {
       entity_id: entry.entityId ?? null,
       payload: entry.payload ?? {},
     });
-  } catch {
-    // L'audit ne doit jamais faire échouer l'opération métier.
+  } catch (e) {
+    console.warn("[audit-admin] �chec d'insertion :", e?.message ?? String(e));
+    try { notifyAlert?.("audit_insert_failed", e?.message ?? String(e)); } catch {}
   }
 }

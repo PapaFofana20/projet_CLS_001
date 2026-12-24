@@ -50,7 +50,7 @@ services:
           - key: Strict-Transport-Security
             value: max-age=15552000; includeSubDomains
           - key: Content-Security-Policy
-            value: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.onrender.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self';
+            value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.onrender.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self';"
     envVars:
       - key: VITE_SUPABASE_URL
         sync: false
@@ -60,7 +60,51 @@ services:
       # les inscriptions échouent avec « API non configurée ».
       - key: VITE_API_URL
         sync: false
-      # FRONTEND_ORIGIN : origine canonique du front (ex. https://classora-frontend.onrender.com).
-      # Obligatoire en production (CORS fail-closed du backend). À définir dans Render.
+
+  # API Express : opérations privilégiées (inscriptions, personnel, admin, MFA).
+  # Si un Web Service existe déjà dans Render, garder EXACTEMENT son nom pour
+  # que le Blueprint l'adopte au lieu d'en créer un second.
+  - type: web
+    name: scolia-api
+    runtime: node
+    rootDir: backend/api
+    plan: 1c-2g
+    # Deux instances : tolérance à la panne d'une instance et répartition du
+    # trafic par le load balancer Render. Le code est prêt pour N instances :
+    # rate limit, anti-replay TOTP et nonces MFA sont atomiques en base
+    # (migration 59 pour les nonces pré-auth).
+    numInstances: 2
+    healthCheckPath: /healthz
+    buildCommand: npm ci
+    startCommand: npm start
+    # Sur un workspace Pro, remplacer `numInstances` par un bloc `scaling`
+    # (autoscaling) une fois les mesures de charge disponibles :
+    #   scaling:
+    #     minInstances: 2
+    #     maxInstances: 4
+    #     targetCPUPercent: 70
+    # Render fournit le load balancer : aucun HAProxy/nginx à déployer.
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      # Origine canonique du front. OBLIGATOIRE : index.js refuse de démarrer
+      # sans elle en production (CORS fail-closed).
       - key: FRONTEND_ORIGIN
+        sync: false
+      - key: TOTP_ENCRYPTION_KEY
+        sync: false
+      - key: MFA_PREAUTH_SECRET
+        sync: false
+      # Optionnels (aucun service externe tant qu'ils sont absents) :
+      # - ALERT_WEBHOOK_URL : notification best-effort des erreurs 5xx ;
+      # - UPSTASH_REDIS_REST_URL / TOKEN : cache des agrégats admin.
+      - key: ALERT_WEBHOOK_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
         sync: false

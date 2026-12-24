@@ -22,6 +22,7 @@ import express from "express";
 
 import { PORT, SERVICE_KEY, SUPABASE_URL } from "./config.js";
 import { corsMiddleware } from "./lib/http.js";
+import { metricsMiddleware, metricsSnapshot, recordUnhandledError, notifyAlert } from "./lib/metrics.js";
 import loginGuard from "./routes/loginGuard.js";
 import verifyMatricule from "./routes/verifyMatricule.js";
 import registerDirector from "./routes/registerDirector.js";
@@ -77,6 +78,10 @@ app.disable("x-powered-by");
 // lib/rateLimit.js dérive l'IP du dernier maillon / du socket.
 app.set("trust proxy", 1);
 
+// Corrélation des logs + compteurs agrégés (voir /healthz). Aucune donnée
+// personnelle n'est collectée : uniquement statut, latence et empreinte mémoire.
+app.use(metricsMiddleware);
+
 // CORS AVANT le parseur JSON : un corps invalide doit aussi renvoyer les
 // en-têtes CORS, sinon le front sur une autre origine ne peut pas lire le
 // message d'erreur.
@@ -113,8 +118,15 @@ app.use((req, res, next) => {
 
 // Sonde Render (keep-alive / déploiement) et état de configuration.
 // Route : GET /healthz — indique si l'API et la configuration Supabase sont prêtes.
+// Sonde Render / uptime : contrat volontairement inchangé ({ ok, service }).
 app.get("/healthz", (_req, res) => {
   res.json({ ok: true, service: "scolia-api" });
+});
+
+// Agrégats de monitoring (uniquement des compteurs, aucune donnée personnelle).
+// Endpoint séparé pour ne pas modifier le contrat de /healthz.
+app.get("/metrics", (_req, res) => {
+  res.json({ ok: true, service: "scolia-api", ...metricsSnapshot() });
 });
 
 // Routes 1-à-1 avec les anciennes Edge Functions (contrat inchangé). Les
@@ -190,6 +202,8 @@ app.use((err, _req, res, _next) => {
   // Log sanitisé : on ne consigne que le message, jamais l'objet d'erreur
   // complet (évite de fuiter des fragments de requête ou du schéma dans les logs).
   console.error("[api] erreur non gérée :", err?.message ?? String(err));
+  recordUnhandledError();
+  notifyAlert("unhandled_5xx", err?.message ?? String(err));
   // Réponse déjà partielle : on la termine proprement plutôt que de renvoyer
   // un simple return (erreur silencieuse) ou un nouveau json (ERR_HTTP_HEADERS_SENT).
   if (res.headersSent) return res.end();

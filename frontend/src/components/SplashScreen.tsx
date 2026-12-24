@@ -1,4 +1,26 @@
 import { useEffect, useState } from "react";
+import "./SplashScreen.css";
+import {
+  AtomDoodle,
+  BackpackDoodle,
+  BulbDoodle,
+  CalculatorDoodle,
+  CompassDoodle,
+  FlaskDoodle,
+  GlobeDoodle,
+  GraduationCapDoodle,
+  MathSymbolDoodle,
+  NotebookDoodle,
+  OpenBookDoodle,
+  PaperDoodle,
+  PaperPlaneDoodle,
+  PenDoodle,
+  PencilDoodle,
+  RulerDoodle,
+  SetSquareDoodle,
+  SketchDoodle,
+  StackedBooksDoodle,
+} from "./SplashDoodles";
 
 interface SplashScreenProps {
   /**
@@ -16,10 +38,10 @@ interface SplashScreenProps {
   exitDuration?: number;
 }
 
-/** Durées par défaut : 2,5 s au total (assez pour lire le logo, sans bloquer la page). */
-const DEFAULT_ENTER_DURATION = 600;
-const DEFAULT_HOLD_DURATION = 1200;
-const DEFAULT_EXIT_DURATION = 700;
+/** Durées par défaut : ~3,85 s (introduction vivante sans bloquer la page). */
+const DEFAULT_ENTER_DURATION = 900;
+const DEFAULT_HOLD_DURATION = 2100;
+const DEFAULT_EXIT_DURATION = 850;
 
 /** Lecture défensive : localStorage peut être indisponible (navigation privée, quotas…). */
 function hasSeenSplash(storageKey: string): boolean {
@@ -31,16 +53,578 @@ function hasSeenSplash(storageKey: string): boolean {
   }
 }
 
+type Placement = {
+  key: string;
+  layer: "far" | "mid" | "near";
+  x: string;
+  y: string;
+  w: number;
+  r?: number;
+  s?: number;
+  o?: number;
+  /** Délai d'apparition (s) pendant l'introduction. */
+  d: number;
+  motion: string;
+  /** Décalage de phase du flottement continu (s). */
+  fd?: number;
+  mx?: string;
+  my?: string;
+  ms?: number;
+  mr?: number;
+  hideOnMobile?: boolean;
+  art: React.ReactNode;
+};
+
 /**
- * Splash Screen — configurable.
- * - Fond vert forêt (#0F3D1E)
- * - Logo Classora officiel (logo-lime.png) centré, responsive (320px max, 80vw sur mobile)
- * - Animation 3 phases : enter → hold → exit
- * - Le splash est une SURCOUCHE : le contenu de la page est monté immédiatement
- *   en dessous. Il n'attend jamais la fin du splash pour être rendu, ce qui évite
- *   d'afficher une page vide (et donc le footer) pendant le fondu de sortie.
- * - Par défaut : une seule fois via localStorage
- * - Avec forceShow=true : à chaque montage (ex: page d'accueil à chaque visite)
+ * Composition organique en 3 plans autour d'une zone centrale dégagée.
+ * Aucun objet ne recouvre le logo : les coordonnées sont réparties en couronne.
+ */
+const PLACEMENTS: ReadonlyArray<Placement> = [
+  // ── Premier plan : illustrations plus grandes, lumineuses, aux angles ──
+  {
+    key: "bag-near-tl",
+    layer: "near",
+    x: "11%",
+    y: "23%",
+    w: 128,
+    r: -11,
+    d: 0.08,
+    motion: "sp-float--bob",
+    fd: -1.2,
+    mx: "18%",
+    my: "14%",
+    ms: 0.72,
+    art: <BackpackDoodle className="sp-doodle" />,
+  },
+  {
+    key: "bag-near-br",
+    layer: "near",
+    x: "89%",
+    y: "77%",
+    w: 124,
+    r: 9,
+    d: 0.24,
+    motion: "sp-float--bob-slow",
+    fd: -3.4,
+    mx: "82%",
+    my: "86%",
+    ms: 0.72,
+    art: <BackpackDoodle className="sp-doodle" />,
+  },
+  {
+    key: "cap-near-top",
+    layer: "near",
+    x: "31%",
+    y: "12%",
+    w: 140,
+    r: -7,
+    d: 0.18,
+    motion: "sp-float--tilt-slow",
+    fd: -2.1,
+    mx: "48%",
+    my: "7%",
+    ms: 0.7,
+    art: <GraduationCapDoodle className="sp-doodle" />,
+  },
+  {
+    key: "calc-near-tr",
+    layer: "near",
+    x: "87%",
+    y: "23%",
+    w: 102,
+    r: 8,
+    d: 0.3,
+    motion: "sp-float--bob-slow",
+    fd: -4.2,
+    hideOnMobile: true,
+    art: <CalculatorDoodle className="sp-doodle" />,
+  },
+  {
+    key: "openbook-near-bl",
+    layer: "near",
+    x: "30%",
+    y: "85%",
+    w: 144,
+    r: -6,
+    d: 0.22,
+    motion: "sp-float--book",
+    fd: -1.8,
+    mx: "50%",
+    my: "90%",
+    ms: 0.72,
+    art: <OpenBookDoodle className="sp-doodle" />,
+  },
+  {
+    key: "globe-near-right",
+    layer: "near",
+    x: "90%",
+    y: "51%",
+    w: 132,
+    d: 0.12,
+    motion: "sp-float--tilt-slow",
+    fd: -3.1,
+    mx: "82%",
+    my: "15%",
+    ms: 0.66,
+    art: <GlobeDoodle className="sp-doodle" />,
+  },
+  {
+    key: "books-near-bl",
+    layer: "near",
+    x: "11%",
+    y: "73%",
+    w: 140,
+    r: 7,
+    d: 0.36,
+    motion: "sp-float--book",
+    fd: -4.8,
+    mx: "14%",
+    my: "66%",
+    ms: 0.64,
+    art: <StackedBooksDoodle className="sp-doodle" />,
+  },
+  {
+    key: "bulb-near-top",
+    layer: "near",
+    x: "68%",
+    y: "11%",
+    w: 80,
+    r: 5,
+    d: 0.28,
+    motion: "sp-float--bulb",
+    fd: -1.5,
+    hideOnMobile: true,
+    art: <BulbDoodle className="sp-doodle" />,
+  },
+
+  // ── Plan intermédiaire : objets moyens, animations variées ──
+  {
+    key: "notebook-mid-left",
+    layer: "mid",
+    x: "18%",
+    y: "48%",
+    w: 92,
+    r: 6,
+    o: 0.88,
+    d: 0.14,
+    motion: "sp-float--bob",
+    fd: -2.8,
+    mx: "12%",
+    my: "42%",
+    ms: 0.58,
+    art: <NotebookDoodle className="sp-doodle" />,
+  },
+  {
+    key: "ruler-mid-tl",
+    layer: "mid",
+    x: "21%",
+    y: "8%",
+    w: 128,
+    r: -24,
+    o: 0.86,
+    d: 0.2,
+    motion: "sp-float--slide",
+    fd: -3.6,
+    hideOnMobile: true,
+    art: <RulerDoodle className="sp-doodle" />,
+  },
+  {
+    key: "square-mid-br",
+    layer: "mid",
+    x: "75%",
+    y: "85%",
+    w: 104,
+    r: 12,
+    o: 0.85,
+    d: 0.45,
+    motion: "sp-float--slide",
+    fd: -5.1,
+    mx: "88%",
+    my: "76%",
+    ms: 0.54,
+    art: <SetSquareDoodle className="sp-doodle" />,
+  },
+  {
+    key: "pencil-mid-bl",
+    layer: "mid",
+    x: "20%",
+    y: "90%",
+    w: 74,
+    r: 22,
+    o: 0.9,
+    d: 0.32,
+    motion: "sp-float--tilt",
+    fd: -1.4,
+    hideOnMobile: true,
+    art: <PencilDoodle className="sp-doodle" />,
+  },
+  {
+    key: "pencil-mid-tr",
+    layer: "mid",
+    x: "76%",
+    y: "22%",
+    w: 72,
+    r: -20,
+    o: 0.9,
+    d: 0.24,
+    motion: "sp-float--tilt",
+    fd: -4.4,
+    mx: "88%",
+    my: "42%",
+    ms: 0.58,
+    art: <PencilDoodle className="sp-doodle" />,
+  },
+  {
+    key: "globe-mid-tl",
+    layer: "mid",
+    x: "15%",
+    y: "10%",
+    w: 96,
+    o: 0.78,
+    d: 0.4,
+    motion: "sp-float--tilt-slow",
+    fd: -6.2,
+    hideOnMobile: true,
+    art: <GlobeDoodle outline className="sp-doodle" />,
+  },
+  {
+    key: "calc-mid-left",
+    layer: "mid",
+    x: "6%",
+    y: "55%",
+    w: 86,
+    r: -12,
+    o: 0.82,
+    d: 0.5,
+    motion: "sp-float--bob-slow",
+    fd: -2.2,
+    mx: "16%",
+    my: "84%",
+    ms: 0.66,
+    art: <CalculatorDoodle className="sp-doodle" />,
+  },
+  {
+    key: "paper-mid-right",
+    layer: "mid",
+    x: "79%",
+    y: "36%",
+    w: 82,
+    r: 10,
+    o: 0.84,
+    d: 0.46,
+    motion: "sp-float--bob",
+    fd: -5.7,
+    hideOnMobile: true,
+    art: <PaperDoodle className="sp-doodle" />,
+  },
+  {
+    key: "cap-mid-bottom",
+    layer: "mid",
+    x: "62%",
+    y: "90%",
+    w: 112,
+    r: 8,
+    o: 0.82,
+    d: 0.38,
+    motion: "sp-float--tilt-slow",
+    fd: -3.9,
+    hideOnMobile: true,
+    art: <GraduationCapDoodle outline className="sp-doodle" />,
+  },
+  {
+    key: "compass-mid-top",
+    layer: "mid",
+    x: "51%",
+    y: "9%",
+    w: 84,
+    r: 3,
+    o: 0.84,
+    d: 0.34,
+    motion: "sp-float--bob",
+    fd: -0.9,
+    hideOnMobile: true,
+    art: <CompassDoodle className="sp-doodle" />,
+  },
+  {
+    key: "books-mid-right",
+    layer: "mid",
+    x: "96%",
+    y: "39%",
+    w: 96,
+    r: -10,
+    o: 0.78,
+    d: 0.55,
+    motion: "sp-float--book",
+    fd: -2.6,
+    hideOnMobile: true,
+    art: <StackedBooksDoodle outline className="sp-doodle" />,
+  },
+  {
+    key: "bulb-mid-left",
+    layer: "mid",
+    x: "24%",
+    y: "64%",
+    w: 68,
+    r: -9,
+    o: 0.86,
+    d: 0.42,
+    motion: "sp-float--bulb",
+    fd: -3.3,
+    mx: "84%",
+    my: "66%",
+    ms: 0.58,
+    art: <BulbDoodle className="sp-doodle" />,
+  },
+  {
+    key: "pen-mid-bottom",
+    layer: "mid",
+    x: "51%",
+    y: "90%",
+    w: 74,
+    r: 64,
+    o: 0.84,
+    d: 0.48,
+    motion: "sp-float--tilt",
+    fd: -4.9,
+    hideOnMobile: true,
+    art: <PenDoodle className="sp-doodle" />,
+  },
+  {
+    key: "plane-mid-top",
+    layer: "mid",
+    x: "63%",
+    y: "22%",
+    w: 84,
+    r: -14,
+    o: 0.8,
+    d: 0.36,
+    motion: "sp-float--drift",
+    fd: -7.4,
+    hideOnMobile: true,
+    art: <PaperPlaneDoodle className="sp-doodle" />,
+  },
+  {
+    key: "openbook-mid-tl",
+    layer: "mid",
+    x: "37%",
+    y: "22%",
+    w: 96,
+    r: 11,
+    o: 0.8,
+    d: 0.52,
+    motion: "sp-float--book",
+    fd: -1.1,
+    hideOnMobile: true,
+    art: <OpenBookDoodle outline className="sp-doodle" />,
+  },
+  {
+    key: "square-mid-left",
+    layer: "mid",
+    x: "4%",
+    y: "35%",
+    w: 84,
+    r: -8,
+    o: 0.76,
+    d: 0.58,
+    motion: "sp-float--slide",
+    fd: -6.6,
+    hideOnMobile: true,
+    art: <SetSquareDoodle outline className="sp-doodle" />,
+  },
+  {
+    key: "ruler-mid-bottom",
+    layer: "mid",
+    x: "71%",
+    y: "88%",
+    w: 132,
+    r: -12,
+    o: 0.82,
+    d: 0.44,
+    motion: "sp-float--slide",
+    fd: -2.4,
+    mx: "20%",
+    my: "95%",
+    ms: 0.6,
+    art: <RulerDoodle className="sp-doodle" />,
+  },
+
+  // ── Arrière-plan : petits objets translucides et motifs esquissés ──
+  {
+    key: "bag-far-tr",
+    layer: "far",
+    x: "97%",
+    y: "11%",
+    w: 74,
+    r: 12,
+    s: 0.94,
+    o: 0.42,
+    d: 0.6,
+    motion: "sp-float--drift-rev",
+    fd: -9.2,
+    hideOnMobile: true,
+    art: <BackpackDoodle outline className="sp-doodle" />,
+  },
+  {
+    key: "notebook-far-tl",
+    layer: "far",
+    x: "2%",
+    y: "16%",
+    w: 60,
+    r: -14,
+    o: 0.38,
+    d: 0.66,
+    motion: "sp-float--drift",
+    fd: -12.4,
+    hideOnMobile: true,
+    art: <NotebookDoodle outline className="sp-doodle" />,
+  },
+  {
+    key: "atom-right",
+    layer: "far",
+    x: "82%",
+    y: "65%",
+    w: 64,
+    o: 0.54,
+    d: 0.7,
+    motion: "sp-float--twinkle",
+    fd: -1.8,
+    mx: "70%",
+    my: "28%",
+    ms: 0.6,
+    art: <AtomDoodle className="sp-doodle" />,
+  },
+  {
+    key: "flask-left",
+    layer: "far",
+    x: "7%",
+    y: "88%",
+    w: 56,
+    o: 0.5,
+    d: 0.72,
+    motion: "sp-float--bob",
+    fd: -5.5,
+    hideOnMobile: true,
+    art: <FlaskDoodle className="sp-doodle" />,
+  },
+  {
+    key: "pi-top",
+    layer: "far",
+    x: "42%",
+    y: "7%",
+    w: 52,
+    o: 0.64,
+    d: 0.62,
+    motion: "sp-float--twinkle",
+    fd: -2.9,
+    mx: "28%",
+    my: "76%",
+    ms: 0.6,
+    art: <MathSymbolDoodle symbol="pi" className="sp-doodle" />,
+  },
+  {
+    key: "sqrt-bottom",
+    layer: "far",
+    x: "84%",
+    y: "92%",
+    w: 52,
+    o: 0.62,
+    d: 0.76,
+    motion: "sp-float--twinkle",
+    fd: -4.1,
+    hideOnMobile: true,
+    art: <MathSymbolDoodle symbol="sqrt" className="sp-doodle" />,
+  },
+  {
+    key: "star-tl",
+    layer: "far",
+    x: "27%",
+    y: "33%",
+    w: 34,
+    o: 0.58,
+    d: 0.64,
+    motion: "sp-float--twinkle",
+    fd: -0.7,
+    mx: "34%",
+    my: "26%",
+    ms: 0.75,
+    art: <SketchDoodle kind="star" className="sp-doodle" />,
+  },
+  {
+    key: "star-br",
+    layer: "far",
+    x: "76%",
+    y: "68%",
+    w: 30,
+    o: 0.52,
+    d: 0.68,
+    motion: "sp-float--twinkle",
+    fd: -3.6,
+    hideOnMobile: true,
+    art: <SketchDoodle kind="star" className="sp-doodle" />,
+  },
+  {
+    key: "squiggle-right",
+    layer: "far",
+    x: "95%",
+    y: "62%",
+    w: 56,
+    o: 0.45,
+    d: 0.74,
+    motion: "sp-float--drift-rev",
+    fd: -14.1,
+    hideOnMobile: true,
+    art: <SketchDoodle kind="squiggle" className="sp-doodle" />,
+  },
+  {
+    key: "squiggle-left",
+    layer: "far",
+    x: "3%",
+    y: "66%",
+    w: 52,
+    o: 0.42,
+    d: 0.78,
+    motion: "sp-float--drift",
+    fd: -16.3,
+    mx: "10%",
+    my: "28%",
+    ms: 0.6,
+    art: <SketchDoodle kind="squiggle" className="sp-doodle" />,
+  },
+  {
+    key: "spark-top",
+    layer: "far",
+    x: "74%",
+    y: "6%",
+    w: 30,
+    o: 0.5,
+    d: 0.82,
+    motion: "sp-float--twinkle",
+    fd: -2.2,
+    hideOnMobile: true,
+    art: <SketchDoodle kind="spark" className="sp-doodle" />,
+  },
+  {
+    key: "plane-far-br",
+    layer: "far",
+    x: "93%",
+    y: "92%",
+    w: 64,
+    r: -18,
+    o: 0.4,
+    d: 0.84,
+    motion: "sp-float--drift-rev",
+    fd: -11.7,
+    hideOnMobile: true,
+    art: <PaperPlaneDoodle className="sp-doodle" />,
+  },
+];
+
+/**
+ * Splash Screen — Animated Educational Doodle System.
+ * - Fond vert profond #0F3D1E / #13522E inchangé, logo Classora citron centré intact
+ * - Illustrations scolaires dessinées à la main, palette 100 % verte, 3 plans de profondeur
+ * - Introduction ~3,85 s (apparition progressive des objets puis du logo) + flottement continu
+ * - Surcouche non bloquante pour le rendu immédiat de la page
  */
 export function SplashScreen({
   forceShow = false,
@@ -99,51 +683,74 @@ export function SplashScreen({
 
   if (!visible) return null;
 
-  const logoTransition = `transform ${phase === "exit" ? exitDuration : enterDuration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
-
-  const logoWrapperStyle = {
-    transform: phase === "enter" ? "scale(0.97)" : phase === "exit" ? "scale(1.03)" : "scale(1)",
-    transformOrigin: "center",
-    transition: logoTransition,
-  } as React.CSSProperties;
-
-  const logoStyle = {
-    display: "block",
-    // Mobile : logo réduit (68vw) ; desktop : 320px maximum.
-    width: "clamp(180px, 68vw, 320px)",
-    height: "auto",
-    filter: "drop-shadow(0 0 60px rgba(198, 240, 104, 0.4))",
-  } as React.CSSProperties;
-
   return (
     <div
       id="splash-screen"
       role="status"
       aria-live="polite"
       aria-label="Chargement de Classora"
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 9999,
-        background: "#0F3D1E",
-        display: "grid",
-        placeItems: "center",
-        opacity: phase === "exit" ? 0 : 1,
-        transition: `opacity ${exitDuration}ms cubic-bezier(0.22, 1, 0.36, 1)`,
-      }}
+      data-phase={phase}
+      style={
+        {
+          opacity: phase === "exit" ? 0 : 1,
+          transition: `opacity ${exitDuration}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+          "--sp-exit-duration": `${exitDuration}ms`,
+        } as React.CSSProperties
+      }
     >
       <span className="sr-only">Chargement de Classora…</span>
-      {/* Le logo est décoratif : le libellé accessible est porté par role="status". */}
-      <div style={logoWrapperStyle} aria-hidden="true">
-        <img
-          src="/images/logo-lime.webp"
-          alt=""
-          width={480}
-          height={103}
-          fetchPriority="high"
-          decoding="async"
-          style={logoStyle}
-        />
+
+      {/* Arrière-plan : profondeur vert profond + micro-trame discrète */}
+      <div className="sp-backdrop" aria-hidden="true">
+        <span className="sp-aura sp-aura--a" />
+        <span className="sp-aura sp-aura--b" />
+        <span className="sp-texture" />
+      </div>
+
+      {/* Univers scolaire illustré : 3 plans autour du centre dégagé */}
+      {PLACEMENTS.map((item) => (
+        <div
+          key={item.key}
+          className={`sp-item sp-item--${item.layer}${item.hideOnMobile ? " sp-item--hide-sm" : ""}`}
+          style={
+            {
+              "--x": item.x,
+              "--y": item.y,
+              "--w": `${item.w}px`,
+              "--r": `${item.r ?? 0}deg`,
+              "--s": item.s ?? 1,
+              "--o": item.o ?? 0.92,
+              "--d": `${item.d}s`,
+              "--fd": `${item.fd ?? 0}s`,
+              "--mx": item.mx,
+              "--my": item.my,
+              "--ms": item.ms,
+              "--mr": item.mr !== undefined ? `${item.mr}deg` : undefined,
+            } as React.CSSProperties
+          }
+          aria-hidden="true"
+        >
+          <div className="sp-item-in">
+            <div className={`sp-float ${item.motion}`}>{item.art}</div>
+          </div>
+        </div>
+      ))}
+
+      {/* Logo : centre exact, taille et couleur d'origine, léger halo + balayage */}
+      <div className="sp-logo-stage">
+        <span className="sp-logo-halo" aria-hidden="true" />
+        <div className="sp-logo-wrap" aria-hidden="true">
+          <img
+            src="/images/logo-lime.webp"
+            alt=""
+            width={480}
+            height={103}
+            fetchPriority="high"
+            decoding="async"
+            className="sp-logo-img"
+          />
+          <span className="sp-logo-sheen" />
+        </div>
       </div>
     </div>
   );

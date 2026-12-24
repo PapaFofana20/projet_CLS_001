@@ -312,7 +312,7 @@ function mapAbsence(r: any): AbsenceRecord {
   };
 }
 
-const HYDRATION_PAGE_SIZE = 500;
+const HYDRATION_PAGE_SIZE = 1000;
 /**
  * Seuil de sécurité : au-delà de 20 000 lignes pour une seule table,
  * l'hydratation est interrompue pour éviter de saturer la mémoire du
@@ -320,6 +320,23 @@ const HYDRATION_PAGE_SIZE = 500;
  * hydrationFailures et le bandeau « Réessayer ».
  */
 const HYDRATION_MAX_ROWS = 20_000;
+
+/* ------------------------------------------------------------------ */
+/* Optimisations de chargement (sans changer la sémantique des écrans)  */
+/* ------------------------------------------------------------------ */
+
+/** Incrémenté à chaque vidage : une requête en vol ne doit jamais réinjecter
+ *  les données du compte précédent après une déconnexion. */
+let cacheGeneration = 0;
+
+/** Date de la dernière hydratation globale réussie. Évite le double chargement
+ *  au login (login() + currentSession()) et les rechargements inutiles. */
+let hydratedAt = 0;
+let hydrateAllInFlight: Promise<void> | null = null;
+const HYDRATION_TTL_MS = 60_000;
+
+/** Dédupplication des hydrate() concurrents sur la même entité. */
+const inFlightByEntity = new Map<keyof Database, Promise<void>>();
 
 /** Échecs d'hydratation depuis la dernière réussite (table → message d'erreur).
  *  Exposés au bandeau HydrationBanner : l'utilisateur ne doit jamais voir des
@@ -359,16 +376,19 @@ export function settingsHydrationFailed(): boolean {
   return hydrationFailures.has("settings");
 }
 
-async function fetchAllRows(table: string): Promise<any[]> {
+async function fetchAllRows(table: string, columns: string): Promise<any[]> {
   const rows: any[] = [];
+  const generation = cacheGeneration;
   for (let from = 0; ; from += HYDRATION_PAGE_SIZE) {
     const to = from + HYDRATION_PAGE_SIZE - 1;
     const { data, error } = await supabase
       .from(table)
-      .select("*")
+      .select(columns)
       .order("id", { ascending: true })
       .range(from, to);
     if (error) throw new Error(error.message);
+    // Session changée pendant le chargement (déconnexion) : on abandonne.
+    if (generation !== cacheGeneration) return [];
     const page = (data ?? []) as any[];
     rows.push(...page);
     if (page.length < HYDRATION_PAGE_SIZE) return rows;
@@ -381,13 +401,15 @@ async function fetchAllRows(table: string): Promise<any[]> {
 async function assign(tableName: keyof Database): Promise<void> {
   const table = TABLES[tableName];
   if (!table) return;
+  const generation = cacheGeneration;
   // L'échec est TRACÉ (bandeau avec bouton Réessayer) PUIS RELANCÉ vers
   // l'appelant direct : avaler l'erreur faisait croire à un directeur qu'il
   // n'a « aucun élève / aucune note » alors que la table n'avait pas pu être
   // chargée (réseau, RLS, 500). hydrateAll() utilise allSettled et décide de
   // continuer avec le bandeau ; hydrate(entity), lui, propage l'erreur.
   try {
-    const data = await fetchAllRows(table);
+    const data = await fetchAllRows(table, COLUMNS[tableName] ?? "*");
+    if (generation !== cacheGeneration) return;
     replace(tableName, data.map(MAPPERS[tableName]));
     resolveHydrationFailure(tableName);
   } catch (e) {
@@ -434,17 +456,46 @@ const TABLES: Partial<Record<keyof Database, string>> = {
   settings: "school_settings",
 };
 
+/**
+ * Colonnes réellement utilisées par les mappeurs ci-dessus.
+ * `.select("*")` transférait des colonnes jamais lues (created_at, updated_at,
+ * payloads…). Ne charger que l'utile réduit sensiblement le volume envoyé à
+ * chaque navigateur, sans modifier la forme du cache consommé par les services.
+ * Les tables absentes de cette carte gardent un `*` (cas des entités spéciales).
+ */
+const COLUMNS: Partial<Record<string, string>> = {
+  schools: "id, name, matricule, city, address, phone, email, logo_url, cycles, registration_open, auto_approve_students, created_at",
+  subscriptions: "id, school_id, plan_id, starts_at, ends_at, student_limit, amount_paid, payment_ref, method, paid_at, created_at",
+  registration_requests: "id, school_id, user_id, role, first_name, last_name, email, phone, gender, birth_date, class_id, child_code, created_at, status, decided_at, reason",
+  profiles: "id, school_id, email, first_name, last_name, phone, role, status, must_change_password, teacher_id, parent_id, student_id, created_at",
+  teachers: "id, school_id, first_name, last_name, kind, email, phone, specialties",
+  parents: "id, school_id, first_name, last_name, phone, email, address",
+  students: "id, school_id, matricule, child_code, first_name, last_name, gender, birth_date, class_id, parent_id, options, enrolled_at",
+  class_rooms: "id, school_id, name, level_id, cycle, series, head_teacher_id, capacity",
+  subjects: "id, school_id, name, cycles",
+  class_subjects: "school_id, class_id, subject_id, coefficient",
+  teaching_assignments: "school_id, teacher_id, class_id, subject_id",
+  grades: "school_id, student_id, class_id, subject_id, period, devoir1, devoir2, composition",
+  report_metas: "school_id, student_id, period, conduct, absences, comment",
+  payments: "id, school_id, student_id, kind, label, due_date, amount, paid_amount, status, manual_status, method, paid_at, reference",
+  absences: "id, school_id, student_id, absence_date, absence_type, motif, justified, subject_id, recorded_by, sanction",
+};
+
 /** Recharge les paramètres d'école (réunion school_settings + école + frais).
  *  Toute erreur (RLS, réseau, 500) sur l'UNE des trois requêtes est enregistrée
  *  puis relancée : on ne doit jamais faire croire que les réglages sont vides
  *  alors qu'ils n'ont pas pu être chargés. */
 async function hydrateSettings(): Promise<void> {
+  const generation = cacheGeneration;
   try {
     const [settingsRes, feesRes, schoolsRes] = await Promise.all([
-      supabase.from("school_settings").select("*"),
-      supabase.from("level_fees").select("*"),
-      supabase.from("schools").select("*"),
+      supabase
+        .from("school_settings")
+        .select("school_id, school_year, period_type, current_period, annex_fees, sibling_discount, block_student_bulletins"),
+      supabase.from("level_fees").select("school_id, level_id, inscription, mensualite"),
+      supabase.from("schools").select("id, name, address, phone, email, cycles"),
     ]);
+    if (generation !== cacheGeneration) return;
     if (settingsRes.error) throw new Error(`school_settings : ${settingsRes.error.message}`);
     if (feesRes.error) throw new Error(`level_fees : ${feesRes.error.message}`);
     if (schoolsRes.error) throw new Error(`schools : ${schoolsRes.error.message}`);
@@ -482,18 +533,36 @@ async function hydrateSettings(): Promise<void> {
 // politique d'affichage, il ne voit plus jamais un échec transformé en liste vide.
 // Le succès ne libère la failure que dans hydrateSettings/assign, jamais ici.
 export async function hydrate(entity: keyof Database): Promise<void> {
-  if (entity === "settings") {
-    await hydrateSettings();
-    return;
+  // Deux services peuvent demander la même table dans le même tick (ex. les
+  // providers au montage) : une seule requête réseau est réellement émise.
+  const pending = inFlightByEntity.get(entity);
+  if (pending) return pending;
+
+  const task = (async () => {
+    if (entity === "settings") await hydrateSettings();
+    else await assign(entity);
+  })();
+  inFlightByEntity.set(entity, task);
+  try {
+    await task;
+  } finally {
+    // Ne jamais effacer une NOUVELLE requête démarrée après un clearCache().
+    if (inFlightByEntity.get(entity) === task) inFlightByEntity.delete(entity);
   }
-  await assign(entity);
 }
 
 /** Hydrate tout le cache avec ce que le rôle courant peut lire.
  *  allSettled : un échec ne doit pas empêcher le chargement des autres tables.
  *  Les échecs restent tracés (bandeau « Certaines données n'ont pas pu être
  *  chargées ») au lieu de produire des listes vides silencieuses. */
-export async function hydrateAll(): Promise<void> {
+export async function hydrateAll(options: { force?: boolean } = {}): Promise<void> {
+  const now = Date.now();
+  // `login()` appelait hydrateAll() puis currentSession() qui le rappelait :
+  // sans ce garde, le même jeu de données était téléchargé deux fois de suite.
+  if (!options.force && hydratedAt && now - hydratedAt < HYDRATION_TTL_MS) return;
+  if (hydrateAllInFlight) return hydrateAllInFlight;
+
+  const generation = cacheGeneration;
   const entities: (keyof Database)[] = [
     "schools",
     "subscriptions",
@@ -512,14 +581,25 @@ export async function hydrateAll(): Promise<void> {
     "absences",
     "settings",
   ];
-  const results = await Promise.allSettled(entities.map((e) => hydrate(e)));
-  results.forEach((r, i) => {
-    // allSettled : on ne libère une failure que pour une hydratation RÉUSSIE.
-    if (r.status === "fulfilled") resolveHydrationFailure(entities[i]);
-  });
-  // Le bandeau s'abonne à cet événement pour (re)vérifier les échecs :
-  // émis APRÈS la mise à jour de la map, jamais avant.
-  window.dispatchEvent(new Event("ec:hydration"));
+
+  const task = (async () => {
+    const results = await Promise.allSettled(entities.map((e) => hydrate(e)));
+    results.forEach((r, i) => {
+      // allSettled : on ne libère une failure que pour une hydratation RÉUSSIE.
+      if (r.status === "fulfilled") resolveHydrationFailure(entities[i]);
+    });
+    if (generation === cacheGeneration) hydratedAt = Date.now();
+    // Le bandeau s'abonne à cet événement pour (re)vérifier les échecs :
+    // émis APRÈS la mise à jour de la map, jamais avant.
+    window.dispatchEvent(new Event("ec:hydration"));
+  })();
+
+  hydrateAllInFlight = task;
+  try {
+    await task;
+  } finally {
+    if (hydrateAllInFlight === task) hydrateAllInFlight = null;
+  }
 }
 
 // Vide entièrement le cache local (déconnexion, changement d'école).
@@ -528,9 +608,19 @@ export async function hydrateAll(): Promise<void> {
 // connexion afficherait l'enfant ou la classe du compte précédent.
 // `classora_sidebar_pinned` est une préférence UI : on la CONSERVE.
 export async function clearCache(): Promise<void> {
+  // Invalide les chargements en vol et le mémo de bootstrap : une autre
+  // session ne peut hériter ni du cache ni des erreurs de la précédente.
+  cacheGeneration += 1;
+  hydratedAt = 0;
+  hydrateAllInFlight = null;
+  inFlightByEntity.clear();
   (Object.keys(db) as (keyof Database)[]).forEach((k) => {
     (db[k] as unknown[]).splice(0, (db[k] as unknown[]).length);
   });
+  if (hydrationFailures.size) {
+    hydrationFailures.clear();
+    window.dispatchEvent(new Event("ec:hydration"));
+  }
   try {
     window.sessionStorage.removeItem("classora_active_child");
     window.sessionStorage.removeItem("classora_active_context");

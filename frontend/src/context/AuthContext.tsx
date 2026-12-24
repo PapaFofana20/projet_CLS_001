@@ -160,7 +160,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (current: string, next: string) => {
       if (!user) throw new Error("Aucun utilisateur connecté.");
       await authService.changePassword(user, current, next);
-      const fresh = await authService.currentSession();
+      const fresh = await authService.currentSession({ forceData: true });
       if (fresh) {
         sessionEpoch.current += 1;
         setUser(fresh);
@@ -180,7 +180,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   /** Recharge la session (après un changement de mot de passe ou une décision de la direction).
    *  Re-synchronise aussi schoolId et notifie les écrans dépendants (SchoolContext). */
   const refresh = useCallback(async () => {
-    const stored = await authService.currentSession();
+    const stored = await authService.currentSession({ forceData: true });
     sessionEpoch.current += 1;
     if (stored) {
       setUser(stored);

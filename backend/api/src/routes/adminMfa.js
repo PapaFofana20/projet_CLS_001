@@ -194,8 +194,11 @@ async function handleVerify(svc, req, res) {
   }
 
   // Code valide : le jeton pré-auth n'est consommé qu'ici (un échec TOTP
-  // ne force pas un re-login complet).
-  consumePreAuthSession(preAuthToken);
+  // ne force pas un re-login complet). La consommation est atomique en base :
+  // un jeton déjà utilisé sur une autre instance est refusé.
+  if (!(await consumePreAuthSession(preAuthToken, svc))) {
+    return unauthorized(res, "Jeton pré-authentifié déjà utilisé ou invalide.");
+  }
 
   const { error: insertError } = await markMFASessionVerified(svc, agentId);
   if (insertError) {

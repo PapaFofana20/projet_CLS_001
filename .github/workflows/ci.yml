@@ -53,6 +53,9 @@ jobs:
             node --check "$f" || exit 1
           done
 
+      - name: Tests unitaires backend
+        run: npm run test:backend
+
       - name: Dépendances backend vulnérables (production uniquement)
         working-directory: backend/api
         run: npm audit --omit=dev --audit-level=high

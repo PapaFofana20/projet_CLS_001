@@ -8,6 +8,7 @@ import { ok, route, serverError, RATE_LIMIT_RE, logError } from "../lib/http.js"
 import { planMonthlyAmount } from "../lib/planPricing.js";
 import { lastMonths, todayIso } from "../lib/periods.js";
 import { enforceRateLimit } from "../lib/rateLimit.js";
+import { cacheGetJson, cacheSetJson } from "../lib/cache.js";
 
 const CYCLE_LABELS = {
   elementaire: "Élémentaire",
@@ -31,6 +32,13 @@ export default route(async (req, res) => {
     const { caller } = admin;
 
     await enforceRateLimit(svc, `admin-analytics:${caller.id}`, 30, 300);
+
+    // Cache optionnel (Upstash REST) : sans configuration, cacheGetJson renvoie
+    // null et le comportement reste identique à celui d'avant. TTL court (30 s)
+    // pour ne jamais afficher durablement un état périmé.
+    const cacheKey = `admin-analytics:v1:${caller.id}`;
+    const cached = await cacheGetJson(cacheKey);
+    if (cached) return ok(res, cached);
 
     const today = todayIso();
     const months = lastMonths(12);
@@ -145,7 +153,7 @@ export default route(async (req, res) => {
       if (planId) activeByPlan.set(planId, (activeByPlan.get(planId) ?? 0) + 1);
     }
 
-    return ok(res, {
+    const payload = {
       generatedAt: new Date().toISOString(),
       summary: {
         totalSchools: allSchools.length,
@@ -204,7 +212,9 @@ export default route(async (req, res) => {
           teachers: Number(s.teacher_count ?? 0),
           subscriptionStatus: s.subscription_status ?? "AUCUN",
         })),
-    });
+    };
+    await cacheSetJson(cacheKey, payload, 30);
+    return ok(res, payload);
   } catch (e) {
     if (e instanceof Error && RATE_LIMIT_RE.test(e.message)) return ok(res, { error: e.message }, 429);
     logError("admin-analytics", e);
