@@ -32,11 +32,22 @@
   contain: strict;
 }
 
+/* Sur iOS 26 Safari, la couleur des zones encoche / home indicator suit le
+   fond HTML/body (theme-color est ignoré). La transition est calée sur la
+   durée du fondu du splash pour que les bandes vertes disparaissent en même
+   temps que lui, sans à-coup. */
+html,
+body {
+  transition: background-color var(--sp-exit-duration, 850ms) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Aucun fond blanc ne doit transparaître derrière le splash (rebond iOS,
-   barres d'état en mode autonome, temps avant le montage de React). */
+   barres d'état en mode autonome, temps avant le montage de React).
+   Pas de transition à l'activation : le vert est posé avant la 1re peinture. */
 html.splash-active,
 html.splash-active body {
   background: #0f3d1e;
+  transition: none;
 }
 
 /* ---------------------------------------------------------------------------
@@ -379,6 +390,8 @@ html.splash-active body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  html,
+  body { transition-duration: 0.01ms !important; }
   .sp-item-in { opacity: var(--o, 0.92); transform: none; }
   .sp-logo-wrap { opacity: 1; transform: none; }
   .sp-logo-sheen { display: none; }

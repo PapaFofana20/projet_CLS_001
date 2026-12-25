@@ -58,6 +58,20 @@ const DEFAULT_THEME_LIGHT = "#ffffff";
 const DEFAULT_THEME_DARK = "#0a0a0a";
 
 /**
+ * Remplace les balises theme-color plutôt que de muter leur attribut content :
+ * Safari iOS ne réapplique pas toujours la couleur du chrome sur une mutation.
+ * L'accès à offsetHeight force un recalcul des barres haute et basse.
+ */
+function setMetaThemeColors(colorFor: (meta: HTMLMetaElement) => string): void {
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+    const replacement = meta.cloneNode(false) as HTMLMetaElement;
+    replacement.setAttribute("content", colorFor(meta));
+    meta.replaceWith(replacement);
+  });
+  void document.documentElement.offsetHeight;
+}
+
+/**
  * Teinte la barre d'état iOS / la barre d'outils Android en vert pendant le
  * splash : c'est ce qui supprime les bandes blanches au-dessus et en dessous
  * sur iPhone. Neutralise aussi tout fond blanc derrière le splash.
@@ -65,18 +79,16 @@ const DEFAULT_THEME_DARK = "#0a0a0a";
 export function activateSplashTheme(): void {
   if (typeof document === "undefined") return;
   document.documentElement.classList.add("splash-active");
-  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
-    meta.content = SPLASH_THEME_COLOR;
-  });
+  setMetaThemeColors(() => SPLASH_THEME_COLOR);
 }
 
-/** Restaure les couleurs de barre du site une fois le splash terminé. */
-export function restoreDefaultTheme(): void {
+/** Restaure les couleurs de barre du site en synchronisant la transition avec le fondu du splash. */
+export function restoreDefaultTheme(exitDuration = DEFAULT_EXIT_DURATION): void {
   if (typeof document === "undefined") return;
-  document.documentElement.classList.remove("splash-active");
-  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
-    meta.content = meta.media.includes("dark") ? DEFAULT_THEME_DARK : DEFAULT_THEME_LIGHT;
-  });
+  const root = document.documentElement;
+  root.style.setProperty("--sp-exit-duration", `${exitDuration}ms`);
+  root.classList.remove("splash-active");
+  setMetaThemeColors((meta) => (meta.media.includes("dark") ? DEFAULT_THEME_DARK : DEFAULT_THEME_LIGHT));
 }
 
 type Placement = {
@@ -671,8 +683,16 @@ export function SplashScreen({
   useLayoutEffect(() => {
     if (!visible) return;
     activateSplashTheme();
-    return restoreDefaultTheme;
-  }, [visible]);
+    return () => restoreDefaultTheme(exitDuration);
+  }, [visible, exitDuration]);
+
+  // Dès le début du fondu du splash, on rétablit les couleurs du site : les
+  // bandes haute/basse iOS disparaissent en même temps que lui, pas après.
+  useEffect(() => {
+    if (visible && phase === "exit") {
+      restoreDefaultTheme(exitDuration);
+    }
+  }, [visible, phase, exitDuration]);
 
   useEffect(() => {
     if (!visible) return;
