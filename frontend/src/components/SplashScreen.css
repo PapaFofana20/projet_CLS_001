@@ -15,6 +15,14 @@
   inset: 0;
   z-index: 9999;
   overflow: hidden;
+  box-sizing: border-box;
+  /* Le fond vert couvre jusqu'aux bords physiques (encoche / home indicator),
+     tandis que le contenu reste centré dans la zone sans danger. */
+  padding:
+    env(safe-area-inset-top, 0px)
+    env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
   background:
     radial-gradient(ellipse 58% 48% at 50% 50%, rgba(38, 163, 79, 0.22) 0%, transparent 74%),
     radial-gradient(ellipse 90% 90% at 50% 50%, var(--sp-deep-mid) 0%, var(--sp-deep) 100%);
@@ -22,6 +30,13 @@
   place-items: center;
   isolation: isolate;
   contain: strict;
+}
+
+/* Aucun fond blanc ne doit transparaître derrière le splash (rebond iOS,
+   barres d'état en mode autonome, temps avant le montage de React). */
+html.splash-active,
+html.splash-active body {
+  background: #0f3d1e;
 }
 
 /* ---------------------------------------------------------------------------
@@ -330,11 +345,20 @@
    --------------------------------------------------------------------------- */
 
 @media (max-width: 760px) {
-  #splash-screen { background: radial-gradient(ellipse 92% 70% at 50% 50%, #13522e 0%, #0f3d1e 100%); }
+  #splash-screen {
+    background: radial-gradient(ellipse 92% 70% at 50% 50%, #13522e 0%, #0f3d1e 100%);
+    padding:
+      calc(env(safe-area-inset-top, 0px) + 8px)
+      calc(env(safe-area-inset-right, 0px) + 8px)
+      calc(env(safe-area-inset-bottom, 0px) + 8px)
+      calc(env(safe-area-inset-left, 0px) + 8px);
+  }
+  /* Illustrations nettement plus grandes sur téléphone : les échelles --ms
+     sont définies par placement (~1,5× l'ancien facteur 0,62). */
   .sp-item {
     left: var(--mx, var(--x));
     top: var(--my, var(--y));
-    transform: translate(-50%, -50%) rotate(var(--mr, var(--r, 0deg))) scale(var(--ms, 0.62));
+    transform: translate(-50%, -50%) rotate(var(--mr, var(--r, 0deg))) scale(var(--ms, 1));
   }
   .sp-aura { filter: blur(42px); }
   .sp-logo-halo { filter: blur(12px); }

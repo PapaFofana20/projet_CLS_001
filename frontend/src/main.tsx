@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App";
 import { startPwa } from "@/lib/pwa";
+import { restoreDefaultTheme } from "@/components/SplashScreen";
 
 /**
  * ErrorBoundary : capte les erreurs de rendu React et les affiche explicitement
@@ -78,6 +79,12 @@ if ("scrollRestoration" in window.history) {
 // Pose les écouteurs PWA avant le premier rendu : Chrome peut émettre
 // beforeinstallprompt très tôt, un écouteur monté dans React serait trop tardif.
 startPwa();
+
+// Seule l'accueil mount le splash (PublicLayout) : sur les autres URLs, on
+// rétablit immédiatement les couleurs de barre habituelles du site.
+if (window.location.pathname !== "/") {
+  restoreDefaultTheme();
+}
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

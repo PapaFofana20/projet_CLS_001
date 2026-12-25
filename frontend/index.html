@@ -78,8 +78,14 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=2" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a" />
+    <!-- Vert du splash dès la première peinture : barre d'état iOS et barre
+         d'outils Android/Safari sont teintées en vert (aucune marge blanche).
+         SplashScreen restaure les couleurs du site à la fin de l'animation. -->
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0f3d1e" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f3d1e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="color-scheme" content="light dark" />
     <!-- Polices auto-hébergées : plus aucune requête vers un domaine tiers
          ne bloque le premier rendu. Cabinet Grotesk (variable 100–900) et les

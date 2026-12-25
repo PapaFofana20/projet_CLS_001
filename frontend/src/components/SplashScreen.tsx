@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import "./SplashScreen.css";
 import {
   AtomDoodle,
@@ -53,6 +53,32 @@ function hasSeenSplash(storageKey: string): boolean {
   }
 }
 
+const SPLASH_THEME_COLOR = "#0f3d1e";
+const DEFAULT_THEME_LIGHT = "#ffffff";
+const DEFAULT_THEME_DARK = "#0a0a0a";
+
+/**
+ * Teinte la barre d'état iOS / la barre d'outils Android en vert pendant le
+ * splash : c'est ce qui supprime les bandes blanches au-dessus et en dessous
+ * sur iPhone. Neutralise aussi tout fond blanc derrière le splash.
+ */
+export function activateSplashTheme(): void {
+  if (typeof document === "undefined") return;
+  document.documentElement.classList.add("splash-active");
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+    meta.content = SPLASH_THEME_COLOR;
+  });
+}
+
+/** Restaure les couleurs de barre du site une fois le splash terminé. */
+export function restoreDefaultTheme(): void {
+  if (typeof document === "undefined") return;
+  document.documentElement.classList.remove("splash-active");
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+    meta.content = meta.media.includes("dark") ? DEFAULT_THEME_DARK : DEFAULT_THEME_LIGHT;
+  });
+}
+
 type Placement = {
   key: string;
   layer: "far" | "mid" | "near";
@@ -91,9 +117,9 @@ const PLACEMENTS: ReadonlyArray<Placement> = [
     d: 0.08,
     motion: "sp-float--bob",
     fd: -1.2,
-    mx: "18%",
-    my: "14%",
-    ms: 0.72,
+    mx: "16%",
+    my: "17%",
+    ms: 1.05,
     art: <BackpackDoodle className="sp-doodle" />,
   },
   {
@@ -107,8 +133,8 @@ const PLACEMENTS: ReadonlyArray<Placement> = [
     motion: "sp-float--bob-slow",
     fd: -3.4,
     mx: "82%",
-    my: "86%",
-    ms: 0.72,
+    my: "88%",
+    ms: 1.05,
     art: <BackpackDoodle className="sp-doodle" />,
   },
   {
@@ -121,9 +147,9 @@ const PLACEMENTS: ReadonlyArray<Placement> = [
     d: 0.18,
     motion: "sp-float--tilt-slow",
     fd: -2.1,
-    mx: "48%",
-    my: "7%",
-    ms: 0.7,
+    mx: "50%",
+    my: "8%",
+    ms: 1.02,
     art: <GraduationCapDoodle className="sp-doodle" />,
   },
   {
@@ -150,8 +176,8 @@ const PLACEMENTS: ReadonlyArray<Placement> = [
     motion: "sp-float--book",
     fd: -1.8,
     mx: "50%",
-    my: "90%",
-    ms: 0.72,
+    my: "92%",
+    ms: 1.02,
     art: <OpenBookDoodle className="sp-doodle" />,
   },
   {
@@ -163,9 +189,9 @@ const PLACEMENTS: ReadonlyArray<Placement> = [
     d: 0.12,
     motion: "sp-float--tilt-slow",
     fd: -3.1,
-    mx: "82%",
-    my: "15%",
-    ms: 0.66,
+    mx: "85%",
+    my: "17%",
+    ms: 1.0,
     art: <GlobeDoodle className="sp-doodle" />,
   },
   {
@@ -178,9 +204,9 @@ const PLACEMENTS: ReadonlyArray<Placement> = [
     d: 0.36,
     motion: "sp-float--book",
     fd: -4.8,
-    mx: "14%",
-    my: "66%",
-    ms: 0.64,
+    mx: "18%",
+    my: "65%",
+    ms: 1.0,
     art: <StackedBooksDoodle className="sp-doodle" />,
   },
   {
@@ -209,9 +235,9 @@ const PLACEMENTS: ReadonlyArray<Placement> = [
     d: 0.14,
     motion: "sp-float--bob",
     fd: -2.8,
-    mx: "12%",
-    my: "42%",
-    ms: 0.58,
+    mx: "11%",
+    my: "44%",
+    ms: 0.9,
     art: <NotebookDoodle className="sp-doodle" />,
   },
   {
@@ -239,9 +265,9 @@ const PLACEMENTS: ReadonlyArray<Placement> = [
     d: 0.45,
     motion: "sp-float--slide",
     fd: -5.1,
-    mx: "88%",
-    my: "76%",
-    ms: 0.54,
+    mx: "90%",
+    my: "75%",
+    ms: 0.85,
     art: <SetSquareDoodle className="sp-doodle" />,
   },
   {
@@ -269,9 +295,9 @@ const PLACEMENTS: ReadonlyArray<Placement> = [
     d: 0.24,
     motion: "sp-float--tilt",
     fd: -4.4,
-    mx: "88%",
-    my: "42%",
-    ms: 0.58,
+    mx: "86%",
+    my: "43%",
+    ms: 0.95,
     art: <PencilDoodle className="sp-doodle" />,
   },
   {
@@ -298,9 +324,9 @@ const PLACEMENTS: ReadonlyArray<Placement> = [
     d: 0.5,
     motion: "sp-float--bob-slow",
     fd: -2.2,
-    mx: "16%",
-    my: "84%",
-    ms: 0.66,
+    mx: "15%",
+    my: "82%",
+    ms: 0.95,
     art: <CalculatorDoodle className="sp-doodle" />,
   },
   {
@@ -370,9 +396,9 @@ const PLACEMENTS: ReadonlyArray<Placement> = [
     d: 0.42,
     motion: "sp-float--bulb",
     fd: -3.3,
-    mx: "84%",
-    my: "66%",
-    ms: 0.58,
+    mx: "86%",
+    my: "61%",
+    ms: 0.95,
     art: <BulbDoodle className="sp-doodle" />,
   },
   {
@@ -442,9 +468,9 @@ const PLACEMENTS: ReadonlyArray<Placement> = [
     d: 0.44,
     motion: "sp-float--slide",
     fd: -2.4,
-    mx: "20%",
-    my: "95%",
-    ms: 0.6,
+    mx: "18%",
+    my: "96%",
+    ms: 0.9,
     art: <RulerDoodle className="sp-doodle" />,
   },
 
@@ -488,9 +514,9 @@ const PLACEMENTS: ReadonlyArray<Placement> = [
     d: 0.7,
     motion: "sp-float--twinkle",
     fd: -1.8,
-    mx: "70%",
-    my: "28%",
-    ms: 0.6,
+    mx: "72%",
+    my: "30%",
+    ms: 0.9,
     art: <AtomDoodle className="sp-doodle" />,
   },
   {
@@ -516,9 +542,9 @@ const PLACEMENTS: ReadonlyArray<Placement> = [
     d: 0.62,
     motion: "sp-float--twinkle",
     fd: -2.9,
-    mx: "28%",
+    mx: "30%",
     my: "76%",
-    ms: 0.6,
+    ms: 0.9,
     art: <MathSymbolDoodle symbol="pi" className="sp-doodle" />,
   },
   {
@@ -544,9 +570,9 @@ const PLACEMENTS: ReadonlyArray<Placement> = [
     d: 0.64,
     motion: "sp-float--twinkle",
     fd: -0.7,
-    mx: "34%",
-    my: "26%",
-    ms: 0.75,
+    mx: "33%",
+    my: "29%",
+    ms: 1.1,
     art: <SketchDoodle kind="star" className="sp-doodle" />,
   },
   {
@@ -585,9 +611,9 @@ const PLACEMENTS: ReadonlyArray<Placement> = [
     d: 0.78,
     motion: "sp-float--drift",
     fd: -16.3,
-    mx: "10%",
-    my: "28%",
-    ms: 0.6,
+    mx: "8%",
+    my: "29%",
+    ms: 0.9,
     art: <SketchDoodle kind="squiggle" className="sp-doodle" />,
   },
   {
@@ -639,6 +665,14 @@ export function SplashScreen({
   const [phase, setPhase] = useState<"enter" | "hold" | "exit">("enter");
 
   const totalDuration = enterDuration + holdDuration + exitDuration;
+
+  // Avant la première peinture : barre d'état / barre d'outils en vert et
+  // aucun fond blanc visible derrière le splash, iPhone comme Android.
+  useLayoutEffect(() => {
+    if (!visible) return;
+    activateSplashTheme();
+    return restoreDefaultTheme;
+  }, [visible]);
 
   useEffect(() => {
     if (!visible) return;
