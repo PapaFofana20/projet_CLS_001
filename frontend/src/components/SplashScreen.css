@@ -353,13 +353,15 @@ html.splash-active body {
       calc(env(safe-area-inset-bottom, 0px) + 8px)
       calc(env(safe-area-inset-left, 0px) + 8px);
   }
-  /* Illustrations nettement plus grandes sur téléphone : les échelles --ms
-     sont définies par placement (~1,5× l'ancien facteur 0,62). */
+  /* Illustrations resserrées sur téléphone : les échelles --ms sont définies
+     par placement (~0,54 à 0,75) pour garder le centre aéré autour du logo. */
   .sp-item {
     left: var(--mx, var(--x));
     top: var(--my, var(--y));
-    transform: translate(-50%, -50%) rotate(var(--mr, var(--r, 0deg))) scale(var(--ms, 1));
+    transform: translate(-50%, -50%) rotate(var(--mr, var(--r, 0deg))) scale(var(--ms, 0.62));
   }
+  /* Logo un peu plus discret sur mobile (~226 px sur 390 px au lieu de 265 px). */
+  .sp-logo-stage { width: clamp(160px, 58vw, 240px); }
   .sp-aura { filter: blur(42px); }
   .sp-logo-halo { filter: blur(12px); }
   .sp-item--hide-sm { display: none; }
