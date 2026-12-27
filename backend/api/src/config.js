@@ -30,7 +30,14 @@ export const TOTP_ENCRYPTION_KEY = process.env.TOTP_ENCRYPTION_KEY ?? "";
 export const MFA_PREAUTH_SECRET = process.env.MFA_PREAUTH_SECRET ?? "";
 
 /**
- *_origine du front autorisée en CORS, ex. https://classora.onrender.com.
+ * Origine du front autorisée en CORS, ex. https://classora.onrender.com.
  * Plusieurs origines : séparées par des virgules.
  */
 export const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN ?? "";
+
+/**
+ * Classora AI — fournisseur Groq. La clé et le modèle vivent EXCLUSIVEMENT
+ * côté serveur (Render > Environment) ; aucun VITE_GROQ_* n'existe côté front.
+ */
+export const GROQ_API_KEY = process.env.GROQ_API_KEY ?? "";
+export const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-20b";

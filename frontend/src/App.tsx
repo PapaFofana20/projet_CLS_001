@@ -51,6 +51,7 @@ const SettingsPage = lazy(() => import("@/pages/app/SettingsPage"));
 const SubscriptionPage = lazy(() => import("@/pages/app/SubscriptionPage"));
 const TimetableViewPage = lazy(() => import("@/features/timetables/TimetableViewPage"));
 const TimetableCreationPage = lazy(() => import("@/features/timetables/TimetableCreationPage"));
+const AIPage = lazy(() => import("@/pages/app/AIPage"));
 const AdminDashboardPage = lazy(() => import("@/pages/app/AdminDashboardPage"));
 const AdminSchoolsPage = lazy(() => import("@/pages/app/AdminSchoolsPage"));
 const AdminSchoolDetailPage = lazy(() => import("@/pages/app/AdminSchoolDetailPage"));
@@ -196,6 +197,7 @@ export default function App() {
                       <Route path="timetables" element={guard("timetables", <TimetableViewPage />)} />
                       <Route path="timetables/nouveau" element={guard("timetable_creation", <TimetableCreationPage />)} />
                       <Route path="timetables/:id" element={guard("timetables", <TimetableViewPage />)} />
+                      <Route path="ai" element={guard("ai", <AIPage />)} />
                       <Route path="*" element={<Navigate to="/app" replace />} />
                     </Route>
                   </Route>

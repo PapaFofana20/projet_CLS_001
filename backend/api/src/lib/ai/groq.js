@@ -1,0 +1,134 @@
+/**
+ * Client Groq officiel (groq-sdk) — unique point de contact avec le fournisseur.
+ *
+ * Règles :
+ * - la clé ne quitte jamais ce module ni les variables d'environnement serveur ;
+ * - aucun message d'erreur brut du fournisseur n'est renvoyé au client ;
+ * - pas de réponse fictive si Groq est indisponible (fail-closed) ;
+ * - l'annulation côté client propage un AbortSignal jusqu'au SDK.
+ */
+
+import Groq, { APIConnectionTimeoutError, APIUserAbortError, AuthenticationError, RateLimitError } from "groq-sdk";
+import { AI_CONFIG, isAiConfigured } from "./aiConfig.js";
+import { logError } from "../http.js";
+
+export class AiUnavailableError extends Error {
+  constructor(message = "Classora AI est momentanément indisponible. Réessayez dans un instant.") {
+    super(message);
+    this.name = "AiUnavailableError";
+    this.status = 503;
+  }
+}
+
+export class AiAbortedError extends Error {
+  constructor() {
+    super("Génération interrompue.");
+    this.name = "AiAbortedError";
+  }
+}
+
+let client = null;
+
+function getClient() {
+  if (!isAiConfigured()) throw new AiUnavailableError("Classora AI n'est pas configuré côté serveur.");
+  if (!client) {
+    client = new Groq({
+      apiKey: AI_CONFIG.apiKey,
+      timeout: AI_CONFIG.requestTimeoutMs,
+      maxRetries: 1,
+      dangerouslyAllowBrowser: false,
+    });
+  }
+  return client;
+}
+
+/** Traduit une erreur Groq en message sûr pour l'utilisateur, sans fuite de secret. */
+function toSafeError(error) {
+  if (error instanceof AiAbortedError || error instanceof APIUserAbortError) return new AiAbortedError();
+  if (error instanceof AuthenticationError) {
+    logError("ai:groq", new Error("Authentification Groq refusée (vérifier GROQ_API_KEY)"));
+    return new AiUnavailableError("Classora AI n'est pas configuré correctement côté serveur.");
+  }
+  if (error instanceof RateLimitError) {
+    return new AiUnavailableError("Le fournisseur IA est temporairement saturé. Réessayez dans quelques instants.");
+  }
+  if (error instanceof APIConnectionTimeoutError) {
+    return new AiUnavailableError("Classora AI met trop de temps à répondre. Réessayez.");
+  }
+  // Ne journaliser que la classe et le statut HTTP, jamais le corps brut.
+  logError("ai:groq", new Error(`${error?.constructor?.name ?? "Erreur"} (status=${error?.status ?? "?"})`));
+  return new AiUnavailableError();
+}
+
+/**
+ * Diffusion d'une complétion Groq.
+ * @param {object} params
+ * @param {Array} params.messages - messages au format Chat Completions
+ * @param {Array} [params.tools] - définitions d'outils (function calling)
+ * @param {AbortSignal} [params.signal] - annulation client / timeout serveur
+ * @param {(event: object) => void} [params.onDelta] - texte progressif
+ * @returns {Promise<{content: string, toolCalls: Array, finishReason: string|null}>}
+ */
+export async function streamChatCompletion({ messages, tools, signal, onDelta }) {
+  let stream;
+  try {
+    stream = await getClient().chat.completions.create(
+      {
+        model: AI_CONFIG.model,
+        messages,
+        ...(tools?.length ? { tools, tool_choice: "auto" } : {}),
+        temperature: AI_CONFIG.temperature,
+        top_p: AI_CONFIG.topP,
+        max_completion_tokens: AI_CONFIG.maxTokens,
+        ...(AI_CONFIG.supportsReasoningControls
+          ? { reasoning_effort: AI_CONFIG.reasoningEffort, include_reasoning: false }
+          : {}),
+        stream: true,
+        stream_options: { include_usage: false },
+      },
+      { signal, maxRetries: 1 },
+    );
+  } catch (error) {
+    if (error instanceof AiUnavailableError) throw error; // configuration absente : message explicite
+    throw toSafeError(error);
+  }
+
+  let content = "";
+  const toolCallsByIndex = new Map();
+  let finishReason = null;
+
+  try {
+    for await (const chunk of stream) {
+      if (signal?.aborted) throw new AiAbortedError();
+      const choice = chunk?.choices?.[0];
+      if (!choice) continue;
+      const delta = choice.delta ?? {};
+
+      // Les modèles gpt-oss émettent aussi un champ `reasoning` : volontairement
+      // ignoré (jamais transmis au client ni persisted).
+      if (typeof delta.content === "string" && delta.content) {
+        content += delta.content;
+        onDelta?.(delta.content);
+      }
+      for (const call of delta.tool_calls ?? []) {
+        const index = call.index ?? 0;
+        const acc = toolCallsByIndex.get(index) ?? { id: "", type: "function", function: { name: "", arguments: "" } };
+        if (call.id) acc.id += call.id;
+        if (call.function?.name) acc.function.name += call.function.name;
+        if (call.function?.arguments) acc.function.arguments += call.function.arguments;
+        toolCallsByIndex.set(index, acc);
+      }
+      if (choice.finish_reason) finishReason = choice.finish_reason;
+    }
+  } catch (error) {
+    throw toSafeError(error);
+  }
+
+  return {
+    content,
+    toolCalls: Array.from(toolCallsByIndex.entries())
+      .sort((a, b) => a[0] - b[0])
+      .map(([, call]) => call),
+    finishReason,
+  };
+}

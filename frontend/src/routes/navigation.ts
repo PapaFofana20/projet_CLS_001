@@ -52,6 +52,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: "/app/presences", label: "Présences", icon: "event_available", section: "Scolarité" },
     { to: "/app/bulletins", label: "Bulletins", icon: "description", section: "Scolarité" },
     { to: "/app/paiements", label: "Paiements", icon: "payments", section: "Finances" },
+    { to: "/app/ai", label: "Classora AI", icon: "auto_awesome", section: "Outils" },
     { to: "/app/parametres", label: "Paramètres", icon: "settings", section: "Outils" },
   ]),
   econome: schoolItems([
@@ -78,6 +79,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: "/app/notes", label: "Notes", icon: "edit_note", section: "Scolarité" },
     { to: "/app/bulletins", label: "Bulletins", icon: "description", section: "Scolarité" },
     { to: "/app/timetables", label: "Emploi du temps", icon: "calendar_month", section: "Scolarité" },
+    { to: "/app/ai", label: "Classora AI", icon: "auto_awesome", section: "Outils" },
     profile,
   ]),
   professeur: schoolItems([
@@ -87,6 +89,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: "/app/eleves", label: "Mes élèves", icon: "groups", section: "Scolarité" },
     { to: "/app/bulletins", label: "Bulletins", icon: "description", section: "Scolarité", requiresHead: true },
     { to: "/app/timetables", label: "Emploi du temps", icon: "calendar_month", section: "Scolarité" },
+    { to: "/app/ai", label: "Classora AI", icon: "auto_awesome", section: "Outils" },
     profile,
   ]),
   eleve: schoolItems([
@@ -95,6 +98,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: "/app/bulletins", label: "Bulletins", icon: "description", section: "Scolarité" },
     { to: "/app/timetables", label: "Emploi du temps", icon: "calendar_month", section: "Scolarité" },
     { to: "/app/paiements", label: "Mes paiements", icon: "payments", section: "Finances" },
+    { to: "/app/ai", label: "Classora AI", icon: "auto_awesome", section: "Outils" },
     profile,
   ]),
   parent: schoolItems([
@@ -127,6 +131,7 @@ export const ROUTE_ROLES = {
   bulletins: ["directeur", "instituteur", "professeur", "eleve", "parent"] as Role[],
   paiements: ["directeur", "econome", "eleve", "parent"] as Role[],
   parametres: ALL,
+  ai: ["directeur", "professeur", "instituteur", "eleve"] as Role[],
 };
 
 export interface NavOptions {

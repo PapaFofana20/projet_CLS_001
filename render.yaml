@@ -108,3 +108,9 @@ services:
         sync: false
       - key: UPSTASH_REDIS_REST_TOKEN
         sync: false
+      # Classora AI (Groq) — secrets côté serveur uniquement.
+      - key: GROQ_API_KEY
+        sync: false
+      # Modèle Groq centralisé (par défaut : openai/gpt-oss-20b si absent).
+      - key: GROQ_MODEL
+        sync: false

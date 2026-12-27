@@ -12,6 +12,7 @@ import { BottomNav } from "./BottomNav";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import { SuspenseOutlet } from "@/components/ui/PageSuspense";
+import { AIFloatingAssistant } from "@/features/ai/components/AIFloatingAssistant";
 
 // Assemblage des deux colonnes et des bandeaux au-dessus du contenu.
 function Shell() {
@@ -40,6 +41,7 @@ function Shell() {
         </div>
       </div>
       <BottomNav user={user} />
+      <AIFloatingAssistant />
     </div>
   );
 }

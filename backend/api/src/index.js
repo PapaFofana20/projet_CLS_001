@@ -48,6 +48,7 @@ import adminAudit from "./routes/adminAudit.js";
 import adminSecurity from "./routes/adminSecurity.js";
 import adminSettings from "./routes/adminSettings.js";
 import platformStatus from "./routes/platformStatus.js";
+import aiRoute from "./routes/ai.js";
 
 if (!SUPABASE_URL || !SERVICE_KEY) {
   console.warn(
@@ -110,7 +111,7 @@ app.use((req, res, next) => {
   // script n'est exécuté côté client depuis cette origine.
   res.setHeader("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; base-uri 'none';");
   // Routes authentifiées/admin : jamais en cache (plateforme, proxies, navigateur).
-  if (req.path.startsWith("/admin") || req.path === "/login-guard") {
+  if (req.path.startsWith("/admin") || req.path === "/login-guard" || req.path.startsWith("/api/ai")) {
     res.setHeader("Cache-Control", "no-store");
   }
   next();
@@ -187,6 +188,13 @@ app.all("/admin/mfa/setup", adminConfigGuard, adminMfa);
 app.all("/admin/mfa/verify-setup", adminConfigGuard, adminMfa);
 app.all("/admin/mfa/verify", adminConfigGuard, adminMfa);
 app.all("/admin/mfa/disable", adminConfigGuard, adminMfa);
+
+// Classora AI : agent conversationnel (Groq côté serveur, JWT vérifié,
+// isolation par établissement, historique dédié).
+app.all("/api/ai/chat", aiRoute);
+app.all("/api/ai/capabilities", aiRoute);
+app.all("/api/ai/conversations", aiRoute);
+app.all("/api/ai/conversations/:id", aiRoute);
 
 // État public (bandeau maintenance, inscription ouverte), sans authentification.
 app.all("/platform-status", platformStatus);

@@ -49,7 +49,7 @@ jobs:
       - name: Syntax check backend (node --check)
         working-directory: backend/api
         run: |
-          for f in src/*.js src/lib/*.js src/routes/*.js; do
+          for f in src/*.js src/lib/*.js src/lib/ai/*.js src/routes/*.js; do
             node --check "$f" || exit 1
           done
 
