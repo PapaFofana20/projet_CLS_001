@@ -38,7 +38,9 @@ const lockoutKey = (identifier) => `${LOCKOUT_KEY_PREFIX}${identifier}`;
 
 /** LIT le compteur sans l'incrémenter. Interroge directement rate_limits en
  * service_role (les anon/authenticated n'ont aucun accès à cette table).
- * La fenêtre est vérifiée côté lecture pour ignorer une ligne périmée. */
+ * La fenêtre est vérifiée côté lecture pour ignorer une ligne périmée.
+ * En cas d'erreur base on échoue FERMÉ : un dysfonctionnement du verrouillage
+ * ne doit jamais ouvrir la porte au bruteforce. */
 async function readLockoutCount(svc, identifier) {
   const since = new Date(Date.now() - LOCKOUT_WINDOW_SECONDS * 1000).toISOString();
   const { data, error } = await svc
@@ -47,7 +49,9 @@ async function readLockoutCount(svc, identifier) {
     .eq("key", lockoutKey(identifier))
     .gte("window_start", since)
     .maybeSingle();
-  if (error) return 0; // panne DB : on ne bloque pas (fail-open pour le verrouillage)
+  if (error) {
+    throw new Error("Impossible de vérifier le verrouillage du compte. Réessayez dans un instant.");
+  }
   return Math.max(0, Number(data?.count ?? 0));
 }
 

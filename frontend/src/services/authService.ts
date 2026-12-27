@@ -490,7 +490,7 @@ export async function changePassword(actor: SessionUser, currentPassword: string
 // peut déclencher une confirmation, mais la demande est bien enregistrée).
 export function updateProfile(
   actor: SessionUser,
-  patch: { firstName?: string; lastName?: string; email?: string; phone?: string },
+  patch: { firstName?: string; lastName?: string; email?: string; phone?: string; currentPassword?: string },
 ): Promise<User> {
   return (async () => {
     const payload: Record<string, unknown> = {};

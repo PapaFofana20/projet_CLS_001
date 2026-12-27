@@ -11,16 +11,22 @@
  * Ainsi, un jeton utilisé sur une instance ne peut pas être rejoué sur une
  * autre. En cas d'erreur base on échoue fermé (return null).
  */
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { MFA_PREAUTH_SECRET, SERVICE_KEY } from "../config.js";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { MFA_PREAUTH_SECRET } from "../config.js";
 import { logError } from "./http.js";
 
 const PRE_AUTH_TTL_MS = 5 * 60_000; // 5 minutes
 
-/** Clé HMAC dédiée, avec dérivation de service_role pour compatibilité. */
+/** Clé HMAC dédiée. MFA_PREAUTH_SECRET est OBLIGATOIRE : aucune dérivation
+ * depuis SERVICE_KEY n'est tolérée, car cela lierait indûment la sécurité du
+ * second facteur à une clé de périmètre plus large. */
 const SIGNING_KEY = (() => {
-  const source = MFA_PREAUTH_SECRET || (SERVICE_KEY ? createHash("sha256").update(SERVICE_KEY).digest("hex") : "");
-  return source || null;
+  if (!MFA_PREAUTH_SECRET) {
+    throw new Error(
+      "Configuration serveur incomplète : MFA_PREAUTH_SECRET est obligatoire (jamais de dérivation depuis SERVICE_KEY).",
+    );
+  }
+  return MFA_PREAUTH_SECRET;
 })();
 
 function signature(payloadB64) {
