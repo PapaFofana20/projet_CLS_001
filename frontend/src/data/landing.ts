@@ -32,15 +32,40 @@ export const images = {
 export interface HeroSlide {
   src: string;
   alt: string;
+  title: string;
 }
 
 export const heroSlides: HeroSlide[] = [
-  { src: hero1Img, alt: "Tout ce qu'il faut pour piloter votre école" },
-  { src: hero2Img, alt: "Deux enseignants souriants devant un ordinateur portable dans une salle de classe" },
-  { src: hero3Img, alt: "Deux membres de l'équipe Classora dans un couloir d'école" },
-  { src: hero4Img, alt: "Quatre élèves travaillant sur des ordinateurs à la bibliothèque" },
-  { src: hero5Img, alt: "L'équipe Classora serre la main d'un directeur d'école" },
-  { src: hero6Img, alt: "Membre de l'équipe Classora devant une école sénégalaise" },
+  {
+    src: hero1Img,
+    alt: "Tout ce qu'il faut pour piloter votre école",
+    title: "Gérez votre école avec sérénité, du CI à la Terminale.",
+  },
+  {
+    src: hero2Img,
+    alt: "Deux enseignants souriants devant un ordinateur portable dans une salle de classe",
+    title: "Une école mieux organisée, un avenir mieux préparé.",
+  },
+  {
+    src: hero3Img,
+    alt: "Deux membres de l'équipe Classora dans un couloir d'école",
+    title: "Toute votre école, réunie dans un seul espace.",
+  },
+  {
+    src: hero4Img,
+    alt: "Quatre élèves travaillant sur des ordinateurs à la bibliothèque",
+    title: "Donnez aux enseignants les moyens d'aller plus loin.",
+  },
+  {
+    src: hero5Img,
+    alt: "L'équipe Classora serre la main d'un directeur d'école",
+    title: "Comprenez les résultats. Anticipez les progrès.",
+  },
+  {
+    src: hero6Img,
+    alt: "Membre de l'équipe Classora devant une école sénégalaise",
+    title: "L'intelligence artificielle au service de la réussite scolaire.",
+  },
 ];
 
 export const CONTACT = {

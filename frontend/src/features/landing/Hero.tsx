@@ -9,10 +9,11 @@ import { heroSlides } from "@/data/landing";
 const SLIDE_DURATION = 8000;
 
 /**
- * Hero de l'accueil : carrousel d'images en arrière-plan (fondu enchaîné toutes
- * les 8 s), même contrat que PageHero — bloc arrondi dans le Container,
- * `var(--hero-top-gap)` sous le haut de page, navbar fixe chevauchée (aucune place
- * réservée dans le flux) et contenu repoussé à `var(--nav-clearance)`.
+ * Hero de l'accueil : carrousel d'images en arrière-plan avec titres
+ * synchronisés (fondu enchaîné toutes les 8 s), même contrat que PageHero —
+ * bloc arrondi dans le Container, `var(--hero-top-gap)` sous le haut de page,
+ * navbar fixe chevauchée (aucune place réservée dans le flux) et contenu
+ * repoussé à `var(--nav-clearance)`.
  */
 export function Hero() {
   const [active, setActive] = useState(0);
@@ -41,8 +42,7 @@ export function Hero() {
   // aucun cadre vide pendant le fondu.
   const visible = prepared.includes(active) ? prepared : [...prepared, active];
 
-  // Les autres photos sont préchargées une fois la page devenue interactive,
-  // sans retarder le premier rendu ni les ressources critiques.
+  // Préloading des images
   useEffect(() => {
     let cancelled = false;
     const run = () => {
@@ -65,6 +65,28 @@ export function Hero() {
       window.clearTimeout(timeoutId);
     };
   }, []);
+
+  // Synchronisation du titre avec l'image active
+  const activeSlide = heroSlides[active];
+  const [titleVisible, setTitleVisible] = useState(true);
+  const [titleOpacity, setTitleOpacity] = useState(1);
+  const [titleTranslateY, setTitleTranslateY] = useState(0);
+
+  useEffect(() => {
+    // Au changement d'image, lancer l'animation de transition de titre
+    setTitleVisible(true);
+    setTitleOpacity(1);
+    setTitleTranslateY(0);
+
+    // Forcer la transition après un micro-tick pour permettre le rendu initial
+    const timer = setTimeout(() => {
+      setTitleOpacity(0);
+      setTitleTranslateY(-10);
+      setTitleVisible(false);
+    }, 50);
+
+    return () => clearTimeout(timer);
+  }, [active]);
 
   return (
     <section className="mt-hero-top mb-hero-bottom">
@@ -93,8 +115,13 @@ export function Hero() {
 
           <div className="relative z-10 grid gap-8 px-6 pb-6 pt-nav-clearance sm:px-10 sm:pb-10 lg:px-14 lg:pb-14">
             <div className="max-w-3xl animate-fade-up">
-              <h1 id="hero-title" className="text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl">
-                Gérez votre école avec <span className="text-lime">sérénité</span>, du CI à la Terminale.
+              {/* Titre synchronisé avec l'image active */}
+              <h1 id="hero-title" className="text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl transition-opacity duration-500 ease-out ${
+                titleVisible ? "opacity-100" : "opacity-0"
+              } transform ${
+                titleVisible ? "translate-y-0" : "translate-y-[10px]"
+              }">
+                {activeSlide.title}
               </h1>
               <div className="mt-8 flex flex-wrap gap-3">
                 <ArrowButton to="/fonctionnalites" tone="lime">
