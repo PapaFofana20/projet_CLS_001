@@ -10,8 +10,9 @@ interface IconProps {
 
 /** Google Material Symbols (Rounded). */
 export function Icon({ name, className, fill, size }: IconProps) {
+  const defaultSize = size ?? 20; // Taille par défaut augmentée à 20px pour meilleure visibilité
   return (
-    <span aria-hidden="true" className={cn("material-symbols-rounded fill overflow-visible", fill && "fill", className)} style={size ? { fontSize: size } : undefined}>
+    <span aria-hidden="true" className={cn("material-symbols-rounded fill overflow-visible", fill && "fill", className)} style={{ fontSize: `${defaultSize}px` }}>
       {name}
     </span>
   );
