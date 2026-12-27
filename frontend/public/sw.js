@@ -2,7 +2,7 @@
    déclencher `beforeinstallprompt`). Il ne touche ni aux appels Supabase ni à
    l'API : seules la coquille HTML et les ressources statiques sont mises en
    cache, avec le réseau en priorité pour la navigation. */
-const CACHE = "classora-shell-v1";
+const CACHE = "classora-shell-v2";
 const SHELL = ["/", "/index.html"];
 
 self.addEventListener("install", (event) => {

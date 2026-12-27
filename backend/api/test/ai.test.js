@@ -37,6 +37,7 @@ const { canUseTool } = await import("../src/lib/ai/permissions.js");
 const { executeTool } = await import("../src/lib/ai/toolExecutor.js");
 const { streamChatCompletion, AiUnavailableError } = await import("../src/lib/ai/groq.js");
 const { AI_CONFIG } = await import("../src/lib/ai/aiConfig.js");
+const { GROQ_MODELS } = await import("../src/lib/ai/modelRegistry.js");
 
 const tool = (name) => TOOL_REGISTRY.find((t) => t.name === name);
 
@@ -124,8 +125,14 @@ test("les instructions système sont distinctes par rôle et isolent les donnée
   assert.equal(Object.keys(SUGGESTIONS_BY_ROLE).length, 3);
 });
 
-test("la configuration du modèle est centralisée et unique", () => {
-  assert.equal(AI_CONFIG.model, "openai/gpt-oss-20b");
+test("la configuration des modèles est centralisée et ordonnée par priorité", () => {
+  assert.equal(AI_CONFIG.model, GROQ_MODELS[0].id);
+  assert.deepEqual(GROQ_MODELS.map((m) => m.id), [
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "qwen/qwen3.8-27b",
+  ]);
+  assert.deepEqual(GROQ_MODELS.map((m) => m.priority), [1, 2, 3]);
   assert.ok(AI_CONFIG.maxUserMessageChars <= 4000);
   assert.ok(AI_CONFIG.maxToolTurns <= 4);
 });

@@ -57,6 +57,7 @@ const LOADERS: Record<string, Loader> = {
   "/admin/analyses": () => import("@/pages/app/AdminAnalyticsPage"),
   "/admin/supervision/audit": () => import("@/pages/app/AdminAuditPage"),
   "/admin/supervision/securite": () => import("@/pages/app/AdminSecurityPage"),
+  "/admin/supervision/ia/modeles": () => import("@/pages/app/AdminAiModelsPage"),
   "/admin/parametres": () => import("@/pages/app/AdminSettingsPage"),
   "/admin/connexion": () => import("@/pages/auth/AdminLoginPage"),
   "/admin": () => import("@/pages/app/AdminDashboardPage"),

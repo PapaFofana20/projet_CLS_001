@@ -47,6 +47,7 @@ import adminAnalytics from "./routes/adminAnalytics.js";
 import adminAudit from "./routes/adminAudit.js";
 import adminSecurity from "./routes/adminSecurity.js";
 import adminSettings from "./routes/adminSettings.js";
+import adminAiModels from "./routes/adminAiModels.js";
 import platformStatus from "./routes/platformStatus.js";
 import aiRoute from "./routes/ai.js";
 
@@ -179,6 +180,7 @@ app.all("/admin/analytics", adminConfigGuard, adminAnalytics);
 app.all("/admin/audit", adminConfigGuard, adminAudit);
 app.all("/admin/security", adminConfigGuard, adminSecurity);
 app.all("/admin/settings", adminConfigGuard, adminSettings);
+app.all("/admin/ai-models", adminConfigGuard, adminAiModels);
 
 // MFA / TOTP console d'administration (protégé par adminConfigGuard).
 // Chaque route est enregistre individuellement car Express ne supporte pas

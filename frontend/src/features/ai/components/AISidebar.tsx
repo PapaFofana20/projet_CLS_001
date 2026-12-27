@@ -3,6 +3,7 @@
 // tiroir coulissant sur mobile.
 
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { Logo, LogoMark, ProfileAvatar } from "@/components/ui/Brand";
 import { Icon } from "@/components/ui/Icon";
 import { Modal } from "@/components/ui/Modal";
@@ -121,7 +122,7 @@ export function AISidebar({
       )}
 
       {/* Historique */}
-      <nav aria-label="Historique des conversations" className="no-scrollbar mt-3 flex-1 overflow-y-auto overflow-x-hidden px-2 pb-3">
+      <nav aria-label="Historique des conversations" className="no-scrollbar mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 pb-3">
         {groups.length === 0 ? (
           !compact && <p className="px-3 py-6 text-center text-xs text-white/50">{search ? "Aucun résultat." : "Vos conversations apparaîtront ici."}</p>
         ) : groups.map(([label, items]) => (
@@ -177,11 +178,11 @@ export function AISidebar({
                         </button>
                         {!compact && (
                           <div className="flex shrink-0 items-center gap-0.5 pr-1 lg:hidden lg:group-hover:flex lg:group-focus-within:flex">
-                            <button type="button" onClick={() => { setEditingId(c.id); setEditValue(c.title); }} aria-label={`Renommer ${c.title}`} className="grid size-7 place-items-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white">
-                              <Icon name="edit" className="text-[15px]" />
+                            <button type="button" onClick={() => { setEditingId(c.id); setEditValue(c.title); }} aria-label={`Renommer ${c.title}`} className="grid size-8 place-items-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white lg:size-7">
+                              <Icon name="edit" className="text-[16px] lg:text-[15px]" />
                             </button>
-                            <button type="button" onClick={() => setConfirmDeleteId(c.id)} aria-label={`Supprimer ${c.title}`} className="grid size-7 place-items-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white">
-                              <Icon name="delete" className="text-[15px]" />
+                            <button type="button" onClick={() => setConfirmDeleteId(c.id)} aria-label={`Supprimer ${c.title}`} className="grid size-8 place-items-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white lg:size-7">
+                              <Icon name="delete" className="text-[16px] lg:text-[15px]" />
                             </button>
                           </div>
                         )}
@@ -197,11 +198,21 @@ export function AISidebar({
 
       {/* Paramètres IA + profil */}
       <div className="shrink-0 space-y-2 border-t border-white/10 p-3">
+        {/* Retour explicite au tableau de bord sur mobile/tablette (la sidebar
+            du tableau de bord est masquée sur l'espace chat). */}
+        <Link
+          to="/app"
+          onClick={onCloseDrawer}
+          className={cn("flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 text-xs font-semibold text-white/85 transition hover:bg-white/10 lg:hidden", compact && "justify-center px-0")}
+        >
+          <Icon name="home" className="text-[20px]" />
+          {!compact && "Tableau de bord"}
+        </Link>
         <button
           type="button"
           onClick={() => setSettingsOpen(true)}
           aria-label="Paramètres Classora AI"
-          className={cn("flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-xs font-semibold text-white/85 transition hover:bg-white/10", compact && "justify-center px-0")}
+          className={cn("flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 text-xs font-semibold text-white/85 transition hover:bg-white/10", compact && "justify-center px-0")}
         >
           <Icon name="tune" className="text-[20px]" />
           {!compact && "Paramètres IA"}

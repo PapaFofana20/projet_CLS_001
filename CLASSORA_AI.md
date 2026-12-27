@@ -7,15 +7,39 @@ Assistant conversationnel intégré à CLASSORA, sans modification de l'architec
 | Variable | Obligatoire | Rôle |
 | --- | --- | --- |
 | `GROQ_API_KEY` | oui | Clé secrète Groq, **serveur uniquement** (jamais `VITE_GROQ_*`) |
-| `GROQ_MODEL` | non | Modèle centralisé, défaut `openai/gpt-oss-20b` |
 
 Sans `GROQ_API_KEY`, `/api/ai/chat` répond `503` explicitement : aucun fallback fictif.
+
+Les trois modèles et leur ordre de priorité sont centralisés dans
+`backend/api/src/lib/ai/modelRegistry.js` : `openai/gpt-oss-120b` (prioritaire),
+`openai/gpt-oss-20b`, puis `qwen/qwen3.8-27b`. Aucune variable `GROQ_MODEL`
+n'est utilisée : le basculement entre modèles est automatique.
+
+## Rotation automatique des modèles
+
+- Sélection du premier modèle disponible, basculement transparent vers le
+  suivant en cas de quota (`429`, en-têtes `retry-after` / `x-ratelimit-*`
+  analysés), de modèle indisponible ou d'erreur fournisseur temporaire.
+- Une erreur d'authentification (`401`/`403`) n'entraîne aucune rotation.
+- Chaque modèle dispose d'un état (`AVAILABLE`, `RATE_LIMITED`,
+  `TEMPORARILY_UNAVAILABLE`, `AUTH_ERROR`, `DISABLED`) partagé par toutes les
+  instances Express via PostgreSQL (migration 00062), avec réactivation
+  automatique à l'échéance estimée.
+- Le contexte conversationnel, les instructions système, les permissions, les
+  définitions d'outils et les résultats d'outils déjà exécutés sont identiques
+  pour tous les modèles ; un outil n'est jamais réexécuté à cause d'un
+  basculement.
+- Console admin technique : `GET /admin/ai-models` et
+  `POST /admin/ai-models` (désactivation/réactivation superadmin), page
+  `/admin/supervision/ia/modeles`. Aucune information de consommation n'est
+  exposée aux élèves ni aux professeurs ; seul un libellé discret du modèle
+  ayant répondu est affiché dans la conversation.
 
 Si `VITE_API_URL` pointe vers un domaine personnalisé, l'ajouter à `connect-src` de la CSP dans `render.yaml`.
 
 ## Migration SQL
 
-Appliquer `backend/supabase/migrations/20260101000061_ai_conversations.sql` (tables `ai_conversations` / `ai_messages`, trigger `updated_at`, RLS propriétaire + établissement). Aucune migration historique modifiée.
+Appliquer `backend/supabase/migrations/20260101000061_ai_conversations.sql` (tables `ai_conversations` / `ai_messages`, trigger `updated_at`, RLS propriétaire + établissement) puis `backend/supabase/migrations/20260101000062_ai_model_states.sql` (état partagé des modèles et RPC atomiques de rotation). Aucune migration historique modifiée.
 Suite pgTAP associée : `backend/supabase/tests/rls_012_ai_conversations.test.sql`.
 
 ## API

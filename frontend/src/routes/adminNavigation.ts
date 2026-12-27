@@ -22,6 +22,7 @@ const ADMIN_NAV: AdminNavItem[] = [
   { to: "/admin/supervision/audit", label: "Journal d'audit", icon: "history", section: "Supervision", adminOrSuper: true },
   { to: "/admin/supervision/securite", label: "Sécurité", icon: "security", section: "Supervision", adminOrSuper: true },
   { to: "/admin/parametres", label: "Paramètres généraux", icon: "settings", section: "Configuration" },
+  { to: "/admin/supervision/ia/modeles", label: "Modèles d'IA", icon: "smart_toy", section: "Supervision", adminOrSuper: true },
 ];
 
 // Renvoie les liens admin visibles pour ce rôle d'agent.
@@ -47,5 +48,6 @@ export const ADMIN_ROUTE_ROLES = {
   analyses: ["superadmin", "admin", "agent_suivi"] as AdminAgentRole[],
   audit: ["superadmin", "admin"] as AdminAgentRole[],
   securite: ["superadmin", "admin"] as AdminAgentRole[],
+  ia: ["superadmin", "admin"] as AdminAgentRole[],
   parametres: ["superadmin", "admin", "agent_suivi"] as AdminAgentRole[],
 };

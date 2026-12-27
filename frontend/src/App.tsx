@@ -61,6 +61,7 @@ const AdminFinancesPage = lazy(() => import("@/pages/app/AdminFinancesPage"));
 const AdminAnalyticsPage = lazy(() => import("@/pages/app/AdminAnalyticsPage"));
 const AdminAuditPage = lazy(() => import("@/pages/app/AdminAuditPage"));
 const AdminSecurityPage = lazy(() => import("@/pages/app/AdminSecurityPage"));
+const AdminAiModelsPage = lazy(() => import("@/pages/app/AdminAiModelsPage"));
 const AdminSettingsPage = lazy(() => import("@/pages/app/AdminSettingsPage"));
 
 /** Wrapper : authentification scolaire (SchoolProvider). Ne s'applique qu'à /app/*. */
@@ -161,6 +162,10 @@ export default function App() {
                   <Route path="analyses" element={adminGuard("analyses", <AdminAnalyticsPage />)} />
                   <Route path="supervision/audit" element={adminGuard("audit", <AdminAuditPage />)} />
                   <Route path="supervision/securite" element={adminGuard("securite", <AdminSecurityPage />)} />
+                  <Route
+                    path="supervision/ia/modeles"
+                    element={adminGuard("ia", <AdminAiModelsPage />)}
+                  />
                   <Route path="parametres" element={adminGuard("parametres", <AdminSettingsPage />)} />
                   <Route path="*" element={<Navigate to="/admin" replace />} />
                 </Route>

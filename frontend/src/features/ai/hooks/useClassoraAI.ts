@@ -100,7 +100,7 @@ export function useClassoraAI() {
       }
       case "done": {
         setMessages((prev) => prev.map((m) => m.id === opts.tempAssistantId
-          ? { ...m, id: event.messageId, content: event.content, createdAt: event.createdAt }
+          ? { ...m, id: event.messageId, content: event.content, createdAt: event.createdAt, model: event.model ?? null }
           : m));
         const cid = localConversationId.current ?? opts.conversationId;
         if (cid) {

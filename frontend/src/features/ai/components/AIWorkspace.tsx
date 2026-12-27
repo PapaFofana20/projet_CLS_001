@@ -13,7 +13,7 @@ export function AIWorkspace() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
-    <div className="flex h-[calc(100svh-12rem)] min-h-[520px] gap-3 overflow-hidden rounded-3xl border border-forest/10 bg-white shadow-card md:h-[calc(100svh-10rem)]">
+    <div className="flex min-h-0 flex-1 gap-3 overflow-hidden bg-white md:rounded-3xl md:border md:border-forest/10 md:shadow-card">
       <AISidebar
         conversations={ai.conversations}
         activeId={ai.activeId}
@@ -28,13 +28,13 @@ export function AIWorkspace() {
         onDelete={(id) => void ai.deleteConversation(id)}
       />
 
-      <section className="flex min-w-0 flex-1 flex-col" aria-label="Conversation Classora AI">
-        <header className="flex h-[68px] shrink-0 items-center gap-3 border-b border-forest/10 px-4 sm:px-6">
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label="Conversation Classora AI">
+        <header className="flex min-h-[60px] shrink-0 items-center gap-2 border-b border-forest/10 px-3 pt-[env(safe-area-inset-top)] sm:min-h-[68px] sm:gap-3 sm:px-5 lg:px-6">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-label="Ouvrir l'historique Classora AI"
-            className="grid size-10 place-items-center rounded-full bg-mist text-forest lg:hidden"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-mist text-forest transition hover:bg-lime-soft active:scale-95 lg:hidden"
           >
             <Icon name="menu" />
           </button>
@@ -42,7 +42,7 @@ export function AIWorkspace() {
             <h2 className="truncate text-sm font-extrabold text-forest sm:text-base">
               {ai.conversations.find((c) => c.id === ai.activeId)?.title ?? "Nouvelle conversation"}
             </h2>
-            <p className="text-[11px] font-medium text-neutral-500">
+            <p className="truncate text-[11px] font-medium text-neutral-500">
               {ai.capabilities?.roleLabel ?? "Classora AI"} · assistant intégré à Classora
             </p>
           </div>
@@ -51,7 +51,7 @@ export function AIWorkspace() {
             onClick={ai.newConversation}
             aria-label="Nouvelle conversation"
             title="Nouvelle conversation"
-            className="grid size-10 place-items-center rounded-full bg-mist text-forest transition hover:bg-lime-soft"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-mist text-forest transition hover:bg-lime-soft active:scale-95 sm:size-10"
           >
             <Icon name="edit_square" className="text-[20px]" />
           </button>
@@ -67,7 +67,7 @@ export function AIWorkspace() {
           onRegenerate={() => void ai.regenerate()}
         />
 
-        <div className="shrink-0 border-t border-forest/5 bg-white px-4 pb-4 pt-3 sm:px-6">
+        <div className="shrink-0 border-t border-forest/5 bg-white px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 sm:px-6 sm:pb-4 sm:pt-3">
           <AIInput
             streaming={ai.streaming}
             disabled={ai.loading || ai.loadingConversation || (ai.capabilities !== null && !ai.capabilities.configured)}

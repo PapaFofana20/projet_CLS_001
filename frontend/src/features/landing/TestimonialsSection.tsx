@@ -19,7 +19,7 @@ export function TestimonialsSection() {
         {testimonials.map((t, i) => (
           <Reveal key={t.id} delay={i * 100}>
             <figure className="relative flex h-full flex-col overflow-hidden rounded-3xl border-2 border-forest/10 shadow-pop bg-lime text-forest">
-              {/* Dégradé radial en arrière-plan, comme la section « 4 étapes » */}
+              {/* Dégradé radial en arrière-plan, comme la section « 5 étapes » */}
               <div className="aspect-[4/5] w-full overflow-hidden bg-neutral-200 relative z-10">
                 <img
                   src={t.photo}

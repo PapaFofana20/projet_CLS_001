@@ -283,6 +283,40 @@ export interface AdminAgent {
 }
 
 /* ------------------------------------------------------------------ */
+/* Modèles Groq Classora AI (supervision technique admin)               */
+/* ------------------------------------------------------------------ */
+
+export type AiModelState =
+  | "AVAILABLE"
+  | "RATE_LIMITED"
+  | "TEMPORARILY_UNAVAILABLE"
+  | "AUTH_ERROR"
+  | "DISABLED";
+
+export type AiLimitType = "minute" | "daily" | "tokens" | "requests" | "model_not_found" | "provider" | "auth" | null;
+
+export interface AiModelSnapshot {
+  modelId: string;
+  priority: number;
+  label: string;
+  state: AiModelState;
+  limitType: AiLimitType;
+  lastError: string | null;
+  lastUsedAt: string | null;
+  resetAt: string | null;
+  switchCount: number;
+  updatedAt: string | null;
+  isCurrentPriority: boolean;
+}
+
+export interface AiModelStatusSummary {
+  models: AiModelSnapshot[];
+  priorityModelId: string | null;
+  configured: boolean;
+  generatedAt: string;
+}
+
+/* ------------------------------------------------------------------ */
 /* Statistiques transversales (admin)                                   */
 /* ------------------------------------------------------------------ */
 

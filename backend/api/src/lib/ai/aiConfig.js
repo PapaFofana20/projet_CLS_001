@@ -1,23 +1,22 @@
 /**
  * Configuration centralisée de Classora AI.
- * Le modèle provient exclusivement de GROQ_MODEL (config.js) : aucun autre
- * fichier ne code un nom de modèle en dur.
+ *
+ * Les identifiants des modèles et leur ordre de priorité vivent exclusivement
+ * dans modelRegistry.js : aucun autre fichier ne code un nom de modèle en dur.
  */
 
-import { GROQ_API_KEY, GROQ_MODEL } from "../../config.js";
+import { GROQ_API_KEY } from "../../config.js";
+import { PRIMARY_MODEL } from "./modelRegistry.js";
 
 export const AI_CONFIG = Object.freeze({
   apiKey: GROQ_API_KEY,
-  model: GROQ_MODEL,
+  /** Repli de configuration : le modèle prioritaire du registre. */
+  model: PRIMARY_MODEL.id,
   /** Température recommandée par Groq pour gpt-oss (0,5–0,7) : stable sans répétitions. */
   temperature: 0.5,
   topP: 0.95,
   /** Effort de raisonnement réduit pour préserver la latence conversationnelle. */
   reasoningEffort: "low",
-  /** Vrai pour les modèles Groq de la famille gpt-oss (contrôles de raisonnement). */
-  get supportsReasoningControls() {
-    return this.model.includes("gpt-oss");
-  },
   /** Plafond de sortie par tour du modèle. */
   maxTokens: 2048,
   /** Délai maximum d'un appel Groq (démarrage + streaming). */

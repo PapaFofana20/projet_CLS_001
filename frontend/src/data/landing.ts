@@ -118,11 +118,13 @@ export const features: Feature[] = [
   },
 ];
 
+// Mêmes cinq étapes que la checklist « Premiers pas » du tableau de bord direction.
 export const steps = [
-  { id: 1, icon: "tune", title: "Configurez votre école.", text: "Choisissez vos cycles, vos périodes (semestres ou trimestres), vos matières et vos tarifs par niveau." },
-  { id: 2, icon: "assignment_ind", title: "Affectez vos enseignants.", text: "Un instituteur titulaire par classe à l'élémentaire, des professeurs par matière au moyen et au secondaire." },
-  { id: 3, icon: "edit_note", title: "Saisissez les notes.", text: "Chaque enseignant ne voit que ses classes. Moyennes, rangs et bulletins sont générés automatiquement." },
-  { id: 4, icon: "savings", title: "Encaissez et communiquez.", text: "Les parents règlent les échéances, reçoivent leurs reçus, depuis un seul compte, même avec plusieurs élèves." },
+  { id: "classes", icon: "meeting_room", title: "Créer les classes.", text: "Ajoutez vos classes par cycle et niveau pour structurer votre établissement avant les inscriptions." },
+  { id: "students", icon: "upload_file", title: "Inscrire ou importer les élèves.", text: "Inscrivez les élèves un par un ou importez votre liste en CSV, avec vérification ligne par ligne." },
+  { id: "staff", icon: "badge", title: "Créer les accès du personnel.", text: "Créez les comptes des enseignants, de l'économe, du secrétaire et du surveillant, chacun avec son périmètre." },
+  { id: "matricule", icon: "key", title: "Partager le matricule aux élèves.", text: "Diffusez le matricule de l'école aux familles pour qu'elles rattachent leurs élèves et accèdent à leur espace." },
+  { id: "affectations", icon: "grid_view", title: "Affecter les enseignants.", text: "Associez les enseignants aux classes et aux matières, avec instituteurs titulaires, professeurs principaux et détection des conflits." },
 ];
 
 export interface Plan {

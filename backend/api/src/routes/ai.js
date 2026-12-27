@@ -17,7 +17,9 @@
  */
 
 import { AI_CONFIG, isAiConfigured } from "../lib/ai/aiConfig.js";
-import { AiAbortedError, AiUnavailableError, streamChatCompletion } from "../lib/ai/groq.js";
+import { AiAbortedError, AiUnavailableError } from "../lib/ai/groq.js";
+import { modelLabel } from "../lib/ai/modelRegistry.js";
+import { runWithFallback } from "../lib/ai/modelManager.js";
 import { resolveAiContext, canUseTool } from "../lib/ai/permissions.js";
 import { ROLE_LABELS, SUGGESTIONS_BY_ROLE, buildSystemPrompt } from "../lib/ai/systemPrompts.js";
 import { TOOL_REGISTRY, groqToolDefinitions } from "../lib/ai/toolRegistry.js";
@@ -32,6 +34,22 @@ import { audit } from "../lib/auth.js";
 
 const TOOL_BY_NAME = new Map(TOOL_REGISTRY.map((t) => [t.name, t]));
 const MAX_TOOL_RESULT_CHARS = 6000;
+
+/**
+ * Normalise les appels d'outils émis par un modèle (les trois modèles peuvent
+ * différer légèrement dans leur format) sans faire confiance aux arguments :
+ * la validation métier stricte reste entièrement faite par executeTool.
+ */
+function normalizeToolCalls(rawCalls, turn) {
+  if (!Array.isArray(rawCalls)) return [];
+  return rawCalls.map((call, index) => {
+    const name = typeof call?.function?.name === "string" ? call.function.name.trim() : "";
+    const rawArgs = call?.function?.arguments;
+    const args = typeof rawArgs === "string" ? rawArgs : JSON.stringify(rawArgs ?? {});
+    const id = typeof call?.id === "string" && call.id.trim() ? call.id.trim() : `call_${turn}_${index}`;
+    return { id, type: "function", function: { name, arguments: args } };
+  });
+}
 
 function titleFromMessage(text) {
   const clean = text.replace(/\s+/g, " ").trim();
@@ -133,7 +151,8 @@ async function runAgent({ ctx, req, res, history, emit }) {
     for (let turn = 0; turn <= AI_CONFIG.maxToolTurns; turn++) {
       if (controller.signal.aborted) throw new AiAbortedError();
       armTimeout();
-      const result = await streamChatCompletion({
+      const { result, model } = await runWithFallback({
+        svc: ctx.svc,
         messages,
         ...(turn < AI_CONFIG.maxToolTurns ? { tools } : {}),
         signal: controller.signal,
@@ -144,17 +163,18 @@ async function runAgent({ ctx, req, res, history, emit }) {
       });
 
       if (!result.toolCalls.length) {
-        return fullContent;
+        return { content: fullContent, model };
       }
 
       // Tour d'outils : jamais de réponse finale partielle enregistrée.
+      const toolCalls = normalizeToolCalls(result.toolCalls, turn);
       messages.push({
         role: "assistant",
         content: result.content || null,
-        tool_calls: result.toolCalls,
+        tool_calls: toolCalls,
       });
 
-      for (const call of result.toolCalls) {
+      for (const call of toolCalls) {
         if (controller.signal.aborted) throw new AiAbortedError();
         const toolName = call.function?.name ?? "";
         const tool = TOOL_BY_NAME.get(toolName);
@@ -186,7 +206,7 @@ async function runAgent({ ctx, req, res, history, emit }) {
     if (!fullContent.trim()) {
       throw new AiUnavailableError("Classora AI n'a pas pu terminer sa réponse. Réessayez.");
     }
-    return fullContent;
+    return { content: fullContent, model: null };
   } finally {
     clearTimeout(timer);
     req.off("aborted", onClose);
@@ -265,9 +285,16 @@ async function handleChat(ctx, req, res) {
   }
 
   try {
-    const content = await runAgent({ ctx, req, res, history, emit });
+    const { content, model } = await runAgent({ ctx, req, res, history, emit });
     const saved = await saveMessage(ctx, conversation.id, "assistant", content);
-    emit({ type: "done", messageId: saved.id, content, createdAt: saved.created_at });
+    // Seul un libellé sûr est transmis : aucune information de consommation.
+    emit({
+      type: "done",
+      messageId: saved.id,
+      content,
+      createdAt: saved.created_at,
+      ...(model ? { model: modelLabel(model.id) } : {}),
+    });
   } catch (e) {
     // `req.destroyed` devient true dès que le corps est consommé (Node >= 26) :
     // seule l'erreur d'annulation explicite du contrôleur qualifie un arrêt.

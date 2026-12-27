@@ -10,6 +10,7 @@ import type {
   AdminAgentRole,
   AdminAnalyticsData,
   AdminAuditData,
+  AiModelStatusSummary,
   AdminFinancesData,
   AdminOverviewStats,
   AdminSchool,
@@ -444,4 +445,21 @@ export async function updateAdminSettings(patch: Partial<PlatformSettings>): Pro
   message: string;
 }> {
   return callFunction("admin/settings", patch, "PATCH");
+}
+
+/* ------------------------------------------------------------------ */
+/* Supervision des modèles Groq Classora AI                             */
+/* ------------------------------------------------------------------ */
+
+// État des trois modèles Groq (réservé aux agents admin).
+export async function getAdminAiModels(): Promise<AiModelStatusSummary> {
+  return callFunction<AiModelStatusSummary>("admin/ai-models", undefined, "GET");
+}
+
+// Réactive ou désactive un modèle (superadmin uniquement).
+export async function setAdminAiModel(input: {
+  modelId: string;
+  action: "reactivate" | "disable";
+}): Promise<AiModelStatusSummary> {
+  return callFunction<AiModelStatusSummary>("admin/ai-models", input, "POST");
 }

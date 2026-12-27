@@ -27,6 +27,8 @@ export interface AIMessage {
   tools?: AIToolActivity[];
   /** Génération interrompue par l'utilisateur (non persistée côté serveur). */
   stopped?: boolean;
+  /** Libellé du modèle qui a répondu (ne contient aucune information de consommation). */
+  model?: string | null;
 }
 
 export interface AICapabilities {
@@ -44,5 +46,5 @@ export type AIStreamEvent =
   | { type: "tool_start"; name: string; category: AIToolActivity["category"] }
   | { type: "tool_result"; name: string; category: AIToolActivity["category"]; ok: boolean; result: unknown }
   | { type: "delta"; text: string }
-  | { type: "done"; messageId: string; content: string; createdAt?: string }
+  | { type: "done"; messageId: string; content: string; createdAt?: string; model?: string }
   | { type: "error"; error: string };

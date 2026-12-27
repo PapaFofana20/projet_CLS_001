@@ -7,7 +7,7 @@
  *
  * - Cabinet Grotesk : police variable unique de la plateforme (100–900).
  * - Material Symbols Rounded : sous-ensemble limité aux icônes utilisées par
- *   l'application (le fichier complet pèse plus de 3 Mo, le sous-ensemble 62 Ko).
+ *   l'application (le fichier complet pèse plus de 5 Mo, le sous-ensemble ~69 Ko).
  */
 @font-face {
   font-family: "Cabinet Grotesk";
@@ -19,7 +19,7 @@
 
 @font-face {
   font-family: "Material Symbols Rounded";
-  src: url("/fonts/material-symbols-rounded.woff2?v=1") format("woff2");
+  src: url("/fonts/material-symbols-rounded.woff2?v=2") format("woff2");
   /* Les icônes sont des ligatures : « block » évite d'afficher le nom brut de
      l'icône (ex. « arrow_back ») pendant le chargement. */
   font-weight: 300 600;
@@ -274,6 +274,15 @@ button:active, a:active, [role="button"]:active {
   overflow: visible;
 }
 .material-symbols-rounded.fill { font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 24; }
+
+/* Aide de saisie du chat : commandes clavier uniquement sur les appareils
+   équipés d'un pointeur précis ; message tactile sinon. */
+.ai-input-hint-touch { display: inline; }
+.ai-input-hint-keyboard { display: none; }
+@media (pointer: fine) {
+  .ai-input-hint-touch { display: none; }
+  .ai-input-hint-keyboard { display: inline; }
+}
 
 /* Fond du site public : blanc (les accents verts restent dans les cartes et boutons). */
 .page-bg {

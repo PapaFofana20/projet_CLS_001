@@ -36,8 +36,9 @@ export const MFA_PREAUTH_SECRET = process.env.MFA_PREAUTH_SECRET ?? "";
 export const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN ?? "";
 
 /**
- * Classora AI — fournisseur Groq. La clé et le modèle vivent EXCLUSIVEMENT
- * côté serveur (Render > Environment) ; aucun VITE_GROQ_* n'existe côté front.
+ * Classora AI — fournisseur Groq. La clé vit EXCLUSIVEMENT côté serveur
+ * (Render > Environment) ; aucun VITE_GROQ_* n'existe côté front.
+ * Les identifiants de modèles et la priorité sont centralisés dans
+ * lib/ai/modelRegistry.js (rotation automatique entre trois modèles).
  */
 export const GROQ_API_KEY = process.env.GROQ_API_KEY ?? "";
-export const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-20b";

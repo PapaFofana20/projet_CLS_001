@@ -49,8 +49,11 @@ export function AIChat({ messages, capabilities, streaming, loadingConversation,
   useEffect(() => {
     const last = messages[messages.length - 1];
     const newUserMessage = messages.length > prevLengthRef.current && last?.role === "user";
-    if (nearBottomRef.current || newUserMessage) {
-      bottomRef.current?.scrollIntoView({ behavior: streaming ? "auto" : "smooth", block: "end" });
+    const el = scrollRef.current;
+    if (el && (nearBottomRef.current || newUserMessage)) {
+      // Défilement interne uniquement : évite de déplacer la page ou le
+      // viewport mobile quand le clavier virtuel s'ouvre.
+      el.scrollTo({ top: el.scrollHeight, behavior: streaming ? "auto" : "smooth" });
       nearBottomRef.current = true;
     }
     prevLengthRef.current = messages.length;
@@ -58,7 +61,7 @@ export function AIChat({ messages, capabilities, streaming, loadingConversation,
 
   if (loadingConversation) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8" role="status" aria-label="Chargement de la conversation">
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-8" role="status" aria-label="Chargement de la conversation">
         <span className="size-8 animate-spin rounded-full border-4 border-forest/15 border-t-forest" />
         <p className="text-sm font-semibold text-forest/70">Chargement de la conversation…</p>
       </div>
@@ -71,14 +74,14 @@ export function AIChat({ messages, capabilities, streaming, loadingConversation,
       : "professeur";
     const intro = WELCOME[group]!;
     return (
-      <div className="flex-1 overflow-y-auto px-4 pb-6 pt-8 sm:px-8 sm:pt-12">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 pt-5 sm:px-8 sm:pb-6 sm:pt-10">
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-          <span className="grid size-16 place-items-center rounded-2xl bg-forest shadow-card">
-            <LogoMark className="size-11" />
+          <span className="grid size-14 place-items-center rounded-2xl bg-forest shadow-card sm:size-16">
+            <LogoMark className="size-9 sm:size-11" />
           </span>
-          <p className="mt-5 text-[11px] font-extrabold uppercase tracking-[0.18em] text-leaf">Classora AI</p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-forest sm:text-3xl">{intro.title}</h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-neutral-600">{intro.subtitle}</p>
+          <p className="mt-4 text-[11px] font-extrabold uppercase tracking-[0.18em] text-leaf sm:mt-5">Classora AI</p>
+          <h1 className="mt-1 text-xl font-extrabold tracking-tight text-forest sm:text-3xl">{intro.title}</h1>
+          <p className="mt-2.5 max-w-xl text-[13px] leading-relaxed text-neutral-600 sm:mt-3 sm:text-sm">{intro.subtitle}</p>
           {capabilities && !capabilities.configured && (
             <p className="mt-5 inline-flex items-center gap-2 rounded-xl border border-danger/20 bg-red-50 px-3.5 py-2 text-xs font-semibold text-danger">
               <Icon name="error" className="text-[18px]" />
@@ -93,8 +96,8 @@ export function AIChat({ messages, capabilities, streaming, loadingConversation,
 
   const lastAssistantIndex = messages.map((m) => m.role).lastIndexOf("assistant");
   return (
-    <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
-      <div className={cn("mx-auto max-w-3xl space-y-6")}>
+    <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-8 sm:py-6">
+      <div className={cn("mx-auto max-w-3xl space-y-5 sm:space-y-6")}>
         {messages.map((message, index) => (
           <AIMessage
             key={message.id}

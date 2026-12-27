@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { LogoMark } from "@/components/ui/Brand";
 import { AIMarkdown } from "./AIMarkdown";
 import { AIToolActivity } from "./AIToolActivity";
+import { AIModelIndicator } from "./AIModelIndicator";
 import type { AIMessage as Message } from "../types/ai.types";
 
 interface Props {
@@ -47,7 +48,11 @@ export function AIMessage({ message, streaming, isLastAssistant, canRegenerate, 
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-center gap-2">
           <span className="text-xs font-bold text-forest">Classora AI</span>
-          {streaming && <span className="text-[11px] font-medium text-forest/50">répond…</span>}
+          {streaming ? (
+            <span className="text-[11px] font-medium text-forest/50">répond…</span>
+          ) : (
+            <AIModelIndicator model={message.model} />
+          )}
         </div>
         <AIToolActivity activities={message.tools ?? []} />
         {message.content ? (

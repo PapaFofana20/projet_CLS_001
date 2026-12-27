@@ -122,10 +122,12 @@ before(async () => {
 
   class AiUnavailableError extends Error {}
   class AiAbortedError extends Error {}
+  class GroqProviderError extends Error {}
   mock.module("../src/lib/ai/groq.js", {
     exports: {
       AiUnavailableError,
       AiAbortedError,
+      GroqProviderError,
       streamChatCompletion: async ({ messages, onDelta, signal }) => {
         if (signal?.aborted) throw new AiAbortedError();
         if (failGroq) throw new AiUnavailableError("Classora AI est momentanément indisponible. Réessayez dans un instant.");
