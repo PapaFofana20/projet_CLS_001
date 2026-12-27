@@ -2,7 +2,6 @@
 // (masqué sur l'espace IA lui-même et pour les rôles non habilités).
 
 import { Link, useLocation } from "react-router-dom";
-import { Icon } from "@/components/ui/Icon";
 import { useAuth } from "@/context/AuthContext";
 
 const ALLOWED = new Set(["directeur", "professeur", "instituteur", "eleve"]);
@@ -19,8 +18,8 @@ export function AIFloatingAssistant() {
       title="Classora AI"
       className="no-print group fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-30 flex h-13 items-center gap-2 rounded-full bg-forest pl-3 pr-4 text-sm font-bold text-white shadow-soft transition hover:bg-forest-600 lg:bottom-6 lg:right-6"
     >
-      <span className="grid size-9 place-items-center rounded-full bg-lime text-forest">
-        <Icon name="auto_awesome" className="text-[20px]" />
+      <span className="grid size-9 place-items-center overflow-hidden rounded-full bg-lime">
+        <img src="/favicon-32x32.png?v=2" alt="" className="size-7 rounded-full object-contain" />
       </span>
       <span className="hidden sm:inline">Classora AI</span>
     </Link>

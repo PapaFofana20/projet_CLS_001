@@ -1,5 +1,6 @@
 // Mise en page de l'espace privé : sidebar, topbar et contenu des pages.
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { ChildProvider } from "@/context/ChildContext";
 import { useCurrentUser } from "@/context/AuthContext";
 import { SidebarProvider, useSidebar } from "@/context/SidebarContext";
@@ -19,6 +20,10 @@ function Shell() {
   const user = useCurrentUser();
   const { registerContent } = useSidebar();
   const [drawer, setDrawer] = useState(false);
+  const location = useLocation();
+  // Sur la page chat, l'en-tête du tableau de bord (Topbar) disparaît
+  // sur ordinateur pour laisser l'interface du chat s'afficher correctement.
+  const isChatPage = location.pathname === "/app/ai" || location.pathname.startsWith("/app/ai/");
   return (
     <div className="min-h-screen bg-mist">
       <button type="button" onClick={() => document.getElementById("contenu")?.focus()} className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-lime focus:px-4 focus:py-2">
@@ -28,7 +33,13 @@ function Shell() {
       <div className="mx-auto flex w-full max-w-[1920px] items-start">
         <Sidebar user={user} drawerOpen={drawer} onClose={() => setDrawer(false)} />
         <div ref={registerContent} className="@container min-w-0 flex-1 overflow-x-clip px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pb-10">
-          <Topbar user={user} onMenu={() => setDrawer(true)} />
+          {isChatPage ? (
+            <div className="md:hidden">
+              <Topbar user={user} onMenu={() => setDrawer(true)} />
+            </div>
+          ) : (
+            <Topbar user={user} onMenu={() => setDrawer(true)} />
+          )}
           {/* Pas de key={pathname} : il remontait toute la page à chaque clic
               (perte d'état, skeletons et refetch systématiques). Le défilement
               en haut de page est déjà géré par ScrollToTop dans App.tsx. */}

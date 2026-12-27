@@ -119,10 +119,11 @@ export const features: Feature[] = [
 ];
 
 export const steps = [
-  { id: 1, icon: "tune", title: "Configurez votre école.", text: "Choisissez vos cycles, vos périodes (semestres ou trimestres), vos matières et vos tarifs par niveau." },
-  { id: 2, icon: "assignment_ind", title: "Affectez vos enseignants.", text: "Un instituteur titulaire par classe à l'élémentaire, des professeurs par matière au moyen et au secondaire." },
-  { id: 3, icon: "edit_note", title: "Saisissez les notes.", text: "Chaque enseignant ne voit que ses classes. Moyennes, rangs et bulletins sont générés automatiquement." },
-  { id: 4, icon: "savings", title: "Encaissez et communiquez.", text: "Les parents règlent les échéances, reçoivent leurs reçus, depuis un seul compte, même avec plusieurs élèves." },
+  { id: 1, icon: "meeting_room", title: "Créez les classes.", text: "Mettez en place les classes de votre établissement pour accueillir les élèves." },
+  { id: 2, icon: "upload_file", title: "Inscrivez ou importez les élèves.", text: "Un élève à la fois ou par import CSV, avec vérification ligne par ligne." },
+  { id: 3, icon: "badge", title: "Créez les accès du personnel.", text: "Donnez accès aux enseignants et au personnel administratif." },
+  { id: 4, icon: "key", title: "Partagez le matricule aux élèves.", text: "Copiez le matricule et partagez-le par WhatsApp pour que les élèves se connectent." },
+  { id: 5, icon: "grid_view", title: "Affectez les enseignants.", text: "Affectez les enseignants aux classes et aux matières." },
 ];
 
 export interface Plan {

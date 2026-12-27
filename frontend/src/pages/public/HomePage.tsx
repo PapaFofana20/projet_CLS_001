@@ -1,5 +1,6 @@
 // Page d'accueil publique du site Classora.
 import { AboutSection } from "@/features/landing/AboutSection";
+import { AISection } from "@/features/landing/AISection";
 import { CtaSection } from "@/features/landing/CtaSection";
 import { FaqSection } from "@/features/landing/FaqSection";
 import { FeaturesCarousel } from "@/features/landing/FeaturesCarousel";
@@ -25,6 +26,7 @@ export default function HomePage() {
       <AboutSection />
       <FeaturesCarousel />
       <StepsBento />
+      <AISection />
       <TestimonialsSection />
       <FaqSection />
       <CtaSection />
