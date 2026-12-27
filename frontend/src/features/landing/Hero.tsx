@@ -88,6 +88,11 @@ export function Hero() {
     return () => clearTimeout(timer);
   }, [active]);
 
+  // Classes CSS conditionnelles pour le titre
+  const titleClassName = "text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl transition-opacity duration-500 ease-out";
+  const titleOpacityClass = titleVisible ? "opacity-100" : "opacity-0";
+  const titleTransformClass = titleVisible ? "translate-y-0" : "translate-y-[10px]";
+
   return (
     <section className="mt-hero-top mb-hero-bottom">
       <Container>
@@ -115,12 +120,8 @@ export function Hero() {
 
           <div className="relative z-10 grid gap-8 px-6 pb-6 pt-nav-clearance sm:px-10 sm:pb-10 lg:px-14 lg:pb-14">
             <div className="max-w-3xl animate-fade-up">
-              {/* Titre synchronisé avec l'image active */}
-              <h1 id="hero-title" className="text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl transition-opacity duration-500 ease-out ${
-                titleVisible ? "opacity-100" : "opacity-0"
-              } transform ${
-                titleVisible ? "translate-y-0" : "translate-y-[10px]"
-              }">
+              {/* Titre synchronisé avec l'image active -->
+              <h1 id="hero-title" className={`${titleClassName} ${titleOpacityClass} ${titleTransformClass}`}>
                 {activeSlide.title}
               </h1>
               <div className="mt-8 flex flex-wrap gap-3">
