@@ -92,7 +92,7 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
               aria-label="Envoyer le message"
               className="inline-flex size-10 items-center justify-center rounded-full bg-lime text-forest transition hover:bg-[#b8e553] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <Icon name="arrow_upward" className="text-[22px]" />
+              <Icon name="send" className="text-[22px]" />
             </button>
           )}
         </div>

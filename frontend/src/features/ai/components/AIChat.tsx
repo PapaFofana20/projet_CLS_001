@@ -6,7 +6,7 @@ import { LogoMark } from "@/components/ui/Brand";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/utils/cn";
 import { AIMessage } from "./AIMessage";
-import { AISuggestions } from "./AISuggestions";
+
 import type { AIMessage as Message, AICapabilities } from "../types/ai.types";
 
 interface Props {
@@ -71,7 +71,7 @@ export function AIChat({ messages, capabilities, streaming, loadingConversation,
       : "professeur";
     const intro = WELCOME[group]!;
     return (
-      <div className="flex-1 overflow-y-auto px-4 pb-6 pt-8 sm:px-8 sm:pt-12">
+      <div className="flex flex-1 items-center justify-center overflow-y-auto px-4 py-8 sm:px-8">
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
           <span className="grid size-16 place-items-center rounded-2xl bg-forest shadow-card">
             <LogoMark className="size-11" />
@@ -86,7 +86,6 @@ export function AIChat({ messages, capabilities, streaming, loadingConversation,
             </p>
           )}
         </div>
-        <AISuggestions suggestions={capabilities?.suggestions ?? []} disabled={!capabilities?.configured} onSelect={onSuggestion} />
       </div>
     );
   }
