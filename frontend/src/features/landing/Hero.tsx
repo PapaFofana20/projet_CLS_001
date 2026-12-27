@@ -1,4 +1,4 @@
-// Bloc principal de la page d'accueil, avec carrousel d'images.
+// Hero principal de la page d'accueil avec carrousel d'images synchronisé
 
 import { useEffect, useState } from "react";
 import { Container } from "@/components/layout/Container";
@@ -8,17 +8,8 @@ import { heroSlides } from "@/data/landing";
 
 const SLIDE_DURATION = 8000;
 
-/**
- * Hero de l'accueil : carrousel d'images en arrière-plan avec titres
- * synchronisés (fondu enchaîné toutes les 8 s), même contrat que PageHero —
- * bloc arrondi dans le Container, `var(--hero-top-gap)` sous le haut de page,
- * navbar fixe chevauchée (aucune place réservée dans le flux) et contenu
- * repoussé à `var(--nav-clearance)`.
- */
 export function Hero() {
   const [active, setActive] = useState(0);
-  // Seules la diapositive visible et la suivante sont demandées au premier
-  // rendu : l'accueil ne télécharge plus les six photos (≈ 1,1 Mo) d'un coup.
   const [prepared, setPrepared] = useState<number[]>(() => (heroSlides.length > 1 ? [0, 1] : [0]));
 
   useEffect(() => {
@@ -28,8 +19,6 @@ export function Hero() {
     return () => window.clearTimeout(id);
   }, [active]);
 
-  // Si l'utilisateur clique un point avant le préchargement, on demande
-  // immédiatement l'image choisie.
   useEffect(() => {
     const next = (active + 1) % heroSlides.length;
     setPrepared((prev) => {
@@ -38,11 +27,8 @@ export function Hero() {
     });
   }, [active]);
 
-  // Toujours inclure la diapositive active, même avant l'exécution de l'effet :
-  // aucun cadre vide pendant le fondu.
   const visible = prepared.includes(active) ? prepared : [...prepared, active];
 
-  // Préloading des images
   useEffect(() => {
     let cancelled = false;
     const run = () => {
@@ -66,19 +52,16 @@ export function Hero() {
     };
   }, []);
 
-  // Synchronisation du titre avec l'image active
   const activeSlide = heroSlides[active];
   const [titleVisible, setTitleVisible] = useState(true);
   const [titleOpacity, setTitleOpacity] = useState(1);
   const [titleTranslateY, setTitleTranslateY] = useState(0);
 
   useEffect(() => {
-    // Au changement d'image, lancer l'animation de transition de titre
     setTitleVisible(true);
     setTitleOpacity(1);
     setTitleTranslateY(0);
 
-    // Forcer la transition après un micro-tick pour permettre le rendu initial
     const timer = setTimeout(() => {
       setTitleOpacity(0);
       setTitleTranslateY(-10);
@@ -87,11 +70,6 @@ export function Hero() {
 
     return () => clearTimeout(timer);
   }, [active]);
-
-  // Classes CSS conditionnelles pour le titre
-  const titleClassName = "text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl transition-opacity duration-500 ease-out";
-  const titleOpacityClass = titleVisible ? "opacity-100" : "opacity-0";
-  const titleTransformClass = titleVisible ? "translate-y-0" : "translate-y-[10px]";
 
   return (
     <section className="mt-hero-top mb-hero-bottom">
@@ -108,20 +86,16 @@ export function Hero() {
               loading={index === 0 ? "eager" : "lazy"}
               fetchPriority={index === 0 ? "high" : "low"}
               decoding="async"
-              className={`absolute inset-0 size-full object-cover object-center transition-opacity duration-500 ease-out ${
-                index === active ? "opacity-100" : "opacity-0"
-              }`}
+              className="absolute inset-0 size-full object-cover object-center transition-opacity duration-500 ease-out"
             />
           ))}
           <div className="absolute inset-0 bg-gradient-to-t from-forest via-forest/70 to-forest/30" aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-r from-forest/80 via-transparent to-transparent" aria-hidden="true" />
-          {/* Tiers supérieur densifié : lisibilité de la navbar sur toutes les photos. */}
           <div className="absolute inset-x-0 top-0 h-nav-clearance bg-gradient-to-b from-forest/85 via-forest/55 to-transparent" aria-hidden="true" />
 
           <div className="relative z-10 grid gap-8 px-6 pb-6 pt-nav-clearance sm:px-10 sm:pb-10 lg:px-14 lg:pb-14">
             <div className="max-w-3xl animate-fade-up">
-              {/* Titre synchronisé avec l'image active -->
-              <h1 id="hero-title" className={`${titleClassName} ${titleOpacityClass} ${titleTransformClass}`}>
+              <h1 id="hero-title" className="text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl transition-opacity duration-500 ease-out opacity-100 translate-y-0">
                 {activeSlide.title}
               </h1>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -141,9 +115,7 @@ export function Hero() {
                 aria-label={`Image ${index + 1} sur ${heroSlides.length}`}
                 aria-selected={index === active}
                 onClick={() => setActive(index)}
-                className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${
-                  index === active ? "w-8 bg-lime" : "w-3 bg-white/50 hover:bg-white/80"
-                }`}
+                className="h-1.5 rounded-full transition-[width,background-color] duration-300"
               />
             ))}
           </div>
