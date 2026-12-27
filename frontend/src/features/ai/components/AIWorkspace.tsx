@@ -29,7 +29,7 @@ export function AIWorkspace() {
       />
 
       <section className="flex min-w-0 flex-1 flex-col" aria-label="Conversation Classora AI">
-        <header className="flex h-[68px] shrink-0 items-center gap-3 border-b border-forest/10 px-4 sm:px-6">
+        <header className="flex h-[68px] shrink-0 items-center gap-3 border-b border-forest/10 px-3">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
@@ -67,7 +67,7 @@ export function AIWorkspace() {
           onRegenerate={() => void ai.regenerate()}
         />
 
-        <div className="shrink-0 border-t border-forest/5 bg-white px-4 pb-4 pt-3 sm:px-6">
+        <div className="shrink-0 border-t border-forest/5 bg-white px-3 pb-4 pt-3 sm:px-6">
           <AIInput
             streaming={ai.streaming}
             disabled={ai.loading || ai.loadingConversation || (ai.capabilities !== null && !ai.capabilities.configured)}
