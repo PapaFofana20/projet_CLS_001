@@ -13,7 +13,7 @@ export function AIWorkspace() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
-    <div className="flex h-[calc(100svh-12rem)] min-h-[520px] gap-3 overflow-hidden rounded-3xl border border-forest/10 bg-white shadow-card md:h-[calc(100svh-10rem)]">
+    <div className="flex h-[calc(100svh-6rem)] min-h-[520px] gap-3 overflow-hidden rounded-3xl border border-forest/10 bg-white shadow-card md:h-[calc(100svh-4rem)]">
       <AISidebar
         conversations={ai.conversations}
         activeId={ai.activeId}
