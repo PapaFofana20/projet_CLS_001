@@ -8,7 +8,7 @@ import type { AIToolActivity as Activity } from "../types/ai.types";
 const CATEGORY_ICON: Record<Activity["category"], string> = {
   consultation: "search",
   pedagogique: "menu_book",
-  analyse: "analytics",
+  analyse: "insights",
 };
 
 const TOOL_LABEL: Record<string, string> = {
@@ -48,7 +48,7 @@ export function AIToolActivity({ activities }: { activities: Activity[] }) {
               className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs font-semibold text-forest"
             >
               <Icon
-                name={activity.status === "running" ? "progress_activity" : activity.status === "error" ? "error" : "check_circle"}
+                name={activity.status === "running" ? "autorenew" : activity.status === "error" ? "error" : "check_circle"}
                 className={cn("text-[18px]", activity.status === "running" && "animate-spin", activity.status === "error" ? "text-danger" : "text-leaf")}
               />
               <Icon name={CATEGORY_ICON[activity.category] ?? "auto_awesome"} className="text-[17px] text-forest/60" />
@@ -57,7 +57,7 @@ export function AIToolActivity({ activities }: { activities: Activity[] }) {
                 {activity.category}
               </span>
               {activity.result !== undefined && (
-                <Icon name={isOpen ? "expand_less" : "expand_more"} className="text-[18px] text-forest/60" />
+                <Icon name="expand_more" className={cn("text-[18px] text-forest/60 transition-transform duration-200", isOpen && "rotate-180")} />
               )}
             </button>
             {isOpen && activity.result !== undefined && (

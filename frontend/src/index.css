@@ -57,6 +57,9 @@
   --animate-shimmer: shimmer 1.4s infinite;
   /* Fondu d'apparition du texte des heroes de pages secondaires (300 ms). */
   --animate-hero-fade: hero-fade 300ms var(--ease-out) both;
+  /* Apparition lente et progressive du titre du hero, synchronisée avec le
+     fondu croisé de 2,2 s de l'image de fond. */
+  --animate-hero-slide: hero-slide-reveal 2200ms var(--ease-out) both;
   /* Bandeau défilant du LogoStrip : le contenu y figure deux fois, la
      translation de -50 % boucle donc sans à-coup. Durée calme (35 s). */
   --animate-marquee: marquee 35s linear infinite;
@@ -74,6 +77,10 @@
   @keyframes hero-fade {
     from { opacity: 0; }
     to { opacity: 1; }
+  }
+  @keyframes hero-slide-reveal {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: none; }
   }
   @keyframes toast-in {
     from { opacity: 0; transform: translateY(16px) scale(0.96); }
@@ -104,6 +111,32 @@
 @layer base {
   :where(h1, h2, h3, h4, h5, h6) {
     font-family: var(--font-display);
+  }
+
+  /* Justification « Word » des paragraphes descriptifs : lignes alignées à
+     gauche et à droite, dernière ligne laissée à gauche, césure douce pour
+     éviter les trous excessifs dans les colonnes étroites.
+     Active à partir de md : sous cette largeur, la justification forcée des
+     paragraphes courts nuirait à la lisibilité.
+     `:where()` (spécificité 0) laisse les utilitaires Tailwind prioritaires ;
+     citations, intitulés gras/majuscules, chiffres et paragraphes à
+     alignement explicite conservent leur alignement et leur dernière ligne. */
+  @media (min-width: 48rem) {
+    :where(p):not(:where(
+      blockquote p,
+      p[class*="font-bold"],
+      p[class*="font-extrabold"],
+      p[class*="uppercase"],
+      p[class*="text-left"],
+      p[class*="text-center"],
+      p[class*="text-right"],
+      p[class*="text-start"],
+      p[class*="text-end"]
+    )) {
+      text-align: justify;
+      text-align-last: left;
+      hyphens: auto;
+    }
   }
 }
 

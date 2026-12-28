@@ -91,7 +91,7 @@ function Summary({ cards, title }: { cards: ReportCardData[]; title: string }) {
       <Card padded={false} className="overflow-hidden px-2 pb-2">
         <div className="px-3 pt-4 sm:px-4">
           <PanelHeading
-            icon="table_chart"
+            icon="dashboard"
             title={title}
             subtitle={`Moyennes par matière, moyenne générale${cycle !== "elementaire" ? " pondérée" : ""} et rang`}
           />

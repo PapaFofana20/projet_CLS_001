@@ -46,6 +46,7 @@ export function AISidebar({
   const [editValue, setEditValue] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(true);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -102,98 +103,113 @@ export function AISidebar({
         </button>
       </div>
 
-      {/* Recherche dans l'historique */}
+      {/* En-tête pliable de l'historique */}
       {!compact && (
-        <div className="shrink-0 px-3 pt-3">
-          <div className="flex min-h-10 items-center gap-2 rounded-xl bg-white/10 px-3">
-            <Icon name="search" className="text-[18px] text-white/60" />
-            <label htmlFor="ai-history-search" className="sr-only">Rechercher une conversation</label>
-            <input
-              id="ai-history-search"
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Rechercher…"
-              className="w-full min-w-0 bg-transparent py-2 text-xs text-white placeholder:text-white/50 focus:outline-none"
-            />
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => setHistoryOpen((v) => !v)}
+          aria-expanded={historyOpen}
+          aria-controls="ai-history-panel"
+          className="mx-3 mt-3 flex min-h-9 shrink-0 items-center justify-between rounded-xl px-2 text-[10px] font-bold uppercase tracking-[0.16em] text-white/60 transition hover:bg-white/10 hover:text-white"
+        >
+          <span>Historique</span>
+          <Icon name="expand_more" className={cn("text-[18px] transition-transform duration-200", historyOpen && "rotate-180")} />
+        </button>
       )}
 
-      {/* Historique */}
-      <nav aria-label="Historique des conversations" className="no-scrollbar mt-3 flex-1 overflow-y-auto overflow-x-hidden px-2 pb-3">
-        {groups.length === 0 ? (
-          !compact && <p className="px-3 py-6 text-center text-xs text-white/50">{search ? "Aucun résultat." : "Vos conversations apparaîtront ici."}</p>
-        ) : groups.map(([label, items]) => (
-          <div key={label} className="mb-3">
-            {!compact && <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-white/45">{label}</p>}
-            <ul className="space-y-0.5">
-              {items.map((c) => {
-                const active = activeId === c.id;
-                if (editingId === c.id) {
-                  return (
-                    <li key={c.id} className="px-1">
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          onRename(c.id, editValue);
-                          setEditingId(null);
-                        }}
-                        className="flex items-center gap-1 rounded-xl bg-white/10 p-1"
-                      >
-                        <input
-                          autoFocus
-                          value={editValue}
-                          maxLength={100}
-                          onChange={(e) => setEditValue(e.target.value)}
-                          aria-label="Renommer la conversation"
-                          className="min-w-0 flex-1 rounded-lg bg-forest-600 px-2 py-1 text-xs text-white focus:outline-none"
-                        />
-                        <button type="submit" aria-label="Enregistrer" className="grid size-7 place-items-center rounded-lg bg-lime text-forest"><Icon name="check" className="text-[16px]" /></button>
-                        <button type="button" onClick={() => setEditingId(null)} aria-label="Annuler" className="grid size-7 place-items-center rounded-lg text-white/70"><Icon name="close" className="text-[16px]" /></button>
-                      </form>
-                    </li>
-                  );
-                }
-                return (
-                  <li key={c.id} className="relative">
-                    {confirmDeleteId === c.id && !compact ? (
-                      <div className="flex items-center gap-1 rounded-xl bg-danger/20 px-2 py-1.5 text-[11px]">
-                        <span className="min-w-0 flex-1 truncate font-medium">Supprimer ?</span>
-                        <button type="button" onClick={() => { onDelete(c.id); setConfirmDeleteId(null); }} className="rounded-lg bg-danger px-2 py-1 font-bold text-white">Oui</button>
-                        <button type="button" onClick={() => setConfirmDeleteId(null)} className="rounded-lg px-2 py-1 text-white/80">Non</button>
-                      </div>
-                    ) : (
-                      <div className={cn("group flex items-center rounded-xl transition", active ? "bg-white/15" : "hover:bg-white/10")}>
-                        <button
-                          type="button"
-                          onClick={() => { onSelect(c.id); onCloseDrawer(); }}
-                          title={c.title}
-                          aria-current={active ? "page" : undefined}
-                          className={cn("flex min-w-0 flex-1 items-center gap-2 py-2.5 text-left text-xs font-medium", compact ? "justify-center px-0" : "px-3")}
-                        >
-                          <Icon name="chat_bubble" className={cn("shrink-0 text-[17px]", active ? "text-lime" : "text-white/50")} />
-                          {!compact && <span className="truncate">{c.title}</span>}
-                        </button>
-                        {!compact && (
-                          <div className="flex shrink-0 items-center gap-0.5 pr-1 lg:hidden lg:group-hover:flex lg:group-focus-within:flex">
-                            <button type="button" onClick={() => { setEditingId(c.id); setEditValue(c.title); }} aria-label={`Renommer ${c.title}`} className="grid size-7 place-items-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white">
-                              <Icon name="edit" className="text-[15px]" />
+      {/* Recherche + liste des conversations, repliables ensemble */}
+      {!compact && (
+        <div id="ai-history-panel" className={cn("min-h-0 flex-1 flex-col", historyOpen ? "flex" : "hidden")}>
+          <div className="shrink-0 px-3 pt-3">
+            <div className="flex min-h-10 items-center gap-2 rounded-xl bg-white/10 px-3">
+              <Icon name="search" className="text-[18px] text-white/60" />
+              <label htmlFor="ai-history-search" className="sr-only">Rechercher une conversation</label>
+              <input
+                id="ai-history-search"
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Rechercher…"
+                className="w-full min-w-0 bg-transparent py-2 text-xs text-white placeholder:text-white/50 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <nav aria-label="Historique des conversations" className="no-scrollbar mt-3 flex-1 overflow-y-auto overflow-x-hidden px-2 pb-3">
+            {groups.length === 0 ? (
+              !compact && <p className="px-3 py-6 text-center text-xs text-white/50">{search ? "Aucun résultat." : "Vos conversations apparaîtront ici."}</p>
+            ) : groups.map(([label, items]) => (
+              <div key={label} className="mb-3">
+                {!compact && <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-white/45">{label}</p>}
+                <ul className="space-y-0.5">
+                  {items.map((c) => {
+                    const active = activeId === c.id;
+                    if (editingId === c.id) {
+                      return (
+                        <li key={c.id} className="px-1">
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              onRename(c.id, editValue);
+                              setEditingId(null);
+                            }}
+                            className="flex items-center gap-1 rounded-xl bg-white/10 p-1"
+                          >
+                            <input
+                              autoFocus
+                              value={editValue}
+                              maxLength={100}
+                              onChange={(e) => setEditValue(e.target.value)}
+                              aria-label="Renommer la conversation"
+                              className="min-w-0 flex-1 rounded-lg bg-forest-600 px-2 py-1 text-xs text-white focus:outline-none"
+                            />
+                            <button type="submit" aria-label="Enregistrer" className="grid size-7 place-items-center rounded-lg bg-lime text-forest"><Icon name="check" className="text-[16px]" /></button>
+                            <button type="button" onClick={() => setEditingId(null)} aria-label="Annuler" className="grid size-7 place-items-center rounded-lg text-white/70"><Icon name="close" className="text-[16px]" /></button>
+                          </form>
+                        </li>
+                      );
+                    }
+                    return (
+                      <li key={c.id} className="relative">
+                        {confirmDeleteId === c.id && !compact ? (
+                          <div className="flex items-center gap-1 rounded-xl bg-danger/20 px-2 py-1.5 text-[11px]">
+                            <span className="min-w-0 flex-1 truncate font-medium">Supprimer ?</span>
+                            <button type="button" onClick={() => { onDelete(c.id); setConfirmDeleteId(null); }} className="rounded-lg bg-danger px-2 py-1 font-bold text-white">Oui</button>
+                            <button type="button" onClick={() => setConfirmDeleteId(null)} className="rounded-lg px-2 py-1 text-white/80">Non</button>
+                          </div>
+                        ) : (
+                          <div className={cn("group flex items-center rounded-xl transition", active ? "bg-white/15" : "hover:bg-white/10")}>
+                            <button
+                              type="button"
+                              onClick={() => { onSelect(c.id); onCloseDrawer(); }}
+                              title={c.title}
+                              aria-current={active ? "page" : undefined}
+                              className={cn("flex min-w-0 flex-1 items-center gap-2 py-2.5 text-left text-xs font-medium", compact ? "justify-center px-0" : "px-3")}
+                            >
+                              <Icon name="forum" className={cn("shrink-0 text-[17px]", active ? "text-lime" : "text-white/50")} />
+                              {!compact && <span className="truncate">{c.title}</span>}
                             </button>
-                            <button type="button" onClick={() => setConfirmDeleteId(c.id)} aria-label={`Supprimer ${c.title}`} className="grid size-7 place-items-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white">
-                              <Icon name="delete" className="text-[15px]" />
-                            </button>
+                            {!compact && (
+                              <div className="flex shrink-0 items-center gap-0.5 pr-1 lg:hidden lg:group-hover:flex lg:group-focus-within:flex">
+                                <button type="button" onClick={() => { setEditingId(c.id); setEditValue(c.title); }} aria-label={`Renommer ${c.title}`} className="grid size-7 place-items-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white">
+                                  <Icon name="edit" className="text-[15px]" />
+                                </button>
+                                <button type="button" onClick={() => setConfirmDeleteId(c.id)} aria-label={`Supprimer ${c.title}`} className="grid size-7 place-items-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white">
+                                  <Icon name="delete" className="text-[15px]" />
+                                </button>
+                              </div>
+                            )}
                           </div>
                         )}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-      </nav>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+      )}
 
       {/* Paramètres IA + profil */}
       <div className="shrink-0 space-y-2 border-t border-white/10 p-3">

@@ -44,27 +44,27 @@ export const heroSlides: HeroSlide[] = [
   {
     src: hero2Img,
     alt: "Deux enseignants souriants devant un ordinateur portable dans une salle de classe",
-    title: "Une école mieux organisée, un avenir mieux préparé.",
+    title: "École organisée.",
   },
   {
     src: hero3Img,
     alt: "Deux membres de l'équipe Classora dans un couloir d'école",
-    title: "Toute votre école, réunie dans un seul espace.",
+    title: "Tout réuni.",
   },
   {
     src: hero4Img,
     alt: "Quatre élèves travaillant sur des ordinateurs à la bibliothèque",
-    title: "Donnez aux enseignants les moyens d'aller plus loin.",
+    title: "Enseignants accompagnés.",
   },
   {
     src: hero5Img,
     alt: "L'équipe Classora serre la main d'un directeur d'école",
-    title: "Comprenez les résultats. Anticipez les progrès.",
+    title: "Résultats clairs.",
   },
   {
     src: hero6Img,
     alt: "Membre de l'équipe Classora devant une école sénégalaise",
-    title: "L'intelligence artificielle au service de la réussite scolaire.",
+    title: "IA scolaire.",
   },
 ];
 

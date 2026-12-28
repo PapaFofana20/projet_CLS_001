@@ -81,7 +81,7 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
               aria-label="Arrêter la génération"
               className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-forest px-4 text-xs font-bold text-white transition hover:bg-forest-600"
             >
-              <Icon name="stop" className="text-[16px]" fill />
+              <Icon name="pause" className="text-[16px]" fill />
               Arrêter
             </button>
           ) : (

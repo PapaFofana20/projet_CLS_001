@@ -3,14 +3,18 @@
 import { useEffect, useState } from "react";
 import { Container } from "@/components/layout/Container";
 import { ArrowButton } from "@/components/ui/ArrowButton";
+import { cn } from "@/utils/cn";
 
 import { heroSlides } from "@/data/landing";
 
-const SLIDE_DURATION = 8000;
+// Défilement lent et continu : chaque diapositive (image + titre) reste 12 s,
+// avec 2,2 s de fondu croisé et d'apparition progressive synchronisés.
+const SLIDE_DURATION = 12000;
 
 export function Hero() {
+  // Index unique : il pilote à la fois l'image visible, le titre et l'indicateur.
+  // Le modulo garantit une boucle infinie, sans jamais s'arrêter.
   const [active, setActive] = useState(0);
-  const [prepared, setPrepared] = useState<number[]>(() => (heroSlides.length > 1 ? [0, 1] : [0]));
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -19,16 +23,9 @@ export function Hero() {
     return () => window.clearTimeout(id);
   }, [active]);
 
-  useEffect(() => {
-    const next = (active + 1) % heroSlides.length;
-    setPrepared((prev) => {
-      const missing = [active, next].filter((index) => !prev.includes(index));
-      return missing.length ? [...prev, ...missing] : prev;
-    });
-  }, [active]);
-
-  const visible = prepared.includes(active) ? prepared : [...prepared, active];
-
+  // Toutes les images ont leur source dès le départ : aucune ne peut manquer
+  // au moment où son titre s'affiche. Préchauffage du cache en arrière-plan
+  // pour que le fondu soit immédiat dès la première rotation.
   useEffect(() => {
     let cancelled = false;
     const run = () => {
@@ -53,23 +50,6 @@ export function Hero() {
   }, []);
 
   const activeSlide = heroSlides[active];
-  const [titleVisible, setTitleVisible] = useState(true);
-  const [titleOpacity, setTitleOpacity] = useState(1);
-  const [titleTranslateY, setTitleTranslateY] = useState(0);
-
-  useEffect(() => {
-    setTitleVisible(true);
-    setTitleOpacity(1);
-    setTitleTranslateY(0);
-
-    const timer = setTimeout(() => {
-      setTitleOpacity(0);
-      setTitleTranslateY(-10);
-      setTitleVisible(false);
-    }, 50);
-
-    return () => clearTimeout(timer);
-  }, [active]);
 
   return (
     <section className="mt-hero-top mb-hero-bottom">
@@ -78,7 +58,7 @@ export function Hero() {
           {heroSlides.map((slide, index) => (
             <img
               key={slide.src}
-              src={visible.includes(index) ? slide.src : undefined}
+              src={slide.src}
               alt={slide.alt}
               aria-hidden={index !== active}
               width={1600}
@@ -86,7 +66,10 @@ export function Hero() {
               loading={index === 0 ? "eager" : "lazy"}
               fetchPriority={index === 0 ? "high" : "low"}
               decoding="async"
-              className="absolute inset-0 size-full object-cover object-center transition-opacity duration-500 ease-out"
+              className={cn(
+                "absolute inset-0 size-full object-cover object-center transition-opacity duration-[2200ms] ease-[cubic-bezier(0.23,1,0.32,1)]",
+                index === active ? "opacity-100" : "opacity-0",
+              )}
             />
           ))}
           <div className="absolute inset-0 bg-gradient-to-t from-forest via-forest/70 to-forest/30" aria-hidden="true" />
@@ -95,7 +78,7 @@ export function Hero() {
 
           <div className="relative z-10 grid gap-8 px-6 pb-6 pt-nav-clearance sm:px-10 sm:pb-10 lg:px-14 lg:pb-14">
             <div className="max-w-3xl animate-fade-up">
-              <h1 id="hero-title" className="text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl transition-opacity duration-500 ease-out opacity-100 translate-y-0">
+              <h1 key={active} id="hero-title" className="animate-hero-slide text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl">
                 {activeSlide.title}
               </h1>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -115,7 +98,10 @@ export function Hero() {
                 aria-label={`Image ${index + 1} sur ${heroSlides.length}`}
                 aria-selected={index === active}
                 onClick={() => setActive(index)}
-                className="h-1.5 rounded-full transition-[width,background-color] duration-300"
+                className={cn(
+                  "h-1.5 rounded-full transition-[width,background-color] duration-700 ease-out",
+                  index === active ? "w-8 bg-lime" : "w-3 bg-white/50 hover:bg-white/80",
+                )}
               />
             ))}
           </div>

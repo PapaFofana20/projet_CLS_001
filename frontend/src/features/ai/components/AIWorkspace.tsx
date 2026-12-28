@@ -13,7 +13,7 @@ export function AIWorkspace() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
-    <div className="flex h-[calc(100svh-24px)] min-h-[520px] gap-3 overflow-hidden rounded-3xl border border-forest/10 bg-white shadow-card md:h-[calc(100svh-24px)]">
+    <div className="my-3 flex h-[calc(100svh-24px)] min-h-[520px] gap-3 overflow-hidden rounded-3xl border border-forest/10 bg-white shadow-card">
       <AISidebar
         conversations={ai.conversations}
         activeId={ai.activeId}
@@ -53,7 +53,7 @@ export function AIWorkspace() {
             title="Nouvelle conversation"
             className="grid size-10 place-items-center rounded-full bg-mist text-forest transition hover:bg-lime-soft"
           >
-            <Icon name="edit_square" className="text-[20px]" />
+            <Icon name="edit" className="text-[20px]" />
           </button>
         </header>
 
