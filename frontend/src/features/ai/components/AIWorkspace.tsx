@@ -7,7 +7,6 @@ import { useClassoraAI } from "../hooks/useClassoraAI";
 import { AISidebar } from "./AISidebar";
 import { AIChat } from "./AIChat";
 import { AIInput } from "./AIInput";
-import { AIHeader } from "./AIHeader";
 
 /** Retire la syntaxe Markdown pour une lecture vocale naturelle. */
 function speechText(markdown: string): string {
@@ -69,12 +68,6 @@ export function AIWorkspace() {
       />
 
       <section className="flex min-w-0 flex-1 flex-col bg-white" aria-label="Conversation Classora AI">
-        <AIHeader
-          activeConversation={ai.conversations.find((c) => c.id === ai.activeId)}
-          onMenu={() => setDrawerOpen(true)}
-          onNew={ai.newConversation}
-        />
-
         <div className="flex min-w-0 flex-1 overflow-hidden flex-col">
           <AIChat
             messages={ai.messages}
