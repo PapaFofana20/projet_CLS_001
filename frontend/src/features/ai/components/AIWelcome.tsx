@@ -25,7 +25,7 @@ export function AIWelcome({ capabilities }: AIWelcomeProps) {
   return (
     <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
       <div className="mx-auto w-full max-w-3xl">
-        <div className="text-center space-y-6">
+        <div className="text-center space-y-3">
           {/* Symbole Classora */}
           <div className="inline-flex items-center justify-center rounded-full bg-forest p-2">
             <img src="/images/logo-mark-lime.svg" alt="Classora IA" className="size-12" />
@@ -36,7 +36,7 @@ export function AIWelcome({ capabilities }: AIWelcomeProps) {
             <span className="text-lime">,</span>{" "}
             <span className="text-forest">{fullName}</span>
           </h1>
-          <p className="mt-2 mx-auto max-w-md text-[24px] leading-relaxed text-forest sm:text-[32px]">
+          <p className="mt-1 mx-auto max-w-md text-[24px] leading-relaxed text-forest sm:text-[32px]">
             Comment puis-je vous aider aujourd’hui ?
           </p>
 
