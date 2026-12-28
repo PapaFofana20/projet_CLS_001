@@ -31,9 +31,9 @@ export function Footer() {
             ))}
           </div>
         </div>
-        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-6 text-sm text-white/60 sm:flex-row sm:items-center sm:text-xs">
-          <p>© 2026 Classora. Tous droits réservés.</p>
-          <p className="flex items-center gap-2 text-xs sm:text-[11px]">
+        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-6 text-sm sm:flex-row sm:items-center sm:text-xs">
+          <p className="font-bold text-white">© 2026 Classora. Tous droits réservés.</p>
+          <p className="font-bold text-white flex items-center gap-2 text-xs sm:text-[11px]">
             Développé par
             <img
               src="/images/bluepixel-wordmark.webp"
