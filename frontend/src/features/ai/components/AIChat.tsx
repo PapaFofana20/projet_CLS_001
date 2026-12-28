@@ -61,7 +61,7 @@ export function AIChat({ messages, capabilities, streaming, loadingConversation,
 
   const lastAssistantIndex = messages.map((m) => m.role).lastIndexOf("assistant");
   return (
-    <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto bg-[#f3faf2] dark:bg-[#1a1a1a]">
+    <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto bg-white">
       <div className={cn("mx-auto max-w-3xl space-y-8 pt-2 pb-2")}>
         {messages.map((message, index) => (
           <AIMessage

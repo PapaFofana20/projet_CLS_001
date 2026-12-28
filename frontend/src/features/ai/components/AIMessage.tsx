@@ -82,14 +82,14 @@ export function AIMessage({ message, streaming, isLastAssistant, canRegenerate, 
       <AIToolActivity activities={message.tools ?? []} />
       <div className="flex items-center gap-2">
         <div className="shrink-0">
-          <LogoMark className="size-4" alt="Léa" />
+          <LogoMark className="size-4" alt="Classora AI" />
         </div>
-        <span className="text-[11px] font-medium text-forest">Léa</span>
+        <span className="text-[11px] font-medium text-forest">Classora AI</span>
       </div>
       <div className="min-w-0 flex-1 space-y-1">
         {message.content ? (
           <div className={cn(
-            "max-w-[80%] rounded-2xl rounded-tl-none bg-white px-4 py-3 sm:max-w-[72%] shadow-sm border border-white/60 transition-colors duration-300",
+            "max-w-[80%] rounded-2xl rounded-tl-none bg-lime px-4 py-3 sm:max-w-[72%] shadow-sm border border-white/60 transition-colors duration-300",
             isDark ? "border-white/10" : undefined,
           )}>
             {streaming ? (
