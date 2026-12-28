@@ -15,7 +15,7 @@ export function AISection() {
         <Reveal delay={120}>
           <div>
             <h2 id="ai-title" className="text-3xl font-extrabold tracking-tight sm:text-5xl">
-              Classora IA
+              Classora IA : simplifiez la gestion scolaire et l'accompagnement pédagogique
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-neutral-700">
               Classora intègre une intelligence artificielle conçue pour simplifier le quotidien des établissements scolaires et accompagner chaque acteur dans ses missions. Elle assiste la direction dans le suivi et l'analyse des performances, aide les enseignants à préparer leurs cours, rédiger des bulletins et proposer des exercices adaptés, tout en facilitant l'accès aux informations scolaires. Grâce à des réponses instantanées, des analyses pertinentes et des suggestions intelligentes, elle vous fait gagner du temps et vous permet de vous concentrer sur l'essentiel : la réussite des élèves.
