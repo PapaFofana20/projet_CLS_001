@@ -25,7 +25,7 @@ function Shell() {
   // sur ordinateur pour laisser l'interface du chat s'afficher correctement.
   const isChatPage = location.pathname === "/app/ai" || location.pathname.startsWith("/app/ai/");
   return (
-    <div className={`min-h-screen ${isChatPage ? "bg-white" : "bg-mist"}`}>
+    <div className="min-h-screen bg-white">
       <button type="button" onClick={() => document.getElementById("contenu")?.focus()} className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-lime focus:px-4 focus:py-2">
         Aller au contenu
       </button>
