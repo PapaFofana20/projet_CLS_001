@@ -16,9 +16,10 @@ interface Props {
   loadingConversation: boolean;
   canRegenerate: boolean;
   onRegenerate: () => void;
+  isDark: boolean;
 }
 
-export function AIChat({ messages, capabilities, streaming, loadingConversation, canRegenerate, onRegenerate }: Props) {
+export function AIChat({ messages, capabilities, streaming, loadingConversation, canRegenerate, onRegenerate, isDark }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const nearBottomRef = useRef(true);
@@ -60,7 +61,7 @@ export function AIChat({ messages, capabilities, streaming, loadingConversation,
 
   const lastAssistantIndex = messages.map((m) => m.role).lastIndexOf("assistant");
   return (
-    <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto">
+    <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto bg-[#f3faf2] dark:bg-[#1a1a1a]">
       <div className={cn("mx-auto max-w-3xl space-y-8 pt-2 pb-2")}>
         {messages.map((message, index) => (
           <AIMessage
@@ -70,6 +71,7 @@ export function AIChat({ messages, capabilities, streaming, loadingConversation,
             isLastAssistant={index === lastAssistantIndex}
             canRegenerate={canRegenerate}
             onRegenerate={onRegenerate}
+            isDark={isDark}
           />
         ))}
         <div ref={bottomRef} className="h-2" />

@@ -7,6 +7,7 @@ import { useClassoraAI } from "../hooks/useClassoraAI";
 import { AISidebar } from "./AISidebar";
 import { AIChat } from "./AIChat";
 import { AIInput } from "./AIInput";
+import { useTheme } from "@/context/ThemeContext";
 
 /** Retire la syntaxe Markdown pour une lecture vocale naturelle. */
 function speechText(markdown: string): string {
@@ -27,6 +28,7 @@ function speechText(markdown: string): string {
 
 export function AIWorkspace() {
   const ai = useClassoraAI();
+  const { theme } = useTheme();
   const [collapsed, setCollapsed] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [speakOn, setSpeakOn] = useState(false);
@@ -76,6 +78,7 @@ export function AIWorkspace() {
             loadingConversation={ai.loadingConversation}
             canRegenerate={ai.canRegenerate}
             onRegenerate={() => void ai.regenerate()}
+            isDark={theme === "dark"}
           />
         </div>
 
