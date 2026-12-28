@@ -1,381 +1,775 @@
 import { useId } from "react";
 
 /**
- * Illustrations scolaires dessinées à la main pour le splash Classora.
- * Palette 100 % verte adaptée au fond vert profond : aucune couleur blanche ni étrangère.
- * Contours expressifs, coinçons arrondis, légères irrégularités et détails graphiques.
+ * Illustrations scolaires du splash Classora — style 2D réaliste.
+ * Chaque objet est dessiné comme un vrai objet : dégradés matière (cuir,
+ * tissu, papier, verre, métal, bois), ombres portées, reflets et détails
+ * fins (coutures, boutons, graduations, filament…). Palette naturelle,
+ * harmonisée avec le fond vert forêt du splash.
+ * La variante `outline` garde un tracé léger monochrome pour le fond.
  */
-const INK = "#0A3219";
-const FOREST = "#1B7440";
-const GREEN = "#26A34F";
-const EMERALD = "#3EC971";
+const INK = "#17251D";
 const LIGHT = "#8BE8AA";
 const LIME = "#C6F068";
-const PAPER = "#D2F3A0";
 
 type DoodleProps = { outline?: boolean; className?: string };
 
-const strokeMain = (outline: boolean) => (outline ? LIGHT : INK);
-const strokeWidth = (outline: boolean) => (outline ? 2.4 : 2.9);
+/** Ombre portée douce sous l'objet (ellipse en dégradé radial, sans filtre). */
+function GroundShadow({ id, cx, cy, rx, ry }: { id: string; cx: number; cy: number; rx: number; ry: number }) {
+  return (
+    <>
+      <defs>
+        <radialGradient id={id} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#000" stopOpacity="0.38" />
+          <stop offset="65%" stopColor="#000" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="#000" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={`url(#${id})`} />
+    </>
+  );
+}
 
-/** Cartable scolaire : anse, bretelles, poche avant, bande citron et coutures. */
+/* ------------------------------------------------------------------ */
+/* Cartable : toile bleu nuit, sangles cuir, fermetures métal, coutures */
+/* ------------------------------------------------------------------ */
 export function BackpackDoodle({ outline = false, className }: DoodleProps) {
-  const s = strokeMain(outline);
-  const w = strokeWidth(outline);
-  const body = outline ? "none" : FOREST;
-  const pocket = outline ? "none" : EMERALD;
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `sp-bp-${n}-${uid}`;
+  const body = outline ? "none" : `url(#${g("body")})`;
+  const pocket = outline ? "none" : `url(#${g("pocket")})`;
+  const leather = outline ? "none" : `url(#${g("leather")})`;
+  const s = outline ? LIGHT : INK;
   return (
     <svg viewBox="0 0 120 140" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      {/* Bretelles & anse */}
-      <path d="M36 44 C20 52 16 88 23 110" stroke={s} strokeWidth={w} />
-      <path d="M84 44 C100 52 104 88 97 110" stroke={s} strokeWidth={w} />
-      <path d="M47 28 C47 11 73 11 73 28" stroke={s} strokeWidth={w + 1.2} />
-      <path d="M52 27 C52 17 68 17 68 27" stroke={outline ? LIME : LIGHT} strokeWidth="2" />
-      {/* Corps légèrement irrégulier */}
-      <path
-        d="M27 46 C28 31 43 24 60 24 C78 24 93 31 94 46 L98 111 C99 126 85 132 60 132 C35 132 21 126 22 111 Z"
-        fill={body}
-        stroke={s}
-        strokeWidth={w + 0.4}
-      />
-      <path d="M28 48 C40 39 80 39 92 48" stroke={outline ? LIME : LIGHT} strokeWidth="2.2" />
-      <path d="M30 52 C38 46 82 46 90 52" stroke={s} strokeWidth="1.7" strokeDasharray="3 5" />
-      {/* Fermeture & tirette */}
-      <rect x="54" y="50" width="12" height="10" rx="3" fill={outline ? "none" : LIME} stroke={s} strokeWidth="2" />
-      <path d="M60 60 L60 69" stroke={outline ? LIME : LIME} strokeWidth="2.4" />
-      {/* Poche avant arrondie */}
-      <path
-        d="M36 82 C37 74 83 74 84 82 L85 111 C85 121 35 121 35 111 Z"
-        fill={pocket}
-        stroke={s}
-        strokeWidth={w}
-      />
-      <path d="M40 94 Q60 90 80 94 L80 102 Q60 98 40 102 Z" fill={outline ? "none" : LIME} stroke={s} strokeWidth="1.8" />
-      <path d="M40 109 Q60 106 80 109" stroke={outline ? LIME : INK} strokeWidth="1.7" strokeDasharray="4 5" />
-      {/* Poches latérales & reflets */}
-      <path d="M24 78 C18 82 18 100 25 104" stroke={s} strokeWidth="2.1" />
-      <path d="M96 78 C102 82 102 100 95 104" stroke={s} strokeWidth="2.1" />
-      <path d="M36 58 C34 66 34 72 35 76" stroke={outline ? LIGHT : LIGHT} strokeWidth="2" opacity="0.8" />
+      <defs>
+        <linearGradient id={g("body")} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#3E6CA8" />
+          <stop offset="45%" stopColor="#274B7C" />
+          <stop offset="100%" stopColor="#16294A" />
+        </linearGradient>
+        <linearGradient id={g("pocket")} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#D9A45B" />
+          <stop offset="55%" stopColor="#B97E35" />
+          <stop offset="100%" stopColor="#8C5A22" />
+        </linearGradient>
+        <linearGradient id={g("leather")} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#A06A38" />
+          <stop offset="100%" stopColor="#6E451C" />
+        </linearGradient>
+      </defs>
+      {!outline && <GroundShadow id={g("sh")} cx={60} cy={134} rx={42} ry={6} />}
+      {/* Bretelles arrière qui dépassent */}
+      <path d="M38 44 C22 52 17 90 25 112" stroke={outline ? LIGHT : "#6E451C"} strokeWidth={outline ? 2.4 : 6} />
+      <path d="M82 44 C98 52 103 90 95 112" stroke={outline ? LIGHT : "#6E451C"} strokeWidth={outline ? 2.4 : 6} />
+      {/* Poignée supérieure */}
+      <path d="M47 27 C47 10 73 10 73 27" stroke={s} strokeWidth={outline ? 2.4 : 4} />
+      <path d="M50 26 C50 15 70 15 70 26" stroke={outline ? LIME : "#8C5A22"} strokeWidth="1.8" />
+      {/* Corps */}
+      <path d="M27 46 C28 30 43 23 60 23 C77 23 92 30 93 46 L97 110 C98 126 84 132 60 132 C36 132 22 126 23 110 Z" fill={body} stroke={s} strokeWidth={outline ? 2.4 : 2.2} />
+      {/* Reflet tissu à gauche, ombre à droite */}
+      {!outline && (
+        <>
+          <path d="M34 44 C32 66 33 100 38 124 C31 118 28 108 29 52 C30 44 32 44 34 44 Z" fill="#FFF" opacity="0.16" />
+          <path d="M88 50 C92 76 92 104 88 126 C94 118 96 104 94 62 C93 52 90 48 88 50 Z" fill="#000" opacity="0.18" />
+        </>
+      )}
+      {/* Rabat supérieur cuir + coutures */}
+      <path d="M28 48 C42 38 78 38 92 48 L93 62 C76 52 44 52 27 62 Z" fill={leather} stroke={s} strokeWidth={outline ? 2 : 1.8} />
+      {!outline && <path d="M31 54 C45 45 75 45 89 54" stroke="#EFD9AE" strokeWidth="1.4" strokeDasharray="3 4" />}
+      {/* Boucle métallique centrale */}
+      <rect x="52" y="52" width="16" height="13" rx="3" fill={outline ? "none" : "#C9CFD6"} stroke={s} strokeWidth="1.7" />
+      <rect x="56" y="55" width="8" height="7" rx="1.5" fill={outline ? "none" : "#7E8894"} stroke={s} strokeWidth="1.2" />
+      <path d="M60 65 L60 74" stroke={outline ? LIME : "#C9CFD6"} strokeWidth="2.4" />
+      {/* Poche avant en cuir */}
+      <path d="M36 82 C37 74 83 74 84 82 L85 110 C85 121 35 121 35 110 Z" fill={pocket} stroke={s} strokeWidth={outline ? 2.4 : 2} />
+      {!outline && (
+        <>
+          <path d="M41 84 C50 79 70 79 79 84" stroke="#F3E2B8" strokeWidth="1.5" opacity="0.9" />
+          <path d="M60 88 L60 116" stroke="#7A4E1D" strokeWidth="1.4" strokeDasharray="3 4" opacity="0.8" />
+          <rect x="52" y="90" width="16" height="9" rx="2" fill="#8C5A22" stroke={INK} strokeWidth="1.3" />
+          <circle cx="60" cy="94.5" r="2.2" fill="#E8C97A" stroke={INK} strokeWidth="1" />
+        </>
+      )}
+      {/* Poches latérales */}
+      <path d="M24 80 C17 84 17 102 25 106 L27 92 Z" fill={leather} stroke={s} strokeWidth={outline ? 2 : 1.7} />
+      <path d="M96 80 C103 84 103 102 95 106 L93 92 Z" fill={leather} stroke={s} strokeWidth={outline ? 2 : 1.7} />
+      {/* Base cuir */}
+      <path d="M24 118 C40 126 80 126 96 118 L97 122 C97 130 82 132 60 132 C38 132 23 130 23 122 Z" fill={outline ? "none" : "#3A2410"} opacity={outline ? 1 : 0.85} />
     </svg>
   );
 }
 
-/** Cahier spiralé : spirales, lignes manuscrites et bande citron. */
+/* ------------------------------------------------------------------- */
+/* Enveloppe : papier crème, timbre, cachet postal, lignes d'adresse   */
+/* ------------------------------------------------------------------- */
+export function EnvelopeDoodle({ outline = false, className }: DoodleProps) {
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `sp-env-${n}-${uid}`;
+  const paper = outline ? "none" : `url(#${g("paper")})`;
+  const flap = outline ? "none" : `url(#${g("flap")})`;
+  const s = outline ? LIGHT : INK;
+  return (
+    <svg viewBox="0 0 150 104" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <defs>
+        <linearGradient id={g("paper")} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFF8E8" />
+          <stop offset="100%" stopColor="#EADFC6" />
+        </linearGradient>
+        <linearGradient id={g("flap")} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F5ECD4" />
+          <stop offset="100%" stopColor="#DCC9A3" />
+        </linearGradient>
+      </defs>
+      {!outline && <GroundShadow id={g("sh")} cx={75} cy={98} rx={62} ry={6} />}
+      <rect x="8" y="16" width="134" height="78" rx="6" fill={paper} stroke={s} strokeWidth={outline ? 2.4 : 2.2} />
+      {/* Rabat fermé */}
+      <path d="M10 22 L75 62 L140 22 L140 30 L75 70 L10 30 Z" fill="none" opacity="0" />
+      <path d="M10 20 L75 64 L140 20 L140 34 L75 76 L10 34 Z" fill={flap} stroke={s} strokeWidth={outline ? 2 : 1.9} />
+      {/* Plis latéraux en ombre douce */}
+      {!outline && (
+        <>
+          <path d="M10 34 L62 68 L30 92 L10 92 Z" fill="#000" opacity="0.05" />
+          <path d="M140 34 L88 68 L120 92 L140 92 Z" fill="#000" opacity="0.07" />
+          <path d="M75 64 L63 72 L75 80 L87 72 Z" fill="#C0392B" stroke={INK} strokeWidth="1.2" transform="rotate(0 75 72)" opacity="0.92" />
+        </>
+      )}
+      {/* Timbre */}
+      <g transform="rotate(4 124 34)">
+        <rect x="112" y="24" width="24" height="29" rx="2" fill={outline ? "none" : "#7FB069"} stroke={s} strokeWidth="1.6" strokeDasharray={outline ? undefined : "3 2.4"} />
+        {!outline && (
+          <>
+            <circle cx="124" cy="35" r="5" fill="#F4E9C8" stroke={INK} strokeWidth="1" />
+            <path d="M118 47 Q124 40 130 47 Z" fill="#2E5339" />
+          </>
+        )}
+      </g>
+      {/* Cachet postal */}
+      {!outline && (
+        <g opacity="0.55" stroke="#5A6B7A" strokeWidth="1.3">
+          <circle cx="104" cy="36" r="10" fill="none" />
+          <path d="M84 30 Q96 34 104 32 M82 38 Q94 41 102 40 M86 45 Q97 47 103 45" fill="none" />
+        </g>
+      )}
+      {/* Adresse manuscrite */}
+      <path d="M34 74 Q56 71 82 73" stroke={outline ? LIGHT : "#7A8CA3"} strokeWidth="2" />
+      <path d="M40 84 Q58 82 74 83" stroke={outline ? LIGHT : "#93A6BC"} strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------- */
+/* Cahier spiralé : papier crème, spirale métallique, page cornée      */
+/* ------------------------------------------------------------------- */
 export function NotebookDoodle({ outline = false, className }: DoodleProps) {
-  const s = strokeMain(outline);
-  const w = strokeWidth(outline);
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `sp-nb-${n}-${uid}`;
+  const paper = outline ? "none" : `url(#${g("paper")})`;
+  const s = outline ? LIGHT : INK;
   return (
     <svg viewBox="0 0 110 130" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path
-        d="M21 17 L87 13 Q92 13 92 19 L94 111 Q94 117 88 118 L22 120 Q16 120 16 114 Z"
-        fill={outline ? "none" : PAPER}
-        stroke={s}
-        strokeWidth={w}
-      />
-      <path d="M25 17 L25 118" stroke={s} strokeWidth="1.8" />
-      {/* Spirales métalliques */}
-      {[26, 42, 58, 74, 90, 106].map((y) => (
-        <path key={y} d={`M9 ${y} C16 ${y - 6} 24 ${y - 3} 19 ${y + 4} C15 ${y + 8} 11 ${y + 5} 13 ${y + 1}`} stroke={outline ? LIME : LIME} strokeWidth="2.6" />
+      <defs>
+        <linearGradient id={g("paper")} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFFDF4" />
+          <stop offset="85%" stopColor="#F1EAD2" />
+          <stop offset="100%" stopColor="#E2D6B4" />
+        </linearGradient>
+        <linearGradient id={g("ring")} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#E8EDF2" />
+          <stop offset="50%" stopColor="#8A95A3" />
+          <stop offset="100%" stopColor="#CBD4DE" />
+        </linearGradient>
+      </defs>
+      {!outline && <GroundShadow id={g("sh")} cx={55} cy={124} rx={42} ry={5} />}
+      {/* Page */}
+      <path d="M24 16 L86 12 Q92 12 92 18 L94 110 Q94 116 88 117 L25 120 Q19 120 19 114 Z" fill={paper} stroke={s} strokeWidth={outline ? 2.4 : 2.1} />
+      {!outline && <path d="M86 12 L92 18 L94 110 L90 116 L88 30 Z" fill="#000" opacity="0.06" />}
+      <path d="M28 17 L28 118" stroke={outline ? LIGHT : "#E08A8A"} strokeWidth="1.6" />
+      {/* Spirale métallique */}
+      {[27, 43, 59, 75, 91, 107].map((y) => (
+        <path key={y} d={`M10 ${y} C17 ${y - 7} 26 ${y - 4} 20 ${y + 4} C15 ${y + 8} 11 ${y + 5} 14 ${y + 1}`} stroke={outline ? LIME : `url(#${g("ring")})`} strokeWidth={outline ? 2.4 : 3} />
       ))}
-      {/* Lignes dessinées à la main */}
-      <path d="M34 36 Q58 33 82 35 M34 50 Q56 48 81 49 M34 64 Q60 62 80 63 M34 78 Q55 76 83 77" stroke={outline ? LIGHT : GREEN} strokeWidth="2" />
-      <path d="M34 92 Q50 90 66 91" stroke={outline ? LIGHT : GREEN} strokeWidth="2" />
-      {/* Bande inférieure citron */}
-      <path d="M21 104 L92 102 L93 114 L21 116 Z" fill={outline ? "none" : LIME} stroke={s} strokeWidth="2" />
-      <path d="M72 26 L84 26 L84 34" stroke={outline ? LIME : EMERALD} strokeWidth="2.2" />
+      {/* Lignes d'écriture */}
+      <path d="M36 36 Q58 33 82 35 M36 50 Q56 48 81 49 M36 64 Q60 62 80 63 M36 78 Q55 76 83 77" stroke={outline ? LIGHT : "#9DB4CC"} strokeWidth="2" />
+      <path d="M36 92 Q52 90 68 91" stroke={outline ? LIGHT : "#9DB4CC"} strokeWidth="2" />
+      {/* Coin de page replié */}
+      {!outline && <path d="M92 104 L86 117 L94 110 Z" fill="#E8DDBE" stroke={INK} strokeWidth="1.2" />}
+      {/* Bandeau bas */}
+      <path d="M20 102 L93 100 L94 112 L20 116 Z" fill={outline ? "none" : "#C0392B"} stroke={s} strokeWidth="1.8" />
+      {!outline && <path d="M20 102 L93 100 L93.4 104 L20 106 Z" fill="#FFF" opacity="0.18" />}
     </svg>
   );
 }
 
-/** Livres empilés : trois tomes avec tranches courbes et languettes citron. */
+/* ------------------------------------------------------------------- */
+/* Livres empilés : couvertures cuir reliées, pages crème, dorures     */
+/* ------------------------------------------------------------------- */
 export function StackedBooksDoodle({ outline = false, className }: DoodleProps) {
-  const s = strokeMain(outline);
-  const w = strokeWidth(outline);
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `sp-bk-${n}-${uid}`;
+  const s = outline ? LIGHT : INK;
+  const cover = (id: string) => (outline ? "none" : `url(#${g(id)})`);
+  return (
+    <svg viewBox="0 0 140 118" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <defs>
+        <linearGradient id={g("red")} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#C4523F" /><stop offset="100%" stopColor="#8E2F22" /></linearGradient>
+        <linearGradient id={g("green")} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3E9B6A" /><stop offset="100%" stopColor="#22613F" /></linearGradient>
+        <linearGradient id={g("blue")} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3D6FB4" /><stop offset="100%" stopColor="#24487E" /></linearGradient>
+        <linearGradient id={g("pages")} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#FDF6DE" /><stop offset="100%" stopColor="#E4D5AC" /></linearGradient>
+      </defs>
+      {!outline && <GroundShadow id={g("sh")} cx={70} cy={112} rx={56} ry={5} />}
+      {/* Tome du bas (rouge) */}
+      <path d="M18 76 Q70 69 118 76 L120 94 Q70 103 20 96 Z" fill={cover("red")} stroke={s} strokeWidth={outline ? 2.4 : 2.1} />
+      <path d="M22 84 Q70 78 116 85 M22 90 Q70 84 116 91" stroke={outline ? LIGHT : "#F3E5C0"} strokeWidth="1.5" opacity="0.85" />
+      <path d="M20 96 Q70 103 120 95 L118 101 Q70 109 20 102 Z" fill={outline ? "none" : `url(#${g("pages")})`} stroke={s} strokeWidth="1.7" />
+      {/* Tome du milieu (vert) */}
+      <path d="M24 50 Q72 43 114 51 L116 71 Q72 78 24 71 Z" fill={cover("green")} stroke={s} strokeWidth={outline ? 2.4 : 2.1} />
+      <rect x="34" y="52" width="42" height="10" rx="2" fill={outline ? "none" : "#E9C46A"} stroke={s} strokeWidth="1.3" opacity={outline ? 1 : 0.95} />
+      <path d="M28 66 Q72 61 111 67 M28 72 Q72 67 111 73" stroke={outline ? LIGHT : "#D8F3DC"} strokeWidth="1.4" opacity="0.8" />
+      <path d="M24 71 Q72 78 116 71 L114 76 Q72 83 26 76 Z" fill={outline ? "none" : `url(#${g("pages")})`} stroke={s} strokeWidth="1.6" />
+      {/* Tome du haut (bleu), légèrement incliné */}
+      <path d="M22 24 Q68 17 112 25 L113 45 Q68 52 21 45 Z" fill={cover("blue")} stroke={s} strokeWidth={outline ? 2.4 : 2.1} />
+      <path d="M30 30 L76 28 L76 39 L30 41 Z" fill={outline ? "none" : "#F4F1DE"} stroke={s} strokeWidth="1.4" />
+      <path d="M34 34.5 L72 33.5" stroke={outline ? LIME : "#457B9D"} strokeWidth="1.6" />
+      <path d="M21 45 Q68 52 113 45 L111 50 Q68 57 22 50 Z" fill={outline ? "none" : `url(#${g("pages")})`} stroke={s} strokeWidth="1.6" />
+      {!outline && (
+        <>
+          <path d="M28 28 Q40 23 58 22" stroke="#FFF" strokeWidth="2" opacity="0.28" />
+          <path d="M100 30 Q106 36 101 42" stroke="#E9C46A" strokeWidth="1.8" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------- */
+/* Livre ouvert : pages crème ombrées au centre, couverture cuir       */
+/* ------------------------------------------------------------------- */
+export function OpenBookDoodle({ outline = false, className }: DoodleProps) {
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `sp-ob-${n}-${uid}`;
+  const s = outline ? LIGHT : INK;
+  const page = outline ? "none" : `url(#${g("page")})`;
   return (
     <svg viewBox="0 0 140 112" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      {/* Tome du bas */}
-      <path d="M18 74 Q70 68 118 74 L120 94 Q70 102 20 95 Z" fill={outline ? "none" : FOREST} stroke={s} strokeWidth={w} />
-      <path d="M24 84 Q70 80 115 85 M24 90 Q70 86 115 91" stroke={outline ? LIGHT : LIGHT} strokeWidth="1.7" />
-      <path d="M20 95 Q70 102 120 94 L118 99 Q70 107 20 100 Z" fill={outline ? "none" : LIME} stroke={s} strokeWidth="1.8" />
-      {/* Tome du milieu */}
-      <path d="M24 48 Q72 42 114 49 L116 70 Q72 76 24 70 Z" fill={outline ? "none" : EMERALD} stroke={s} strokeWidth={w} />
-      <path d="M28 58 Q72 54 111 60 M28 64 Q72 60 111 66" stroke={outline ? LIGHT : PAPER} strokeWidth="1.7" />
-      <path d="M24 70 Q72 76 116 70 L114 75 Q72 81 26 75 Z" fill={outline ? "none" : LIME} stroke={s} strokeWidth="1.8" />
-      {/* Tome du haut */}
-      <path d="M20 22 Q68 16 112 23 L114 44 Q68 50 20 44 Z" fill={outline ? "none" : GREEN} stroke={s} strokeWidth={w} />
-      <path d="M32 27 L74 25 L74 36 L32 38 Z" fill={outline ? "none" : LIME} stroke={s} strokeWidth="1.8" />
-      <path d="M24 44 Q68 50 114 44 L112 49 Q68 55 22 49 Z" fill={outline ? "none" : PAPER} stroke={s} strokeWidth="1.7" />
-      <path d="M100 28 Q105 34 100 40" stroke={outline ? LIME : LIGHT} strokeWidth="2" />
+      <defs>
+        <linearGradient id={g("page")} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#FDF6DE" />
+          <stop offset="48%" stopColor="#F6ECD0" />
+          <stop offset="52%" stopColor="#E9DCBA" />
+          <stop offset="100%" stopColor="#FCF3D8" />
+        </linearGradient>
+        <linearGradient id={g("cover")} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#8E2F22" />
+          <stop offset="100%" stopColor="#5E1E15" />
+        </linearGradient>
+      </defs>
+      {!outline && <GroundShadow id={g("sh")} cx={70} cy={104} rx={56} ry={5} />}
+      <path d="M70 32 C48 20 24 20 10 28 L14 86 C32 78 54 78 70 90 Z" fill={page} stroke={s} strokeWidth={outline ? 2.4 : 2} />
+      <path d="M70 32 C92 20 116 20 130 28 L126 86 C108 78 86 78 70 90 Z" fill={page} stroke={s} strokeWidth={outline ? 2.4 : 2} />
+      {/* Ombre de la gouttière centrale */}
+      {!outline && <path d="M64 34 L70 32 L76 34 L74 88 L70 90 L66 88 Z" fill="#8A6D3B" opacity="0.18" />}
+      <path d="M70 32 L70 90" stroke={s} strokeWidth="2" />
+      {/* Tranches de pages sous les pages visibles */}
+      <path d="M16 82 C34 75 54 75 68 84 M124 82 C106 75 86 75 72 84" stroke={outline ? LIGHT : "#CBB87F"} strokeWidth="1.4" opacity="0.9" />
+      {/* Texte */}
+      <path d="M22 40 Q42 34 62 42 M22 51 Q42 46 62 53 M22 62 Q42 57 62 64 M22 73 Q42 69 60 75" stroke={outline ? LIGHT : "#8FA6BD"} strokeWidth="1.9" />
+      <path d="M78 42 Q98 34 118 40 M78 53 Q98 46 118 51 M78 64 Q98 57 118 62 M80 75 Q98 69 116 73" stroke={outline ? LIGHT : "#8FA6BD"} strokeWidth="1.9" />
+      {/* Couverture */}
+      <path d="M14 86 C32 78 54 78 70 90 C86 78 108 78 126 86 L122 94 C104 87 86 87 70 97 C54 87 36 87 18 94 Z" fill={outline ? "none" : `url(#${g("cover")})`} stroke={s} strokeWidth={outline ? 2.2 : 1.9} />
+      {/* Marque-page ruban */}
+      <path d="M96 23 L105 23 L105 57 L100.5 51.5 L96 57 Z" fill={outline ? "none" : "#C0392B"} stroke={s} strokeWidth="1.6" />
+      {!outline && <path d="M98 25 L98 52" stroke="#FFD9D2" strokeWidth="1.2" opacity="0.7" />}
     </svg>
   );
 }
 
-/** Livre ouvert : pages courbées, lignes de texte et marque-page. */
-export function OpenBookDoodle({ outline = false, className }: DoodleProps) {
-  const s = strokeMain(outline);
-  const w = strokeWidth(outline);
-  return (
-    <svg viewBox="0 0 140 108" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M70 32 C48 20 24 20 10 28 L14 86 C32 78 54 78 70 90 Z" fill={outline ? "none" : PAPER} stroke={s} strokeWidth={w} />
-      <path d="M70 32 C92 20 116 20 130 28 L126 86 C108 78 86 78 70 90 Z" fill={outline ? "none" : LIME} stroke={s} strokeWidth={w} />
-      <path d="M70 32 L70 90" stroke={s} strokeWidth="2.2" />
-      <path d="M22 40 Q42 34 62 42 M22 51 Q42 46 62 53 M22 62 Q42 57 62 64 M22 73 Q42 69 60 75" stroke={outline ? LIGHT : GREEN} strokeWidth="1.9" />
-      <path d="M78 42 Q98 34 118 40 M78 53 Q98 46 118 51 M78 64 Q98 57 118 62 M80 75 Q98 69 116 73" stroke={outline ? LIGHT : FOREST} strokeWidth="1.9" />
-      <path d="M14 86 C32 78 54 78 70 90 C86 78 108 78 126 86 L122 92 C104 86 86 86 70 96 C54 86 36 86 18 92 Z" fill={outline ? "none" : FOREST} stroke={s} strokeWidth="2" />
-      <path d="M96 24 L104 24 L104 56 L100 51 L96 56 Z" fill={outline ? "none" : EMERALD} stroke={s} strokeWidth="1.8" />
-    </svg>
-  );
-}
-
-/** Crayon : gomme, virole, corps strié et pointe taillée. */
+/* ------------------------------------------------------------------- */
+/* Crayon hexagonal : bois taillé, mine graphite, gomme et virole      */
+/* ------------------------------------------------------------------- */
 export function PencilDoodle({ outline = false, className }: DoodleProps) {
-  const s = strokeMain(outline);
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `sp-pc-${n}-${uid}`;
+  const s = outline ? LIGHT : INK;
+  const yellow = outline ? "none" : `url(#${g("yellow")})`;
   return (
-    <svg viewBox="0 0 42 134" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M11 22 Q11 14 21 14 Q31 14 31 22 L31 36 L11 36 Z" fill={outline ? "none" : LIGHT} stroke={s} strokeWidth="2.6" />
-      <path d="M11 36 L31 36 L31 44 L11 44 Z" fill={outline ? "none" : LIME} stroke={s} strokeWidth="2.4" />
-      <path d="M11 44 L31 44 L31 106 L11 106 Z" fill={outline ? "none" : EMERALD} stroke={s} strokeWidth="2.8" />
-      <path d="M11 44 L21 44 L21 106 L11 106 Z" fill={outline ? "none" : GREEN} opacity="0.65" />
-      <path d="M16 48 L16 102" stroke={outline ? LIME : LIME} strokeWidth="1.9" />
-      <path d="M11 106 L31 106 L21 128 Z" fill={outline ? "none" : LIME} stroke={s} strokeWidth="2.6" />
-      <path d="M18 119 L24 119 L21 128 Z" fill={outline ? "none" : INK} stroke={s} strokeWidth="1.4" />
-      <path d="M26 52 L26 98" stroke={outline ? LIGHT : LIGHT} strokeWidth="1.5" opacity="0.8" />
+    <svg viewBox="0 0 44 138" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <defs>
+        <linearGradient id={g("yellow")} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#FFD23F" />
+          <stop offset="45%" stopColor="#F5B81E" />
+          <stop offset="100%" stopColor="#D9900A" />
+        </linearGradient>
+        <linearGradient id={g("wood")} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#F3D9AE" />
+          <stop offset="100%" stopColor="#DEC08C" />
+        </linearGradient>
+      </defs>
+      {/* Gomme */}
+      <path d="M11 20 Q11 12 22 12 Q33 12 33 20 L33 34 L11 34 Z" fill={outline ? "none" : "#F2A0B5"} stroke={s} strokeWidth={outline ? 2.4 : 2.2} />
+      {!outline && <path d="M14 19 Q15 15 20 14.5" stroke="#FBD3DE" strokeWidth="1.6" />}
+      {/* Virole métallique striée */}
+      <path d="M11 34 L33 34 L33 44 L11 44 Z" fill={outline ? "none" : "#B9C2CC"} stroke={s} strokeWidth={outline ? 2.4 : 2} />
+      {!outline && <path d="M15 36 L15 42 M22 36 L22 42 M29 36 L29 42" stroke="#7C8794" strokeWidth="1.4" />}
+      {/* Corps hexagonal : trois facettes */}
+      <path d="M11 44 L33 44 L33 108 L11 108 Z" fill={yellow} stroke={s} strokeWidth={outline ? 2.4 : 2.3} />
+      {!outline && (
+        <>
+          <path d="M18.5 44 L18.5 108" stroke="#B97A06" strokeWidth="1.6" />
+          <path d="M25.5 44 L25.5 108" stroke="#FFE08A" strokeWidth="1.6" />
+          <path d="M14 50 L14 102" stroke="#FFEFC0" strokeWidth="1.6" opacity="0.85" />
+        </>
+      )}
+      {/* Pointe bois + mine */}
+      <path d="M11 108 L33 108 L22 131 Z" fill={outline ? "none" : `url(#${g("wood")})`} stroke={s} strokeWidth={outline ? 2.4 : 2.2} />
+      <path d="M17.5 120 L26.5 120 L22 131 Z" fill={outline ? "none" : "#3A3F44"} stroke={s} strokeWidth="1.3" />
+      {!outline && <path d="M20.5 127 L23.5 127 L22 131 Z" fill="#15181B" />}
     </svg>
   );
 }
 
-/** Stylo feutre : capuchon, clip et pointe. */
+/* ------------------------------------------------------------------- */
+/* Stylo feutre : capuchon, clip métal, encre visible, pointe          */
+/* ------------------------------------------------------------------- */
 export function PenDoodle({ outline = false, className }: DoodleProps) {
-  const s = strokeMain(outline);
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `sp-pn-${n}-${uid}`;
+  const s = outline ? LIGHT : INK;
+  const body = outline ? "none" : `url(#${g("body")})`;
   return (
-    <svg viewBox="0 0 42 134" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M13 12 Q21 8 29 12 L29 52 L13 52 Z" fill={outline ? "none" : FOREST} stroke={s} strokeWidth="2.6" />
-      <path d="M28 16 Q35 17 34 24 L34 42" stroke={outline ? LIME : LIME} strokeWidth="2.6" />
-      <path d="M13 52 L29 52 L29 110 Q21 116 13 110 Z" fill={outline ? "none" : EMERALD} stroke={s} strokeWidth="2.6" />
-      <path d="M13 66 L29 66 M13 72 L29 72" stroke={outline ? LIME : LIME} strokeWidth="2" />
-      <path d="M17 110 L25 110 L21 128 Z" fill={outline ? "none" : LIME} stroke={s} strokeWidth="2.4" />
-      <path d="M18 82 L18 102" stroke={outline ? LIGHT : PAPER} strokeWidth="1.7" />
+    <svg viewBox="0 0 46 138" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <defs>
+        <linearGradient id={g("body")} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#4A6FA5" />
+          <stop offset="45%" stopColor="#2C4A75" />
+          <stop offset="100%" stopColor="#1A2F50" />
+        </linearGradient>
+      </defs>
+      <path d="M13 12 Q23 7 33 12 L33 52 L13 52 Z" fill={outline ? "none" : "#22385C"} stroke={s} strokeWidth={outline ? 2.4 : 2.2} />
+      {!outline && <path d="M17 14 L17 48" stroke="#7FA3CF" strokeWidth="2" opacity="0.8" />}
+      {/* Clip */}
+      <path d="M31 17 Q39 18 38 26 L38 44" stroke={outline ? LIME : "#C9CFD6"} strokeWidth={outline ? 2.2 : 3} />
+      {/* Corps */}
+      <path d="M13 52 L33 52 L33 110 Q23 117 13 110 Z" fill={body} stroke={s} strokeWidth={outline ? 2.4 : 2.2} />
+      {!outline && <path d="M17 58 L17 104" stroke="#9DBFE8" strokeWidth="2" opacity="0.75" />}
+      <path d="M13 66 L33 66 M13 73 L33 73" stroke={outline ? LIME : "#8FB0D8"} strokeWidth="1.6" opacity="0.8" />
+      {/* Pointe feutre */}
+      <path d="M16 110 L30 110 L23 131 Z" fill={outline ? "none" : "#E9C46A"} stroke={s} strokeWidth={outline ? 2.4 : 2.1} />
+      <path d="M20 122 L26 122 L23 131 Z" fill={outline ? "none" : "#C0392B"} stroke={s} strokeWidth="1.2" />
     </svg>
   );
 }
 
-/** Double décimètre : graduations irrégulières et trou de suspension. */
+/* ------------------------------------------------------------------- */
+/* Règle en bois : graduations gravées, trou de suspension             */
+/* ------------------------------------------------------------------- */
 export function RulerDoodle({ outline = false, className }: DoodleProps) {
-  const s = strokeMain(outline);
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `sp-ru-${n}-${uid}`;
+  const s = outline ? LIGHT : INK;
+  const wood = outline ? "none" : `url(#${g("wood")})`;
   return (
     <svg viewBox="0 0 156 42" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M8 8 Q78 5 148 8 Q153 8 153 14 L153 29 Q153 35 148 35 Q78 38 8 35 Q3 35 3 29 L3 14 Q3 8 8 8 Z" fill={outline ? "none" : LIME} stroke={s} strokeWidth="2.7" />
+      <defs>
+        <linearGradient id={g("wood")} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#EAC891" />
+          <stop offset="55%" stopColor="#D9A45B" />
+          <stop offset="100%" stopColor="#B97E35" />
+        </linearGradient>
+      </defs>
+      <path d="M8 8 Q78 5 148 8 Q153 8 153 14 L153 29 Q153 35 148 35 Q78 38 8 35 Q3 35 3 29 L3 14 Q3 8 8 8 Z" fill={wood} stroke={s} strokeWidth={outline ? 2.4 : 2.2} />
+      {!outline && (
+        <>
+          <path d="M10 13 Q78 10 146 13" stroke="#F7E3B5" strokeWidth="1.6" opacity="0.8" />
+          <path d="M12 30 Q78 33 144 30" stroke="#8C5A22" strokeWidth="1.3" opacity="0.5" />
+          <path d="M40 20 Q44 18 48 20 M104 22 Q108 20 112 22" stroke="#A8742F" strokeWidth="1.2" opacity="0.7" />
+        </>
+      )}
+      {/* Graduations gravées */}
       {Array.from({ length: 13 }, (_, i) => {
-        const x = 16 + i * 10;
+        const x = 18 + i * 10;
         const h = i % 2 === 0 ? 13 : 8;
-        return <path key={x} d={`M${x} 10 L${x - 0.5} ${10 + h}`} stroke={outline ? LIGHT : INK} strokeWidth="1.9" />;
+        return (
+          <g key={x}>
+            <path d={`M${x} 10 L${x - 0.5} ${10 + h}`} stroke={outline ? LIGHT : "#5E3D14"} strokeWidth={outline ? 1.8 : 1.6} />
+            {i % 2 === 0 && !outline && <text x={x + 1.5} y={29} fontSize="6.5" fill="#5E3D14" stroke="none" fontFamily="inherit">{i / 2 + 1}</text>}
+          </g>
+        );
       })}
-      <circle cx="11" cy="21" r="3" fill={outline ? "none" : FOREST} stroke={s} strokeWidth="1.6" />
-      <path d="M22 29 Q78 31 138 28" stroke={outline ? LIME : EMERALD} strokeWidth="1.6" opacity="0.8" />
+      <circle cx="11" cy="21" r="3.2" fill={outline ? "none" : "#8C5A22"} stroke={s} strokeWidth="1.5" />
     </svg>
   );
 }
 
-/** Équerre : triangle ajouré avec graduations. */
+/* ------------------------------------------------------------------- */
+/* Équerre : acrylique vert translucide, tranche épaisse, graduations  */
+/* ------------------------------------------------------------------- */
 export function SetSquareDoodle({ outline = false, className }: DoodleProps) {
-  const s = strokeMain(outline);
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `sp-sq-${n}-${uid}`;
+  const s = outline ? LIGHT : INK;
+  const acrylic = outline ? "none" : `url(#${g("acrylic")})`;
   return (
     <svg viewBox="0 0 124 124" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path
-        d="M14 110 L14 14 Q14 11 17 11 L112 106 Q115 109 112 110 Z M30 88 L30 42 L76 88 Z"
-        fill={outline ? "none" : EMERALD}
-        fillRule="evenodd"
-        stroke={s}
-        strokeWidth="2.8"
-      />
+      <defs>
+        <linearGradient id={g("acrylic")} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#57C785" stopOpacity="0.92" />
+          <stop offset="55%" stopColor="#2E9E63" stopOpacity="0.82" />
+          <stop offset="100%" stopColor="#1E7A48" stopOpacity="0.88" />
+        </linearGradient>
+      </defs>
+      {!outline && <GroundShadow id={g("sh")} cx={62} cy={116} rx={52} ry={5} />}
+      {/* Tranche / épaisseur */}
+      <path d="M19 112 L19 20 L114 110 Z" fill={outline ? "none" : "#14532D"} opacity={outline ? 1 : 0.55} transform="translate(5 4)" />
+      <path d="M14 110 L14 14 Q14 11 17 11 L112 106 Q115 109 112 110 Z M30 88 L30 42 L76 88 Z" fill={acrylic} fillRule="evenodd" stroke={s} strokeWidth={outline ? 2.4 : 2.2} />
+      {!outline && <path d="M20 100 L92 100 L30 44" stroke="#CFF5DE" strokeWidth="2" opacity="0.55" />}
+      {/* Graduations */}
       {[30, 44, 58, 72, 86, 100].map((y) => (
-        <path key={y} d={`M16 ${y} L${y % 28 === 0 ? 26 : 22} ${y}`} stroke={outline ? LIME : INK} strokeWidth="1.8" />
+        <path key={y} d={`M16 ${y} L${y % 28 === 0 ? 26 : 22} ${y}`} stroke={outline ? LIGHT : "#0E3B21"} strokeWidth="1.7" />
       ))}
       {[34, 48, 62, 76, 90].map((x) => (
-        <path key={x} d={`M${x} 108 L${x} ${x % 28 === 0 ? 98 : 102}`} stroke={outline ? LIME : INK} strokeWidth="1.8" />
+        <path key={x} d={`M${x} 108 L${x} ${x % 28 === 0 ? 98 : 102}`} stroke={outline ? LIGHT : "#0E3B21"} strokeWidth="1.7" />
       ))}
-      <path d="M24 100 L92 100" stroke={outline ? LIME : LIME} strokeWidth="2.4" />
+      <path d="M24 100 L92 100" stroke={outline ? LIME : "#0E3B21"} strokeWidth="2" opacity="0.75" />
     </svg>
   );
 }
 
-/** Compas : charnière citron, deux branches et arc de tracé. */
+/* ------------------------------------------------------------------- */
+/* Compas : laiton et acier, charnière moletée, pointes                */
+/* ------------------------------------------------------------------- */
 export function CompassDoodle({ outline = false, className }: DoodleProps) {
-  const s = strokeMain(outline);
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `sp-cp-${n}-${uid}`;
+  const s = outline ? LIGHT : INK;
+  const brass = outline ? "none" : `url(#${g("brass")})`;
+  const steel = outline ? "none" : `url(#${g("steel")})`;
   return (
-    <svg viewBox="0 0 100 136" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M50 24 L24 118" stroke={s} strokeWidth="5" />
-      <path d="M50 24 L76 118" stroke={s} strokeWidth="5" />
-      <path d="M50 28 L28 112" stroke={outline ? LIGHT : EMERALD} strokeWidth="2.4" />
-      <path d="M50 28 L72 112" stroke={outline ? LIGHT : GREEN} strokeWidth="2.4" />
-      <path d="M22 118 L26 108 L31 118 Z" fill={outline ? "none" : LIME} stroke={s} strokeWidth="2" />
-      <path d="M70 118 L76 118 L73 128 Z" fill={outline ? "none" : LIME} stroke={s} strokeWidth="2" />
-      <circle cx="50" cy="22" r="10" fill={outline ? "none" : LIME} stroke={s} strokeWidth="2.8" />
-      <circle cx="50" cy="22" r="3.5" fill={outline ? "none" : FOREST} stroke={s} strokeWidth="1.6" />
-      <path d="M50 8 L50 12" stroke={s} strokeWidth="2.4" />
-      <path d="M30 94 Q50 104 70 94" stroke={outline ? LIME : LIGHT} strokeWidth="1.8" strokeDasharray="3 5" />
+    <svg viewBox="0 0 104 140" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <defs>
+        <linearGradient id={g("brass")} x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#E9C46A" /><stop offset="55%" stopColor="#B8862B" /><stop offset="100%" stopColor="#8C6414" /></linearGradient>
+        <linearGradient id={g("steel")} x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#D7DEE6" /><stop offset="55%" stopColor="#93A1AF" /><stop offset="100%" stopColor="#6B7885" /></linearGradient>
+      </defs>
+      {/* Branches */}
+      <path d="M52 26 L26 116" stroke={outline ? LIGHT : "#5E4513"} strokeWidth={outline ? 2.4 : 7} />
+      <path d="M52 26 L78 116" stroke={outline ? LIGHT : "#5E4513"} strokeWidth={outline ? 2.4 : 7} />
+      <path d="M52 28 L30 110" stroke={brass} strokeWidth="3.4" />
+      <path d="M52 28 L74 110" stroke={brass} strokeWidth="3.4" />
+      {!outline && <path d="M50 34 L32 104" stroke="#F7E3A1" strokeWidth="1.4" opacity="0.8" />}
+      {/* Molette de réglage le long de la branche droite */}
+      {!outline && (
+        <>
+          <path d="M62 66 L70 66" stroke={steel} strokeWidth="3" />
+          <circle cx="66" cy="66" r="4" fill={steel} stroke={INK} strokeWidth="1.2" />
+        </>
+      )}
+      {/* Pointes */}
+      <path d="M21 118 L26 106 L32 118 Z" fill={outline ? "none" : "#2B2F33"} stroke={s} strokeWidth="1.8" />
+      <path d="M69 118 L79 118 L74 130 Z" fill={outline ? "none" : "#2B2F33"} stroke={s} strokeWidth="1.8" />
+      {/* Charnière */}
+      <circle cx="52" cy="24" r="11" fill={brass} stroke={s} strokeWidth={outline ? 2.4 : 2.1} />
+      <circle cx="52" cy="24" r="4" fill={outline ? "none" : "#5E4513"} stroke={s} strokeWidth="1.3" />
+      <path d="M52 8 L52 13" stroke={s} strokeWidth="2.4" />
+      {!outline && <path d="M46 18 Q52 15 58 18" stroke="#F7E3A1" strokeWidth="1.6" opacity="0.9" />}
+      {/* Arc de tracé */}
+      <path d="M32 96 Q52 106 72 96" stroke={outline ? LIME : "#9DB4CC"} strokeWidth="1.6" strokeDasharray="3 5" opacity="0.75" />
     </svg>
   );
 }
 
-/** Calculatrice : écran citron et clavier arrondi. */
+/* ------------------------------------------------------------------- */
+/* Calculatrice : boîtier charbon, écran LCD, touches en relief        */
+/* ------------------------------------------------------------------- */
 export function CalculatorDoodle({ outline = false, className }: DoodleProps) {
-  const s = strokeMain(outline);
-  const w = strokeWidth(outline);
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `sp-ca-${n}-${uid}`;
+  const s = outline ? LIGHT : INK;
+  const body = outline ? "none" : `url(#${g("body")})`;
+  const key = outline ? "none" : `url(#${g("key")})`;
   return (
     <svg viewBox="0 0 100 132" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="12" y="8" width="76" height="116" rx="13" fill={outline ? "none" : FOREST} stroke={s} strokeWidth={w + 0.3} />
-      <rect x="21" y="19" width="58" height="24" rx="5" fill={outline ? "none" : LIME} stroke={s} strokeWidth="2.2" />
-      <path d="M27 31 L40 31 M48 31 L53 31 M58 31 L70 31" stroke={outline ? LIGHT : FOREST} strokeWidth="2.2" />
+      <defs>
+        <linearGradient id={g("body")} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#4A5058" /><stop offset="55%" stopColor="#2C3036" /><stop offset="100%" stopColor="#191C20" /></linearGradient>
+        <linearGradient id={g("key")} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#E8EDF2" /><stop offset="100%" stopColor="#9AA5B1" /></linearGradient>
+        <linearGradient id={g("lcd")} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#DCE8C8" /><stop offset="100%" stopColor="#AEC48E" /></linearGradient>
+      </defs>
+      {!outline && <GroundShadow id={g("sh")} cx={50} cy={128} rx={38} ry={4.5} />}
+      <rect x="12" y="8" width="76" height="116" rx="13" fill={body} stroke={s} strokeWidth={outline ? 2.4 : 2.2} />
+      {!outline && <path d="M20 14 Q16 60 20 116" stroke="#8A95A3" strokeWidth="2.4" opacity="0.5" />}
+      {/* Écran LCD */}
+      <rect x="21" y="19" width="58" height="25" rx="5" fill={outline ? "none" : `url(#${g("lcd")})`} stroke={s} strokeWidth="2" />
+      {!outline && <path d="M25 23 L52 23 L40 40 L25 40 Z" fill="#FFF" opacity="0.22" />}
+      <path d="M28 33 L42 33 M50 33 L55 33 M62 33 L72 33" stroke={outline ? LIGHT : "#40502E"} strokeWidth="2.4" />
+      {/* Touches */}
       {[0, 1, 2, 3].map((row) =>
-        [0, 1, 2].map((col) => (
-          <rect
-            key={`${row}-${col}`}
-            x={22 + col * 20}
-            y={53 + row * 15}
-            width="15"
-            height="11"
-            rx="3"
-            fill={outline ? "none" : row === 3 && col === 2 ? LIME : EMERALD}
-            stroke={s}
-            strokeWidth="1.7"
-          />
-        ))
+        [0, 1, 2].map((col) => {
+          const accent = row === 3 && col === 2;
+          return (
+            <g key={`${row}-${col}`}>
+              <rect x={22 + col * 20} y={57 + row * 15} width="15" height="11" rx="3" fill={outline ? "none" : accent ? "#E9C46A" : `url(#${g("key")})`} stroke={s} strokeWidth="1.5" />
+              {!outline && <path d={`M${24 + col * 20} ${59 + row * 15} L${35 + col * 20} ${59 + row * 15}`} stroke="#FFF" strokeWidth="1.2" opacity="0.75" />}
+            </g>
+          );
+        }),
       )}
-      <path d="M22 47 L78 47" stroke={outline ? LIME : LIGHT} strokeWidth="1.5" opacity="0.7" />
+      {/* Touche marche */}
+      <circle cx="72" cy="51" r="3.4" fill={outline ? "none" : "#C0392B"} stroke={s} strokeWidth="1.3" />
+      <path d="M22 50 L60 50" stroke={outline ? LIME : "#8A95A3"} strokeWidth="1.6" opacity="0.8" />
     </svg>
   );
 }
 
-/** Globe terrestre : continents qui défilent lentement dans le disque, socle inclus. */
+/* ------------------------------------------------------------------- */
+/* Globe : océans bleus, continents colorés, méridienne laiton, socle  */
+/* ------------------------------------------------------------------- */
 export function GlobeDoodle({ outline = false, className }: DoodleProps) {
-  const uid = useId().replace(/:/g, "");
+  const uid = useId().replace(/:/g, "").replace(/[^a-zA-Z0-9]/g, "");
   const clipId = `sp-globe-${uid}`;
-  const s = strokeMain(outline);
-  const continentFill = outline ? "none" : LIME;
+  const g = (n: string) => `sp-gl-${n}-${uid}`;
+  const s = outline ? LIGHT : INK;
   const continents = (
-    <g fill={continentFill} stroke={outline ? LIME : INK} strokeWidth="1.5" strokeLinejoin="round">
-      <path d="M18 30 C24 22 36 22 40 28 C43 33 37 38 39 44 C41 50 34 58 27 55 C21 53 18 45 20 39 Z" />
-      <path d="M45 48 C52 45 60 49 61 57 C62 64 56 72 51 71 C46 70 44 61 45 55 Z" />
-      <path d="M72 24 C82 20 94 25 96 32 C97 38 90 42 85 40 C80 38 77 44 72 41 C68 38 69 28 72 24 Z" />
-      <path d="M88 54 C94 51 100 56 98 63 C96 68 90 69 87 64 Z" />
+    <g stroke={outline ? LIME : "#6B5B33"} strokeWidth="1.4" strokeLinejoin="round">
+      {/* Amérique du Nord */}
+      <path d="M16 32 C20 22 34 20 40 26 C45 31 40 36 42 41 C44 47 37 55 30 53 C23 51 15 42 16 32 Z" fill={outline ? "none" : "#7FB069"} />
+      {/* Amérique du Sud */}
+      <path d="M42 54 C48 50 56 53 57 60 C58 68 52 77 47 75 C42 73 39 61 42 54 Z" fill={outline ? "none" : "#606C38"} />
+      {/* Europe / Afrique */}
+      <path d="M70 24 C79 20 91 24 93 31 C94 37 88 40 84 38 C80 36 77 42 72 40 C67 38 65 28 70 24 Z" fill={outline ? "none" : "#C2B280"} />
+      <path d="M76 48 C84 44 94 48 94 56 C94 64 86 72 80 68 C74 64 71 53 76 48 Z" fill={outline ? "none" : "#DDA448"} />
+      {/* Asie */}
+      <path d="M88 56 C94 52 102 57 101 64 C100 70 93 73 89 68 C86 64 85 59 88 56 Z" fill={outline ? "none" : "#7FB069"} />
     </g>
   );
   return (
-    <svg viewBox="0 0 130 148" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 132 152" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
       <defs>
         <clipPath id={clipId}>
           <circle cx="65" cy="62" r="46" />
         </clipPath>
+        <radialGradient id={g("ocean")} cx="38%" cy="32%" r="75%">
+          <stop offset="0%" stopColor="#AEE1F9" />
+          <stop offset="45%" stopColor="#4FA3D8" />
+          <stop offset="82%" stopColor="#1D6FA8" />
+          <stop offset="100%" stopColor="#144E7A" />
+        </radialGradient>
+        <linearGradient id={g("wood")} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#8C5A2B" />
+          <stop offset="100%" stopColor="#4E2E12" />
+        </linearGradient>
+        <linearGradient id={g("brass")} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#E9C46A" />
+          <stop offset="55%" stopColor="#B8862B" />
+          <stop offset="100%" stopColor="#7E5A14" />
+        </linearGradient>
       </defs>
-      {/* Socle et axe */}
-      <path d="M65 108 L65 128" stroke={s} strokeWidth="4" />
-      <path d="M40 134 Q65 124 90 134 L92 139 L38 139 Z" fill={outline ? "none" : FOREST} stroke={s} strokeWidth="2.8" />
-      <path d="M46 132 Q65 126 84 132" stroke={outline ? LIME : LIME} strokeWidth="2" />
-      {/* Sphère */}
-      <circle cx="65" cy="62" r="46" fill={outline ? "none" : FOREST} stroke={s} strokeWidth="3" />
+      {!outline && <GroundShadow id={g("sh")} cx={65} cy={146} rx={40} ry={5} />}
+      {/* Axe incliné + méridienne */}
+      <path d="M58 8 L72 116" stroke={outline ? LIGHT : `url(#${g("brass")})`} strokeWidth={outline ? 2.2 : 3.4} />
+      <circle cx="65" cy="62" r="46" fill={outline ? "none" : `url(#${g("ocean")})`} stroke={s} strokeWidth={outline ? 2.4 : 2.2} />
       <g clipPath={`url(#${clipId})`}>
         <g className="sp-globe-roll">
           {continents}
-          <g transform="translate(116 0)">{continents}</g>
+          <g transform="translate(118 0)">{continents}</g>
         </g>
-        <path d="M42 18 Q52 62 42 106 M88 18 Q78 62 88 106" stroke={outline ? LIGHT : LIGHT} strokeWidth="1.7" opacity="0.7" />
-        <path d="M20 48 Q65 40 110 48 M19 78 Q65 70 111 78" stroke={outline ? LIGHT : LIGHT} strokeWidth="1.5" opacity="0.55" />
+        {/* Ombre du bord droit de la sphère */}
+        {!outline && <circle cx="65" cy="62" r="46" fill="none" stroke="#0B3556" strokeWidth="10" opacity="0.18" />}
+        <path d="M42 18 Q52 62 42 106 M88 18 Q78 62 88 106" stroke={outline ? LIGHT : "#BFE6FB"} strokeWidth="1.5" opacity="0.65" />
+        <path d="M20 48 Q65 40 110 48 M19 78 Q65 70 111 78" stroke={outline ? LIGHT : "#BFE6FB"} strokeWidth="1.4" opacity="0.5" />
       </g>
-      <circle cx="65" cy="62" r="46" stroke={s} strokeWidth="3" />
-      <path d="M30 38 Q42 24 58 20" stroke={outline ? LIME : LIGHT} strokeWidth="2.4" opacity="0.85" />
-      <path d="M19 62 L11 62 M111 62 L119 62" stroke={s} strokeWidth="2.6" />
+      {/* Reflet sur le verre */}
+      {!outline && (
+        <>
+          <ellipse cx="46" cy="36" rx="16" ry="9" fill="#FFF" opacity="0.35" transform="rotate(-28 46 36)" />
+          <path d="M32 78 Q44 96 62 102" stroke="#FFF" strokeWidth="2" opacity="0.18" />
+        </>
+      )}
+      <circle cx="65" cy="62" r="46" stroke={s} strokeWidth={outline ? 2.4 : 2.2} />
+      {/* Socle bois */}
+      <path d="M65 108 L65 128" stroke={outline ? LIGHT : "#4E2E12"} strokeWidth="5" />
+      <path d="M38 134 Q65 123 92 134 L95 141 L35 141 Z" fill={outline ? "none" : `url(#${g("wood")})`} stroke={s} strokeWidth={outline ? 2.4 : 2.1} />
+      <path d="M42 133 Q65 126 88 133" stroke={outline ? LIME : "#E9C46A"} strokeWidth="1.8" />
     </svg>
   );
 }
 
-/** Ampoule d'idée : verre citron, filament et rayons lumineux. */
+/* ------------------------------------------------------------------- */
+/* Ampoule : verre soufflé, filament incandescent, culot métallique    */
+/* ------------------------------------------------------------------- */
 export function BulbDoodle({ outline = false, className }: DoodleProps) {
-  const s = strokeMain(outline);
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `sp-bu-${n}-${uid}`;
+  const s = outline ? LIGHT : INK;
+  const glass = outline ? "none" : `url(#${g("glass")})`;
   return (
-    <svg viewBox="0 0 92 132" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path
-        d="M46 14 C29 14 17 27 17 44 C17 58 29 66 32 80 L60 80 C63 66 75 58 75 44 C75 27 63 14 46 14 Z"
-        fill={outline ? "none" : LIME}
-        stroke={s}
-        strokeWidth="2.9"
-      />
-      <path d="M37 70 L37 60 L42 54 L46 62 L50 54 L55 60 L55 70" stroke={outline ? LIME : FOREST} strokeWidth="2.3" />
-      <path d="M34 83 L58 83 L58 89 L34 89 Z" fill={outline ? "none" : EMERALD} stroke={s} strokeWidth="2.4" />
-      <path d="M35 95 L57 95 L55 104 L37 104 Z" fill={outline ? "none" : FOREST} stroke={s} strokeWidth="2.4" />
-      <path d="M38 110 L54 110 Q51 118 46 119 Q41 118 38 110 Z" fill={outline ? "none" : LIME} stroke={s} strokeWidth="2.2" />
-      <path d="M46 4 L46 9 M14 24 L9 20 M78 24 L83 20 M10 48 L4 48 M82 48 L88 48" stroke={outline ? LIME : LIGHT} strokeWidth="2.4" />
-      <path d="M28 34 Q32 25 42 22" stroke={outline ? LIGHT : PAPER} strokeWidth="2.2" />
+    <svg viewBox="0 0 96 138" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <defs>
+        <radialGradient id={g("glass")} cx="42%" cy="35%" r="70%">
+          <stop offset="0%" stopColor="#FFF3B0" />
+          <stop offset="45%" stopColor="#F9DC5C" />
+          <stop offset="80%" stopColor="#E9B949" />
+          <stop offset="100%" stopColor="#CE8F1B" />
+        </radialGradient>
+        <linearGradient id={g("metal")} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#D7DEE6" />
+          <stop offset="55%" stopColor="#93A1AF" />
+          <stop offset="100%" stopColor="#6B7885" />
+        </linearGradient>
+      </defs>
+      {!outline && <circle cx="47" cy="46" r="38" fill="#F9DC5C" opacity="0.16" />}
+      <path d="M47 13 C29 13 16 27 16 45 C16 60 28 68 31 82 L63 82 C66 68 78 60 78 45 C78 27 65 13 47 13 Z" fill={glass} stroke={s} strokeWidth={outline ? 2.4 : 2.2} />
+      {/* Filament */}
+      <path d="M39 76 L39 62 L44 55 L47 64 L50 55 L55 62 L55 76" stroke={outline ? LIME : "#B45309"} strokeWidth="2.3" />
+      {!outline && <path d="M44 55 L47 64 L50 55" stroke="#FFE9A8" strokeWidth="1.1" />}
+      {/* Reflet verre */}
+      {!outline && <path d="M27 34 Q31 24 42 21" stroke="#FFF" strokeWidth="2.4" opacity="0.75" />}
+      {/* Culot métallique */}
+      <path d="M34 85 L60 85 L60 92 L34 92 Z" fill={outline ? "none" : `url(#${g("metal")})`} stroke={s} strokeWidth="1.9" />
+      <path d="M35 98 L59 98 L57 106 L37 106 Z" fill={outline ? "none" : `url(#${g("metal")})`} stroke={s} strokeWidth="1.9" />
+      <path d="M39 112 L55 112 Q52 121 47 122 Q42 121 39 112 Z" fill={outline ? "none" : "#2B2F33"} stroke={s} strokeWidth="1.8" />
+      {!outline && <circle cx="47" cy="117" r="2.4" fill="#E9C46A" stroke={INK} strokeWidth="0.8" />}
+      {/* Rayons */}
+      <path d="M47 3 L47 8 M13 24 L8 19 M81 24 L86 19 M9 48 L3 48 M85 48 L91 48" stroke={outline ? LIME : "#F9DC5C"} strokeWidth="2.4" />
     </svg>
   );
 }
 
-/** Toque de diplômé : mortier, ruban et gland. */
+/* ------------------------------------------------------------------- */
+/* Mortier de diplômé : tissu noir satiné, gland doré                  */
+/* ------------------------------------------------------------------- */
 export function GraduationCapDoodle({ outline = false, className }: DoodleProps) {
-  const s = strokeMain(outline);
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `sp-gc-${n}-${uid}`;
+  const s = outline ? LIGHT : INK;
+  const board = outline ? "none" : `url(#${g("board")})`;
+  const band = outline ? "none" : `url(#${g("band")})`;
   return (
-    <svg viewBox="0 0 146 104" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M33 56 L33 78 Q73 98 113 78 L113 56 L73 76 Z" fill={outline ? "none" : EMERALD} stroke={s} strokeWidth="2.8" />
-      <path d="M36 72 Q73 90 110 72" stroke={outline ? LIME : LIME} strokeWidth="2.2" />
-      <path d="M73 12 L138 43 L73 74 L8 43 Z" fill={outline ? "none" : FOREST} stroke={s} strokeWidth="3" />
-      <path d="M73 22 L120 43 L73 64 L26 43 Z" fill="none" stroke={outline ? LIME : LIGHT} strokeWidth="1.7" opacity="0.7" />
-      <circle cx="73" cy="43" r="4" fill={outline ? "none" : LIME} stroke={s} strokeWidth="1.8" />
-      <path d="M73 43 L128 46 L128 78" stroke={outline ? LIME : LIME} strokeWidth="2.4" />
-      <path d="M122 76 L134 76 L132 92 Q128 96 124 92 Z" fill={outline ? "none" : LIME} stroke={s} strokeWidth="2" />
-      <path d="M125 80 L125 90 M129 80 L129 90" stroke={outline ? LIGHT : FOREST} strokeWidth="1.3" />
+    <svg viewBox="0 0 150 108" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <defs>
+        <linearGradient id={g("board")} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#3A3F46" /><stop offset="55%" stopColor="#1E2228" /><stop offset="100%" stopColor="#0E1114" /></linearGradient>
+        <linearGradient id={g("band")} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#2E333A" /><stop offset="100%" stopColor="#14171B" /></linearGradient>
+        <linearGradient id={g("gold")} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#F2D492" /><stop offset="100%" stopColor="#B8862B" /></linearGradient>
+      </defs>
+      {!outline && <GroundShadow id={g("sh")} cx={75} cy={100} rx={58} ry={5} />}
+      {/* Bandeau sous la coiffe */}
+      <path d="M35 57 L35 79 Q75 99 115 79 L115 57 L75 77 Z" fill={band} stroke={s} strokeWidth={outline ? 2.4 : 2.1} />
+      {!outline && <path d="M41 68 Q75 86 109 68" stroke="#5A636D" strokeWidth="1.7" opacity="0.8" />}
+      {/* Plateau carré en perspective */}
+      <path d="M75 11 L141 43 L75 75 L9 43 Z" fill={board} stroke={s} strokeWidth={outline ? 2.6 : 2.3} />
+      {!outline && (
+        <>
+          <path d="M75 20 L122 43 L75 66 L28 43 Z" fill="#FFF" opacity="0.06" />
+          <path d="M24 40 L70 60" stroke="#6B747E" strokeWidth="1.6" opacity="0.6" />
+        </>
+      )}
+      <circle cx="75" cy="43" r="4.4" fill={outline ? "none" : `url(#${g("gold")})`} stroke={s} strokeWidth="1.7" />
+      {/* Gland doré */}
+      <path d="M75 43 L130 46 L130 79" stroke={outline ? LIME : "#B8862B"} strokeWidth="2.4" />
+      <path d="M122 77 L138 77 L136 94 Q130 99 124 94 Z" fill={outline ? "none" : `url(#${g("gold")})`} stroke={s} strokeWidth="1.9" />
+      {!outline && <path d="M126 82 L126 92 M130 83 L130 93 M134 82 L134 92" stroke="#7E5A14" strokeWidth="1.3" />}
     </svg>
   );
 }
 
-/** Feuille de papier : coin plié, lignes et petite étoile. */
+/* ------------------------------------------------------------------- */
+/* Feuille de papier : fibre blanche, lignes, coin plié, étoile        */
+/* ------------------------------------------------------------------- */
 export function PaperDoodle({ outline = false, className }: DoodleProps) {
-  const s = strokeMain(outline);
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `sp-pa-${n}-${uid}`;
+  const s = outline ? LIGHT : INK;
+  const paper = outline ? "none" : `url(#${g("paper")})`;
   return (
-    <svg viewBox="0 0 100 124" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M16 12 L68 10 L86 28 L84 112 Q60 116 18 113 Z" fill={outline ? "none" : PAPER} stroke={s} strokeWidth="2.8" />
-      <path d="M68 10 L68 27 L86 28" fill={outline ? "none" : LIME} stroke={s} strokeWidth="2.2" />
-      <path d="M28 42 Q50 40 74 41 M28 55 Q52 53 74 54 M28 68 Q50 66 72 67 M28 81 Q48 79 62 80" stroke={outline ? LIGHT : GREEN} strokeWidth="2" />
-      <path d="M76 94 L79 100 L86 101 L81 105 L82 112 L76 108 L70 112 L71 105 L66 101 L73 100 Z" fill={outline ? "none" : LIME} stroke={s} strokeWidth="1.6" />
+    <svg viewBox="0 0 104 128" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <defs>
+        <linearGradient id={g("paper")} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#FFFDF6" /><stop offset="100%" stopColor="#EFE6CC" /></linearGradient>
+      </defs>
+      {!outline && <GroundShadow id={g("sh")} cx={52} cy={122} rx={38} ry={4.5} />}
+      <path d="M17 12 L68 10 L88 28 L86 112 Q60 117 19 114 Z" fill={paper} stroke={s} strokeWidth={outline ? 2.4 : 2.1} />
+      <path d="M68 10 L68 27 L88 28" fill={outline ? "none" : "#E4D5AC"} stroke={s} strokeWidth="1.9" />
+      {!outline && <path d="M20 112 Q52 115 84 111" stroke="#CBB87F" strokeWidth="1.3" opacity="0.7" />}
+      <path d="M29 43 Q51 41 75 42 M29 56 Q53 54 75 55 M29 69 Q51 67 73 68 M29 82 Q49 80 63 81" stroke={outline ? LIGHT : "#9DB4CC"} strokeWidth="2" />
+      <path d="M77 94 L80 100 L87 101 L82 105.5 L83 112 L77 108.5 L71 112 L72 105.5 L67 101 L74 100 Z" fill={outline ? "none" : "#E9C46A"} stroke={s} strokeWidth="1.5" />
     </svg>
   );
 }
 
-/** Avion en papier, présent dans la référence illustrée. */
+/* ------------------------------------------------------------------- */
+/* Avion en papier : plis nets, ombres portées sur le papier           */
+/* ------------------------------------------------------------------- */
 export function PaperPlaneDoodle({ outline = false, className }: DoodleProps) {
-  const s = strokeMain(outline);
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `sp-pp-${n}-${uid}`;
+  const s = outline ? LIGHT : INK;
+  const top = outline ? "none" : `url(#${g("top")})`;
+  const side = outline ? "none" : `url(#${g("side")})`;
   return (
-    <svg viewBox="0 0 110 90" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M8 44 L100 10 L72 78 L52 56 Z" fill={outline ? "none" : LIME} stroke={s} strokeWidth="2.7" />
-      <path d="M52 56 L100 10 L46 68 Z" fill={outline ? "none" : EMERALD} stroke={s} strokeWidth="2.2" />
-      <path d="M46 68 L50 84 L58 70" fill={outline ? "none" : GREEN} stroke={s} strokeWidth="2.2" />
-      <path d="M8 44 L52 56" stroke={outline ? LIGHT : FOREST} strokeWidth="1.8" />
+    <svg viewBox="0 0 114 94" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <defs>
+        <linearGradient id={g("top")} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#FFFFFF" /><stop offset="100%" stopColor="#DCE4EC" /></linearGradient>
+        <linearGradient id={g("side")} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#B9C6D6" /><stop offset="100%" stopColor="#7E93AB" /></linearGradient>
+      </defs>
+      {!outline && <GroundShadow id={g("sh")} cx={56} cy={90} rx={44} ry={4} />}
+      <path d="M8 44 L104 9 L74 80 L52 57 Z" fill={top} stroke={s} strokeWidth={outline ? 2.4 : 2.1} />
+      <path d="M52 57 L104 9 L47 70 Z" fill={side} stroke={s} strokeWidth={outline ? 2.2 : 1.9} />
+      <path d="M47 70 L51 86 L59 71" fill={outline ? "none" : "#93A9BF"} stroke={s} strokeWidth="1.9" />
+      <path d="M8 44 L52 57" stroke={outline ? LIGHT : "#7E93AB"} strokeWidth="1.7" />
+      {!outline && <path d="M20 42 L84 18" stroke="#FFF" strokeWidth="2" opacity="0.8" />}
     </svg>
   );
 }
 
-/** Atome : orbitales dessinées à la main et noyau citron. */
+/** Atome : orbitales métalliques colorées et électrons sphériques. */
 export function AtomDoodle({ className }: { className?: string }) {
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `sp-at-${n}-${uid}`;
   return (
-    <svg viewBox="0 0 100 100" className={className} aria-hidden="true" fill="none" strokeLinecap="round">
-      <ellipse cx="50" cy="50" rx="40" ry="15" stroke={LIGHT} strokeWidth="2.2" />
-      <ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(60 50 50)" stroke={EMERALD} strokeWidth="2.2" />
-      <ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(-60 50 50)" stroke={LIME} strokeWidth="2.2" />
-      <circle cx="50" cy="50" r="7" fill={LIME} stroke={INK} strokeWidth="2" />
+    <svg viewBox="0 0 104 104" className={className} aria-hidden="true" fill="none" strokeLinecap="round">
+      <defs>
+        <radialGradient id={g("nucleus")} cx="40%" cy="35%" r="70%">
+          <stop offset="0%" stopColor="#F7E3A1" />
+          <stop offset="60%" stopColor="#E9C46A" />
+          <stop offset="100%" stopColor="#B8862B" />
+        </radialGradient>
+        <radialGradient id={g("e1")} cx="38%" cy="32%" r="72%"><stop offset="0%" stopColor="#BFF3D2" /><stop offset="100%" stopColor="#2E9E63" /></radialGradient>
+        <radialGradient id={g("e2")} cx="38%" cy="32%" r="72%"><stop offset="0%" stopColor="#D8F7A8" /><stop offset="100%" stopColor="#7CB342" /></radialGradient>
+        <radialGradient id={g("e3")} cx="38%" cy="32%" r="72%"><stop offset="0%" stopColor="#FFE9B8" /><stop offset="100%" stopColor="#E9A13B" /></radialGradient>
+      </defs>
+      <ellipse cx="52" cy="52" rx="42" ry="16" stroke="#3EC971" strokeWidth="2" opacity="0.85" />
+      <ellipse cx="52" cy="52" rx="42" ry="16" transform="rotate(60 52 52)" stroke="#8BE8AA" strokeWidth="2" opacity="0.85" />
+      <ellipse cx="52" cy="52" rx="42" ry="16" transform="rotate(-60 52 52)" stroke="#C6F068" strokeWidth="2" opacity="0.85" />
+      <circle cx="52" cy="52" r="8" fill={`url(#${g("nucleus")})`} stroke={INK} strokeWidth="1.8" />
+      <circle cx="94" cy="52" r="5" fill={`url(#${g("e1")})`} stroke={INK} strokeWidth="1.3" />
+      <circle cx="31" cy="88" r="5" fill={`url(#${g("e2")})`} stroke={INK} strokeWidth="1.3" />
+      <circle cx="31" cy="16" r="5" fill={`url(#${g("e3")})`} stroke={INK} strokeWidth="1.3" />
     </svg>
   );
 }
 
-/** Fiole de laboratoire avec bulles. */
+/** Fiole de laboratoire en verre, liquide vert et bulles. */
 export function FlaskDoodle({ className }: { className?: string }) {
+  const uid = useId().replace(/:/g, "");
+  const g = (n: string) => `sp-fl-${n}-${uid}`;
   return (
-    <svg viewBox="0 0 84 110" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M33 12 L33 40 L16 84 Q12 96 24 98 L60 98 Q72 96 68 84 L51 40 L51 12" stroke={LIGHT} strokeWidth="2.8" />
-      <path d="M29 12 L55 12" stroke={LIME} strokeWidth="3.2" />
-      <path d="M24 70 Q42 64 60 70 L66 86 Q68 96 56 96 L28 96 Q16 96 18 86 Z" fill={EMERALD} opacity="0.9" />
-      <circle cx="35" cy="82" r="3" fill={LIME} />
-      <circle cx="48" cy="76" r="2.4" fill={LIME} />
-      <circle cx="45" cy="89" r="2" fill={PAPER} />
-      <path d="M26 48 L30 48" stroke={LIME} strokeWidth="2" />
+    <svg viewBox="0 0 88 114" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <defs>
+        <linearGradient id={g("glass")} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#DFF5E4" stopOpacity="0.32" />
+          <stop offset="30%" stopColor="#BFE8CF" stopOpacity="0.12" />
+          <stop offset="100%" stopColor="#8FD0A8" stopOpacity="0.3" />
+        </linearGradient>
+        <linearGradient id={g("liquid")} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#57D98A" />
+          <stop offset="100%" stopColor="#1E7A48" />
+        </linearGradient>
+      </defs>
+      <path d="M34 12 L34 42 L16 85 Q12 98 25 100 L63 100 Q76 98 72 85 L54 42 L54 12 Z" fill={`url(#${g("glass")})`} stroke={LIGHT} strokeWidth="2.6" />
+      <path d="M24 71 Q44 65 64 71 L69 86 Q71 98 58 98 L30 98 Q17 98 19 86 Z" fill={`url(#${g("liquid")})`} opacity="0.92" />
+      <rect x="29" y="10" width="30" height="7" rx="2.5" fill="#C6F068" stroke={INK} strokeWidth="1.8" />
+      <path d="M28 48 L28 82" stroke="#EAFBF0" strokeWidth="2.4" opacity="0.65" />
+      <circle cx="36" cy="84" r="3.2" fill="#D8F7A8" stroke={INK} strokeWidth="0.9" />
+      <circle cx="50" cy="78" r="2.5" fill="#D8F7A8" stroke={INK} strokeWidth="0.8" />
+      <circle cx="45" cy="91" r="2" fill="#EEFBD8" stroke={INK} strokeWidth="0.8" />
+      <circle cx="54" cy="88" r="1.5" fill="#D8F7A8" />
     </svg>
   );
 }
@@ -386,14 +780,14 @@ export function MathSymbolDoodle({ symbol, className }: { symbol: "pi" | "sqrt" 
     pi: (
       <>
         <path d="M22 62 C22 62 26 42 28 30 L76 30" stroke={LIME} strokeWidth="4.2" />
-        <path d="M36 58 Q40 34 42 30 M64 58 Q60 34 58 30" stroke={EMERALD} strokeWidth="4" />
+        <path d="M36 58 Q40 34 42 30 M64 58 Q60 34 58 30" stroke="#3EC971" strokeWidth="4" />
         <path d="M18 66 Q48 62 80 66" stroke={LIGHT} strokeWidth="2.4" />
       </>
     ),
     sqrt: (
       <>
         <path d="M12 54 L26 54 L38 78 L56 28 L88 28" stroke={LIME} strokeWidth="4.2" />
-        <path d="M62 22 L62 46 M84 48 Q72 38 62 48" stroke={EMERALD} strokeWidth="3.2" />
+        <path d="M62 22 L62 46 M84 48 Q72 38 62 48" stroke="#3EC971" strokeWidth="3.2" />
       </>
     ),
     sigma: (
@@ -409,8 +803,8 @@ export function MathSymbolDoodle({ symbol, className }: { symbol: "pi" | "sqrt" 
     percent: (
       <>
         <path d="M24 76 L76 24" stroke={LIME} strokeWidth="4" />
-        <circle cx="30" cy="32" r="9" stroke={EMERALD} strokeWidth="3.2" />
-        <circle cx="70" cy="68" r="9" stroke={EMERALD} strokeWidth="3.2" />
+        <circle cx="30" cy="32" r="9" stroke="#3EC971" strokeWidth="3.2" />
+        <circle cx="70" cy="68" r="9" stroke="#3EC971" strokeWidth="3.2" />
       </>
     ),
   };
@@ -432,7 +826,7 @@ export function SketchDoodle({ kind, className }: { kind: "star" | "squiggle" | 
         <path d="M26 26 L32 32 M74 26 L68 32 M26 74 L32 68 M74 74 L68 68" stroke={LIME} strokeWidth="2.4" strokeLinecap="round" />
       </>
     ),
-    heart: <path d="M50 82 C22 64 14 48 20 34 C26 20 44 20 50 36 C56 20 74 20 80 34 C86 48 78 64 50 82 Z" fill={EMERALD} stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />,
+    heart: <path d="M50 82 C22 64 14 48 20 34 C26 20 44 20 50 36 C56 20 74 20 80 34 C86 48 78 64 50 82 Z" fill="#3EC971" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />,
     arrow: (
       <>
         <path d="M14 76 L30 52 L44 64 L66 30 L88 22" stroke={LIME} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
