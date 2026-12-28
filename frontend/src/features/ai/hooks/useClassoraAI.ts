@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as aiService from "../services/aiService";
-import type { AIConversation, AICapabilities, AIMessage, AIStreamEvent } from "../types/ai.types";
+import type { AIAttachmentInput, AIConversation, AICapabilities, AIMessage, AIStreamEvent } from "../types/ai.types";
 
 function sortConversations(list: AIConversation[]): AIConversation[] {
   return [...list].sort((a, b) => b.updated_at.localeCompare(a.updated_at));
@@ -20,6 +20,7 @@ interface RunOptions {
   conversationId: string | null;
   message?: string;
   regenerate?: boolean;
+  attachments?: AIAttachmentInput[];
   tempUserId?: string;
   tempAssistantId: string;
 }
@@ -128,6 +129,7 @@ export function useClassoraAI() {
         conversationId: opts.conversationId,
         message: opts.message,
         regenerate: opts.regenerate,
+        attachments: opts.attachments,
         signal: controller.signal,
         onEvent: (event) => handleEvent(event, opts, localConversationId),
       });
@@ -144,19 +146,23 @@ export function useClassoraAI() {
     }
   }, [handleEvent]);
 
-  const sendMessage = useCallback(async (text: string) => {
+  const sendMessage = useCallback(async (text: string, attachments: AIAttachmentInput[] = []) => {
     const content = text.trim();
-    if (!content || streaming) return;
+    if ((!content && !attachments.length) || streaming) return;
     const tempUserId = uid("user");
     const tempAssistantId = uid("assistant");
     setMessages((prev) => [
       ...prev,
-      { id: tempUserId, role: "user", content },
+      {
+        id: tempUserId, role: "user", content,
+        ...(attachments.length ? { attachments: attachments.map((a) => ({ name: a.name, kind: a.kind })) } : {}),
+      },
       { id: tempAssistantId, role: "assistant", content: "", tools: [] },
     ]);
     await runStream({
       conversationId: activeIdRef.current,
-      message: content,
+      message: content || undefined,
+      attachments: attachments.length ? attachments : undefined,
       tempUserId,
       tempAssistantId,
     });

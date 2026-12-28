@@ -2,17 +2,56 @@
 // Rendu épuré façon ChatGPT/Gemini : pas de carte bordée, pas de sous-titres
 // redondants, la conversation occupe toute la surface disponible.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useClassoraAI } from "../hooks/useClassoraAI";
 import { AISidebar } from "./AISidebar";
 import { AIChat } from "./AIChat";
 import { AIInput } from "./AIInput";
 
+/** Retire la syntaxe Markdown pour une lecture vocale naturelle. */
+function speechText(markdown: string): string {
+  return markdown
+    .replace(/```[\s\S]*?```/g, " bloc de code ")
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^\s{0,3}#{1,4}\s+/gm, "")
+    .replace(/^\s*>\s?/gm, "")
+    .replace(/^\s*[-*]\s+/gm, "")
+    .replace(/^\s*\d+[.)]\s+/gm, "")
+    .replace(/[*_`~]+/g, "")
+    .replace(/\|/g, ", ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 1500);
+}
+
 export function AIWorkspace() {
   const ai = useClassoraAI();
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [speakOn, setSpeakOn] = useState(false);
+  const lastSpokenRef = useRef<string | null>(null);
+
+  // Lecture vocale des réponses terminées (Web Speech API), si activée.
+  useEffect(() => {
+    if (!speakOn) {
+      window.speechSynthesis?.cancel();
+      return;
+    }
+    if (ai.streaming) return;
+    const last = [...ai.messages].reverse().find((m) => m.role === "assistant" && m.content);
+    if (!last || lastSpokenRef.current === last.id || !("speechSynthesis" in window)) return;
+    lastSpokenRef.current = last.id;
+    const utterance = new SpeechSynthesisUtterance(speechText(last.content));
+    utterance.lang = "fr-FR";
+    const french = window.speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("fr"));
+    if (french) utterance.voice = french;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  }, [ai.messages, ai.streaming, speakOn]);
+
+  useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
   return (
     <div className="flex h-[calc(100svh-24px)] min-h-[520px] overflow-hidden bg-white">
@@ -70,7 +109,9 @@ export function AIWorkspace() {
             streaming={ai.streaming}
             disabled={ai.loading || ai.loadingConversation || (ai.capabilities !== null && !ai.capabilities.configured)}
             error={ai.error}
-            onSend={(text) => void ai.sendMessage(text)}
+            speakOn={speakOn}
+            onToggleSpeak={() => setSpeakOn((v) => !v)}
+            onSend={(text, attachments) => void ai.sendMessage(text, attachments)}
             onStop={ai.stopGeneration}
             onDismissError={ai.clearError}
           />

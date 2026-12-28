@@ -485,7 +485,6 @@ export function CalculatorDoodle({ outline = false, className }: DoodleProps) {
   const g = (n: string) => `sp-ca-${n}-${uid}`;
   const s = outline ? LIGHT : INK;
   const body = outline ? "none" : `url(#${g("body")})`;
-  const key = outline ? "none" : `url(#${g("key")})`;
   return (
     <svg viewBox="0 0 100 132" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
       <defs>

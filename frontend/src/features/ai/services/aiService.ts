@@ -3,7 +3,7 @@
 
 import { callFunction } from "@/lib/functions";
 import { supabase } from "@/lib/supabase";
-import type { AIConversation, AICapabilities, AIMessage, AIStreamEvent } from "../types/ai.types";
+import type { AIConversation, AICapabilities, AIAttachmentInput, AIMessage, AIStreamEvent } from "../types/ai.types";
 
 const CONTENT_TYPE = "application/x-ndjson; charset=utf-8";
 
@@ -52,6 +52,7 @@ export interface StreamChatParams {
   conversationId?: string | null;
   message?: string;
   regenerate?: boolean;
+  attachments?: AIAttachmentInput[];
   signal: AbortSignal;
   onEvent: (event: AIStreamEvent) => void;
 }
@@ -60,7 +61,7 @@ export interface StreamChatParams {
  * POST /api/ai/chat avec lecture progressive NDJSON (une ligne JSON par event).
  * L'annulation passe par AbortController ; aucune réponse fictive n'est produite.
  */
-export async function streamAIChat({ conversationId, message, regenerate, signal, onEvent }: StreamChatParams): Promise<void> {
+export async function streamAIChat({ conversationId, message, regenerate, attachments, signal, onEvent }: StreamChatParams): Promise<void> {
   const base = await apiBase();
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -80,6 +81,7 @@ export async function streamAIChat({ conversationId, message, regenerate, signal
         ...(conversationId ? { conversationId } : {}),
         ...(message ? { message } : {}),
         ...(regenerate ? { regenerate: true } : {}),
+        ...(attachments?.length ? { attachments } : {}),
       }),
       signal,
     });

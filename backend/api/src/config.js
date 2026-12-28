@@ -41,3 +41,5 @@ export const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN ?? "";
  */
 export const GROQ_API_KEY = process.env.GROQ_API_KEY ?? "";
 export const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
+/** Modèle vision utilisé uniquement quand l'utilisateur joint une image (gpt-oss ne voit pas). */
+export const GROQ_VISION_MODEL = process.env.GROQ_VISION_MODEL || "meta-llama/llama-4-scout-17b-16e-instruct";

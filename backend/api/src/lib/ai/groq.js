@@ -69,18 +69,18 @@ function toSafeError(error) {
  * @param {(event: object) => void} [params.onDelta] - texte progressif
  * @returns {Promise<{content: string, toolCalls: Array, finishReason: string|null}>}
  */
-export async function streamChatCompletion({ messages, tools, signal, onDelta }) {
+export async function streamChatCompletion({ messages, tools, signal, onDelta, model }) {
   let stream;
   try {
     stream = await getClient().chat.completions.create(
       {
-        model: AI_CONFIG.model,
+        model: model || AI_CONFIG.model,
         messages,
         ...(tools?.length ? { tools, tool_choice: "auto" } : {}),
         temperature: AI_CONFIG.temperature,
         top_p: AI_CONFIG.topP,
         max_completion_tokens: AI_CONFIG.maxTokens,
-        ...(AI_CONFIG.supportsReasoningControls
+        ...((model || AI_CONFIG.model).includes("gpt-oss")
           ? { reasoning_effort: AI_CONFIG.reasoningEffort, include_reasoning: false }
           : {}),
         stream: true,

@@ -17,10 +17,25 @@ export interface AIToolActivity {
   result?: unknown;
 }
 
+/** Pièce jointe envoyée au serveur : image en data URL (modèle vision) ou texte extrait d'un fichier. */
+export interface AIAttachmentInput {
+  name: string;
+  kind: "image" | "text";
+  dataUrl?: string;
+  text?: string;
+}
+
+/** Métadonnée d'affichage d'une pièce jointe dans la bulle utilisateur (jamais le contenu). */
+export interface AIMessageAttachmentMeta {
+  name: string;
+  kind: "image" | "text";
+}
+
 export interface AIMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
+  attachments?: AIMessageAttachmentMeta[];
   createdAt?: string;
   /** Colonne brute renvoyée par l'API d'historique. */
   created_at?: string;

@@ -21,10 +21,22 @@ export function AIMessage({ message, streaming, isLastAssistant, canRegenerate, 
 
   if (message.role === "user") {
     return (
-      <div className="flex justify-end">
-        <div className="max-w-[85%] rounded-[26px] bg-mist px-4 py-2.5 sm:max-w-[75%]">
-          <p className="whitespace-pre-wrap overflow-wrap-anywhere text-[15px] leading-relaxed text-ink">{message.content}</p>
-        </div>
+      <div className="flex flex-col items-end gap-1.5">
+        {!!message.attachments?.length && (
+          <ul className="flex max-w-[85%] flex-wrap justify-end gap-1.5 sm:max-w-[75%]" aria-label="Pièces jointes">
+            {message.attachments.map((a, i) => (
+              <li key={`${a.name}-${i}`} className="inline-flex max-w-[240px] items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-neutral-600 ring-1 ring-neutral-200">
+                <span className="size-1.5 shrink-0 rounded-full bg-leaf" aria-hidden="true" />
+                <span className="truncate">{a.name}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {message.content && (
+          <div className="max-w-[85%] rounded-[26px] bg-mist px-4 py-2.5 sm:max-w-[75%]">
+            <p className="whitespace-pre-wrap overflow-wrap-anywhere text-[15px] leading-relaxed text-ink">{message.content}</p>
+          </div>
+        )}
       </div>
     );
   }

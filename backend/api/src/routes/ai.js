@@ -38,6 +38,53 @@ function titleFromMessage(text) {
   return clean.length > AI_CONFIG.maxTitleChars ? `${clean.slice(0, AI_CONFIG.maxTitleChars - 1)}…` : clean || "Nouvelle conversation";
 }
 
+const IMAGE_DATA_URL_RE = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/;
+
+/**
+ * Valide et borne les pièces jointes d'un message (images en data URL,
+ * textes déjà extraits côté navigateur). Aucun contenu n'est persisté ici :
+ * seule la mention des noms de fichiers entre dans l'historique.
+ */
+function parseAttachments(raw) {
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw)) throw new ValidationError("Les pièces jointes sont invalides.");
+  if (raw.length > AI_CONFIG.attachments.maxFiles) {
+    throw new ValidationError(`Maximum ${AI_CONFIG.attachments.maxFiles} pièces jointes par message.`);
+  }
+  return raw.map((item, index) => {
+    if (!item || typeof item !== "object") throw new ValidationError(`Pièce jointe n°${index + 1} invalide.`);
+    const name = typeof item.name === "string" ? item.name.replace(/[/\\]/g, " ").trim().slice(0, 120) : "";
+    if (!name) throw new ValidationError(`Pièce jointe n°${index + 1} sans nom.`);
+    if (item.kind === "image") {
+      const dataUrl = typeof item.dataUrl === "string" ? item.dataUrl : "";
+      if (!IMAGE_DATA_URL_RE.test(dataUrl) || dataUrl.length > AI_CONFIG.attachments.maxImageDataUrlChars) {
+        throw new ValidationError(`Image « ${name} » invalide ou trop lourde (4 Mo max).`);
+      }
+      return { name, kind: "image", dataUrl };
+    }
+    if (item.kind === "text") {
+      const text = typeof item.text === "string" ? item.text : "";
+      if (!text.trim()) throw new ValidationError(`Fichier « ${name} » sans texte extractible.`);
+      return { name, kind: "text", text: text.slice(0, AI_CONFIG.attachments.maxTextChars) };
+    }
+    throw new ValidationError(`Pièce jointe « ${name} » : type non pris en charge.`);
+  });
+}
+
+/** Contenu du dernier message utilisateur pour le modèle : texte + fichiers texte, images en parties vision. */
+function buildModelUserContent(prompt, attachments) {
+  let text = prompt;
+  for (const a of attachments) {
+    if (a.kind === "text") text += `\n\n--- Contenu du fichier « ${a.name} » ---\n${a.text}`;
+  }
+  const images = attachments.filter((a) => a.kind === "image");
+  if (!images.length) return text;
+  return [
+    { type: "text", text },
+    ...images.map((a) => ({ type: "image_url", image_url: { url: a.dataUrl } })),
+  ];
+}
+
 async function limit(svc, key, spec) {
   try {
     await enforceRateLimit(svc, key, spec.max, spec.windowSeconds);
@@ -107,7 +154,7 @@ function startStream(res) {
 }
 
 /** Boucle agentique : un seul agent, outils locaux, streaming progressif. */
-async function runAgent({ ctx, req, res, history, emit }) {
+async function runAgent({ ctx, req, res, history, emit, lastUserContent = null, model = undefined }) {
   const controller = new AbortController();
   let timer;
   const armTimeout = () => {
@@ -122,9 +169,14 @@ async function runAgent({ ctx, req, res, history, emit }) {
   req.on("aborted", onClose);
   res.on("close", onResClose);
 
+  const contextHistory = history.slice(-AI_CONFIG.maxContextMessages);
   const messages = [
     { role: "system", content: buildSystemPrompt({ role: ctx.role, schoolName: ctx.schoolName }) },
-    ...history.slice(-AI_CONFIG.maxContextMessages).map((m) => ({ role: m.role, content: m.content })),
+    ...contextHistory.map((m, i) => ({
+      role: m.role,
+      // Le dernier message utilisateur peut être enrichi (pièces jointes) pour ce tour uniquement.
+      content: lastUserContent !== null && i === contextHistory.length - 1 && m.role === "user" ? lastUserContent : m.content,
+    })),
   ];
   const tools = groqToolDefinitions(ctx);
   let fullContent = "";
@@ -135,6 +187,7 @@ async function runAgent({ ctx, req, res, history, emit }) {
       armTimeout();
       const result = await streamChatCompletion({
         messages,
+        model,
         ...(turn < AI_CONFIG.maxToolTurns ? { tools } : {}),
         signal: controller.signal,
         onDelta: (text) => {
@@ -211,15 +264,25 @@ async function handleChat(ctx, req, res) {
   }
   const conversationId = optionalUuid(body, "conversationId", "La conversation");
   const regenerate = bool(body, "regenerate", false);
-  let message;
+  let message = "";
+  let attachments = [];
   if (!regenerate) {
     try {
-      message = requireString(body, "message", "Le message", { min: 1, max: AI_CONFIG.maxUserMessageChars });
+      attachments = parseAttachments(body.attachments);
+      message = optionalString(body, "message", "Le message", AI_CONFIG.maxUserMessageChars) ?? "";
+      if (!message && !attachments.length) {
+        throw new ValidationError("Le message contient entre 1 et 4000 caractères.");
+      }
     } catch (e) {
       if (e instanceof ValidationError) return badRequest(res, e.message);
       throw e;
     }
   }
+  const userPrompt = message || "Analyse la ou les pièces jointes et réponds à ma demande.";
+  const hasImage = attachments.some((a) => a.kind === "image");
+  const persistedUserText = attachments.length
+    ? `${userPrompt}\n[Pièces jointes : ${attachments.map((a) => a.name).join(", ")}]`
+    : userPrompt;
 
   let conversation = conversationId ? await loadConversation(ctx, conversationId) : null;
   if (conversationId && !conversation) return notFound(res, "Conversation introuvable.");
@@ -242,7 +305,7 @@ async function handleChat(ctx, req, res) {
     if (!conversation) {
       const { data, error } = await ctx.svc
         .from("ai_conversations")
-        .insert({ user_id: ctx.userId, school_id: ctx.schoolId, title: titleFromMessage(message) })
+        .insert({ user_id: ctx.userId, school_id: ctx.schoolId, title: titleFromMessage(userPrompt) })
         .select("id, title, created_at, updated_at")
         .single();
       if (error) {
@@ -252,9 +315,9 @@ async function handleChat(ctx, req, res) {
       conversation = data;
     }
     const existing = await loadMessages(ctx, conversation.id, AI_CONFIG.maxContextMessages);
-    const saved = await saveMessage(ctx, conversation.id, "user", message);
-    history = [...existing, { id: saved.id, role: "user", content: message, created_at: saved.created_at }];
-    userText = message;
+    const saved = await saveMessage(ctx, conversation.id, "user", persistedUserText);
+    history = [...existing, { id: saved.id, role: "user", content: persistedUserText, created_at: saved.created_at }];
+    userText = persistedUserText;
   }
 
   const emit = startStream(res);
@@ -265,7 +328,11 @@ async function handleChat(ctx, req, res) {
   }
 
   try {
-    const content = await runAgent({ ctx, req, res, history, emit });
+    const content = await runAgent({
+      ctx, req, res, history, emit,
+      lastUserContent: attachments.length ? buildModelUserContent(userPrompt, attachments) : null,
+      model: hasImage ? AI_CONFIG.visionModel : undefined,
+    });
     const saved = await saveMessage(ctx, conversation.id, "assistant", content);
     emit({ type: "done", messageId: saved.id, content, createdAt: saved.created_at });
   } catch (e) {

@@ -4,11 +4,19 @@
  * fichier ne code un nom de modèle en dur.
  */
 
-import { GROQ_API_KEY, GROQ_MODEL } from "../../config.js";
+import { GROQ_API_KEY, GROQ_MODEL, GROQ_VISION_MODEL } from "../../config.js";
 
 export const AI_CONFIG = Object.freeze({
   apiKey: GROQ_API_KEY,
   model: GROQ_MODEL,
+  /** Modèle vision Groq, utilisé seulement pour les requêtes avec image jointe. */
+  visionModel: GROQ_VISION_MODEL,
+  /** Pièces jointes par message, tailles maximales (image en data URL, texte extrait). */
+  attachments: Object.freeze({
+    maxFiles: 4,
+    maxImageDataUrlChars: 5_600_000,
+    maxTextChars: 15_000,
+  }),
   /** Température recommandée par Groq pour gpt-oss (0,5–0,7) : stable sans répétitions. */
   temperature: 0.5,
   topP: 0.95,

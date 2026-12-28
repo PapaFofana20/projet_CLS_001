@@ -88,7 +88,14 @@ app.use(metricsMiddleware);
 // message d'erreur.
 app.use(corsMiddleware);
 
-// Corps JSON limité.
+// Corps JSON limité. Exception unique : POST /api/ai/chat accepte les pièces
+// jointes (images en data URL) — limite relevée pour cette seule route.
+app.use((req, res, next) => {
+  if (req.method === "POST" && req.path === "/api/ai/chat") {
+    return express.json({ limit: "16mb" })(req, res, next);
+  }
+  return next();
+});
 app.use(express.json({ limit: "64kb" }));
 
 // Parseur JSON défaillant ou corps absent → même enveloppe 400 que le front.
