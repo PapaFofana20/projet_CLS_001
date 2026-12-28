@@ -44,8 +44,8 @@ export default function AboutPage() {
             <img
               src="/images/about-team.webp"
               alt="L'équipe Classora : deux collaborateurs en polo vert Classora et un responsable, avec un ordinateur portable et une tablette"
-              width={2816}
-              height={1584}
+              width={1672}
+              height={941}
               loading="lazy"
               decoding="async"
               className="relative -mx-[30%] mt-8 block h-auto w-[160%] max-w-none sm:mx-auto sm:h-72 sm:w-auto md:h-[380px] lg:h-[520px]"
