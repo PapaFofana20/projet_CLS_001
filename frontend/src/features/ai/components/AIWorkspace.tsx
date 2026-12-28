@@ -1,4 +1,6 @@
-// Espace de travail Classora AI : sidebar conversationnelle + chat + saisie.
+// Espace de travail Classora AI : sidebar claire + chat + composer.
+// Rendu épuré façon ChatGPT/Gemini : pas de carte bordée, pas de sous-titres
+// redondants, la conversation occupe toute la surface disponible.
 
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
@@ -13,7 +15,7 @@ export function AIWorkspace() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
-    <div className="my-3 flex h-[calc(100svh-24px)] min-h-[520px] gap-3 overflow-hidden rounded-3xl border border-forest/10 bg-white shadow-card">
+    <div className="flex h-[calc(100svh-24px)] min-h-[520px] overflow-hidden bg-white">
       <AISidebar
         conversations={ai.conversations}
         activeId={ai.activeId}
@@ -28,30 +30,26 @@ export function AIWorkspace() {
         onDelete={(id) => void ai.deleteConversation(id)}
       />
 
-      <section className="flex min-w-0 flex-1 flex-col" aria-label="Conversation Classora AI">
-        <header className="flex h-[68px] shrink-0 items-center gap-3 border-b border-forest/10 px-3">
+      <section className="flex min-w-0 flex-1 flex-col bg-white" aria-label="Conversation Classora AI">
+        <header className="flex h-14 shrink-0 items-center gap-1 px-3 sm:px-4">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-label="Ouvrir l'historique Classora AI"
-            className="grid size-10 place-items-center rounded-full bg-mist text-forest lg:hidden"
+            className="grid size-9 place-items-center rounded-full text-neutral-600 transition hover:bg-mist lg:hidden"
           >
             <Icon name="menu" />
           </button>
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-sm font-extrabold text-forest sm:text-base">
-              {ai.conversations.find((c) => c.id === ai.activeId)?.title ?? "Nouvelle conversation"}
-            </h2>
-            <p className="text-[11px] font-medium text-neutral-500">
-              {ai.capabilities?.roleLabel ?? "Classora AI"} · assistant intégré à Classora
-            </p>
-          </div>
+          <h2 className="min-w-0 flex-1 truncate text-[15px] font-medium text-ink">
+            {ai.conversations.find((c) => c.id === ai.activeId)?.title ?? "Classora AI"}
+          </h2>
+          {/* Sur mobile, la sidebar est dans le tiroir : ce bouton donne le même accès au nouveau chat. */}
           <button
             type="button"
             onClick={ai.newConversation}
             aria-label="Nouvelle conversation"
             title="Nouvelle conversation"
-            className="grid size-10 place-items-center rounded-full bg-mist text-forest transition hover:bg-lime-soft"
+            className="grid size-9 place-items-center rounded-full text-neutral-600 transition hover:bg-mist lg:hidden"
           >
             <Icon name="edit" className="text-[20px]" />
           </button>
@@ -67,7 +65,7 @@ export function AIWorkspace() {
           onRegenerate={() => void ai.regenerate()}
         />
 
-        <div className="shrink-0 border-t border-forest/5 bg-white px-3 pb-4 pt-3 sm:px-6">
+        <div className="shrink-0 px-3 pb-3 pt-1 sm:px-6 sm:pb-4">
           <AIInput
             streaming={ai.streaming}
             disabled={ai.loading || ai.loadingConversation || (ai.capabilities !== null && !ai.capabilities.configured)}

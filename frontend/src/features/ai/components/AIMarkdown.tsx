@@ -120,7 +120,7 @@ export function AIMarkdown({ content }: { content: string }) {
         i += 1;
       }
       blocks.push(
-        <blockquote key={key++} className="my-3 border-l-2 border-lime pl-4 text-sm text-neutral-600">
+        <blockquote key={key++} className="my-3 border-l-2 border-lime pl-4 text-[15px] leading-7 text-neutral-600">
           {renderInline(quote.join(" "))}
         </blockquote>,
       );
@@ -142,7 +142,7 @@ export function AIMarkdown({ content }: { content: string }) {
       }
       const ListTag = isOrdered ? "ol" : "ul";
       blocks.push(
-        <ListTag key={key++} className={`my-2 space-y-1 pl-5 text-sm leading-relaxed text-ink ${isOrdered ? "list-decimal" : "list-disc"}`}>
+        <ListTag key={key++} className={`my-2 space-y-1 pl-5 text-[15px] leading-7 text-ink ${isOrdered ? "list-decimal" : "list-disc"}`}>
           {items.map((item, idx) => <li key={idx}>{renderInline(item)}</li>)}
         </ListTag>,
       );
@@ -159,7 +159,7 @@ export function AIMarkdown({ content }: { content: string }) {
       paragraph.push(lines[i]!);
       i += 1;
     }
-    blocks.push(<p key={key++} className="my-2 text-sm leading-relaxed text-ink">{renderInline(paragraph.join(" "))}</p>);
+    blocks.push(<p key={key++} className="my-2 text-[15px] leading-7 text-ink">{renderInline(paragraph.join(" "))}</p>);
   }
 
   return <div className="overflow-wrap-anywhere">{blocks}</div>;

@@ -1,15 +1,9 @@
-// Indicateurs d'exécution des outils métier + résultat structuré repliable.
+// Statuts d'exécution des outils : une ligne discrète par outil
+// (icône + libellé), sans carte, sans badge ni JSON brut dépliable.
 
-import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/utils/cn";
 import type { AIToolActivity as Activity } from "../types/ai.types";
-
-const CATEGORY_ICON: Record<Activity["category"], string> = {
-  consultation: "search",
-  pedagogique: "menu_book",
-  analyse: "insights",
-};
 
 const TOOL_LABEL: Record<string, string> = {
   get_my_profile: "Profil de session",
@@ -18,12 +12,12 @@ const TOOL_LABEL: Record<string, string> = {
   get_my_absences: "Absences consolidées",
   get_student_information: "Fiche élève anonymisée",
   get_teacher_information: "Fiche enseignant anonymisée",
-  generate_lesson: "Cadrage de cours",
-  generate_quiz: "Cadrage de questionnaire",
-  generate_exercises: "Cadrage d'exercices",
-  generate_exam: "Cadrage d'évaluation",
-  generate_revision_sheet: "Cadrage de fiche de révision",
-  generate_correction: "Cadrage de correction",
+  generate_lesson: "Préparation du cours",
+  generate_quiz: "Préparation du questionnaire",
+  generate_exercises: "Préparation des exercices",
+  generate_exam: "Préparation de l'évaluation",
+  generate_revision_sheet: "Préparation de la fiche de révision",
+  generate_correction: "Préparation de la correction",
   calculate_class_average: "Moyenne de classe",
   analyze_class_performance: "Analyse des résultats",
   analyze_student_progress: "Suivi anonymisé",
@@ -31,45 +25,26 @@ const TOOL_LABEL: Record<string, string> = {
 };
 
 export function AIToolActivity({ activities }: { activities: Activity[] }) {
-  const [expanded, setExpanded] = useState<string | null>(null);
   if (!activities.length) return null;
 
   return (
-    <div className="mb-3 space-y-2" aria-label="Outils utilisés">
-      {activities.map((activity, index) => {
-        const key = `${activity.name}-${index}`;
-        const isOpen = expanded === key;
-        return (
-          <div key={key} className="overflow-hidden rounded-xl border border-forest/10 bg-lime-pale/70">
-            <button
-              type="button"
-              onClick={() => setExpanded(isOpen ? null : key)}
-              aria-expanded={isOpen}
-              className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs font-semibold text-forest"
-            >
-              <Icon
-                name={activity.status === "running" ? "autorenew" : activity.status === "error" ? "error" : "check_circle"}
-                className={cn("text-[18px]", activity.status === "running" && "animate-spin", activity.status === "error" ? "text-danger" : "text-leaf")}
-              />
-              <Icon name={CATEGORY_ICON[activity.category] ?? "auto_awesome"} className="text-[17px] text-forest/60" />
-              <span className="min-w-0 flex-1 truncate">{TOOL_LABEL[activity.name] ?? activity.name}</span>
-              <span className="hidden rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-forest/60 sm:inline">
-                {activity.category}
-              </span>
-              {activity.result !== undefined && (
-                <Icon name="expand_more" className={cn("text-[18px] text-forest/60 transition-transform duration-200", isOpen && "rotate-180")} />
-              )}
-            </button>
-            {isOpen && activity.result !== undefined && (
-              <div className="border-t border-forest/10 bg-white px-3 py-2.5">
-                <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-ink">
-                  {JSON.stringify(activity.result, null, 2)}
-                </pre>
-              </div>
+    <div className="mb-2 space-y-1" aria-label="Outils utilisés">
+      {activities.map((activity, index) => (
+        <p key={`${activity.name}-${index}`} className="flex items-center gap-1.5 text-xs text-neutral-400">
+          <Icon
+            name={activity.status === "running" ? "autorenew" : activity.status === "error" ? "error" : "check"}
+            className={cn(
+              "text-[14px]",
+              activity.status === "running" && "animate-spin text-leaf",
+              activity.status === "error" ? "text-danger" : activity.status === "done" && "text-leaf",
             )}
-          </div>
-        );
-      })}
+          />
+          <span>
+            {TOOL_LABEL[activity.name] ?? activity.name}
+            {activity.status === "running" ? "…" : ""}
+          </span>
+        </p>
+      ))}
     </div>
   );
 }
