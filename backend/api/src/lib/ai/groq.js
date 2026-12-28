@@ -8,7 +8,7 @@
  * - l'annulation côté client propage un AbortSignal jusqu'au SDK.
  */
 
-import Groq, { APIConnectionTimeoutError, APIUserAbortError, AuthenticationError, RateLimitError } from "groq-sdk";
+import Groq, { APIConnectionTimeoutError, APIUserAbortError, AuthenticationError, RateLimitError, toFile } from "groq-sdk";
 import { AI_CONFIG, isAiConfigured } from "./aiConfig.js";
 import { logError } from "../http.js";
 
@@ -58,6 +58,28 @@ function toSafeError(error) {
   // Ne journaliser que la classe et le statut HTTP, jamais le corps brut.
   logError("ai:groq", new Error(`${error?.constructor?.name ?? "Erreur"} (status=${error?.status ?? "?"})`));
   return new AiUnavailableError();
+}
+
+/**
+ * Transcription audio (Whisper) pour la dictée vocale du chat.
+ * Utilisée en repli quand la reconnaissance vocale du navigateur est
+ * indisponible ou échoue : l'audio n'est jamais conservé après l'appel.
+ * @returns {Promise<string>} texte transcrit (français forcé par l'appelant)
+ */
+export async function transcribeAudio({ buffer, filename, mimeType }) {
+  try {
+    const file = await toFile(buffer, filename, { type: mimeType });
+    const result = await getClient().audio.transcriptions.create({
+      file,
+      model: "whisper-large-v3-turbo",
+      language: "fr",
+      response_format: "json",
+    });
+    return typeof result?.text === "string" ? result.text.trim() : "";
+  } catch (error) {
+    if (error instanceof AiUnavailableError) throw error;
+    throw toSafeError(error);
+  }
 }
 
 /**

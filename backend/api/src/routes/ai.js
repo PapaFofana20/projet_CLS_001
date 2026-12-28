@@ -17,7 +17,7 @@
  */
 
 import { AI_CONFIG, isAiConfigured } from "../lib/ai/aiConfig.js";
-import { AiAbortedError, AiUnavailableError, streamChatCompletion } from "../lib/ai/groq.js";
+import { AiAbortedError, AiUnavailableError, streamChatCompletion, transcribeAudio } from "../lib/ai/groq.js";
 import { resolveAiContext, canUseTool } from "../lib/ai/permissions.js";
 import { ROLE_LABELS, SUGGESTIONS_BY_ROLE, buildSystemPrompt } from "../lib/ai/systemPrompts.js";
 import { TOOL_REGISTRY, groqToolDefinitions } from "../lib/ai/toolRegistry.js";
@@ -435,6 +435,52 @@ async function handleConversations(ctx, req, res, id) {
   return methodNotAllowed(res);
 }
 
+const AUDIO_DATA_URL_RE = /^data:audio\/([a-z0-9.+-]+)(?:;[^,;]+=[^,;]+)*;base64,([A-Za-z0-9+/=\s]+)$/i;
+const AUDIO_EXT = { "x-wav": "wav", wav: "wav", wave: "wav", mpeg: "mp3", mp3: "mp3", mpga: "mp3", mp4: "mp4", "x-m4a": "m4a", m4a: "m4a", ogg: "ogg", webm: "webm" };
+
+/**
+ * POST /api/ai/transcribe — dictée vocale de repli (Whisper via Groq).
+ * L'audio arrive en data URL JSON, est transcrit puis immédiatement jeté :
+ * rien n'est stocké. Mêmes autorisations et limites que le chat.
+ */
+async function handleTranscribe(ctx, req, res) {
+  if (req.method !== "POST") return methodNotAllowed(res);
+  if (!isAiConfigured()) return res.status(503).json({ error: "Service IA non configuré côté serveur." });
+  const limited = await limit(ctx.svc, `ai:transcribe:${ctx.userId}`, AI_CONFIG.rateLimits.chat);
+  if (limited) return ok(res, { error: limited }, 429);
+
+  let body;
+  try {
+    body = expectObject(req.body);
+  } catch (e) {
+    if (e instanceof ValidationError) return badRequest(res, e.message);
+    throw e;
+  }
+  const audio = body && typeof body.audio === "object" && body.audio !== null ? body.audio : null;
+  const dataUrl = typeof audio?.dataUrl === "string" ? audio.dataUrl : "";
+  const match = AUDIO_DATA_URL_RE.exec(dataUrl);
+  const mimeKey = match ? match[1].toLowerCase() : "";
+  const ext = AUDIO_EXT[mimeKey];
+  if (!match || !ext) return badRequest(res, "Enregistrement audio invalide.");
+  const buffer = Buffer.from(match[2], "base64");
+  if (!buffer.length || buffer.length > 8 * 1024 * 1024) {
+    return badRequest(res, "Enregistrement audio trop court ou trop lourd (8 Mo max).");
+  }
+
+  try {
+    const text = await transcribeAudio({
+      buffer,
+      filename: `dictation.${ext}`,
+      mimeType: mimeKey === "x-wav" || mimeKey === "wave" ? "audio/wav" : `audio/${mimeKey}`,
+    });
+    return ok(res, { text });
+  } catch (e) {
+    if (e instanceof AiUnavailableError) return res.status(503).json({ error: e.message });
+    logError("ai:transcribe", new Error(`${e?.constructor?.name ?? "Erreur"} (status=${e?.status ?? "?"})`));
+    return res.status(503).json({ error: "La transcription vocale est momentanément indisponible. Réessayez dans un instant." });
+  }
+}
+
 async function handleCapabilities(ctx, req, res) {
   if (req.method !== "GET") return methodNotAllowed(res);
   return ok(res, {
@@ -454,6 +500,7 @@ export default async function aiRoute(req, res) {
     // app.all ne retire pas le préfixe de montage : req.path vaut "/api/ai/chat".
     const path = req.path.replace(/^\/api\/ai/, "").replace(/\/+$/, "") || "/";
     if (path === "/chat") return await handleChat(ctx, req, res);
+    if (path === "/transcribe") return await handleTranscribe(ctx, req, res);
     if (path === "/capabilities") return await handleCapabilities(ctx, req, res);
     if (path === "/conversations" || path.startsWith("/conversations/")) {
       const id = path.startsWith("/conversations/") ? path.slice("/conversations/".length).split("/")[0] : undefined;

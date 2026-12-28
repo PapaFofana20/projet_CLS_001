@@ -91,7 +91,7 @@ app.use(corsMiddleware);
 // Corps JSON limité. Exception unique : POST /api/ai/chat accepte les pièces
 // jointes (images en data URL) — limite relevée pour cette seule route.
 app.use((req, res, next) => {
-  if (req.method === "POST" && req.path === "/api/ai/chat") {
+  if (req.method === "POST" && (req.path === "/api/ai/chat" || req.path === "/api/ai/transcribe")) {
     return express.json({ limit: "16mb" })(req, res, next);
   }
   return next();
@@ -199,6 +199,7 @@ app.all("/admin/mfa/disable", adminConfigGuard, adminMfa);
 // Classora AI : agent conversationnel (Groq côté serveur, JWT vérifié,
 // isolation par établissement, historique dédié).
 app.all("/api/ai/chat", aiRoute);
+app.all("/api/ai/transcribe", aiRoute);
 app.all("/api/ai/capabilities", aiRoute);
 app.all("/api/ai/conversations", aiRoute);
 app.all("/api/ai/conversations/:id", aiRoute);
