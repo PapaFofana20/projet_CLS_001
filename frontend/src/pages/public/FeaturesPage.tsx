@@ -36,12 +36,6 @@ export default function FeaturesPage() {
               <h2 id="espaces-title" className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl max-w-3xl mx-auto text-center">
                 Un espace <span className="text-forest-500">adapté</span> à chacun.
               </h2>
-              <div className="mt-8 max-w-3xl mx-auto space-y-4 text-lg leading-relaxed text-neutral-700 text-center sm:mt-10 md:mt-12">
-                <p className="text-justify-prose">
-                  La direction, les enseignants, les élèves et les parents disposent chacun de leur propre espace, avec les outils et les
-                  informations qui les concernent.
-                </p>
-              </div>
             </div>
             {/* Mobile : l'image occupe toute la largeur du panneau sans le déborder, avec son ratio d'origine.
                 À partir de sm, les hauteurs restent inchangées (proportion conservée sur ordinateur). */}
