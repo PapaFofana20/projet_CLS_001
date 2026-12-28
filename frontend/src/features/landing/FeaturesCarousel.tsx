@@ -2,7 +2,9 @@
 
 import { Container } from "@/components/layout/Container";
 import { Reveal } from "@/components/ui/Reveal";
-const dashboardImg = "/images/features-dashboard.webp";
+// ?v=2 : force le rechargement de l'image restaurée (composition complète
+// avec icônes, fond transparent) là où l'ancien laptop seul est en cache.
+const dashboardImg = "/images/features-dashboard.webp?v=2";
 
 /** Carrousel horizontal de cartes image. */
 export function FeaturesCarousel() {
