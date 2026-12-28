@@ -31,10 +31,12 @@ export function AIWelcome({ capabilities }: AIWelcomeProps) {
             <img src="/images/logo-mark-lime.svg" alt="Classora IA" className="size-12" />
           </div>
 
-          <h1 className="text-[40px] font-extrabold tracking-tight text-ink sm:text-[52px]">
-            {greetingOf(now.getHours())} {fullName}
+          <h1 className="text-[40px] font-extrabold tracking-tight sm:text-[52px]">
+            <span className="text-forest">{greetingOf(now.getHours())}</span>
+            <span className="text-lime">,</span>
+            <span className="text-forest">{fullName}</span>
           </h1>
-          <p className="mt-4 max-w-md text-[22px] leading-relaxed text-ink sm:text-[28px]">
+          <p className="mt-4 mx-auto max-w-md text-[22px] leading-relaxed text-ink sm:text-[28px]">
             Comment puis-je vous aider aujourd’hui ?
           </p>
 
