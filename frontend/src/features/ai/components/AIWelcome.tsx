@@ -33,10 +33,10 @@ export function AIWelcome({ capabilities }: AIWelcomeProps) {
 
           <h1 className="text-[40px] font-extrabold tracking-tight sm:text-[52px]">
             <span className="text-forest">{greetingOf(now.getHours())}</span>
-            <span className="text-lime">,</span>
+            <span className="text-lime">,</span>{" "}
             <span className="text-forest">{fullName}</span>
           </h1>
-          <p className="mt-4 mx-auto max-w-md text-[22px] leading-relaxed text-ink sm:text-[28px]">
+          <p className="mt-2 mx-auto max-w-md text-[24px] leading-relaxed text-forest sm:text-[32px]">
             Comment puis-je vous aider aujourd’hui ?
           </p>
 
