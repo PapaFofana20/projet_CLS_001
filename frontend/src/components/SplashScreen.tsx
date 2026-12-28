@@ -39,10 +39,10 @@ interface SplashScreenProps {
   exitDuration?: number;
 }
 
-/** Durées par défaut : ~3,85 s (introduction vivante sans bloquer la page). */
+/** Durées par défaut : ~4,8 s, dont un fondu de sortie lent et progressif (1,8 s). */
 const DEFAULT_ENTER_DURATION = 900;
 const DEFAULT_HOLD_DURATION = 2100;
-const DEFAULT_EXIT_DURATION = 850;
+const DEFAULT_EXIT_DURATION = 1800;
 
 /** Lecture défensive : localStorage peut être indisponible (navigation privée, quotas…). */
 function hasSeenSplash(storageKey: string): boolean {
@@ -664,7 +664,7 @@ const PLACEMENTS: ReadonlyArray<Placement> = [
  * Splash Screen — Animated Educational Doodle System.
  * - Fond vert profond #0F3D1E / #13522E inchangé, logo Classora citron centré intact
  * - Illustrations scolaires dessinées à la main, palette 100 % verte, 3 plans de profondeur
- * - Introduction ~3,85 s (apparition progressive des objets puis du logo) + flottement continu
+ * - Introduction ~4,8 s (apparition progressive des objets puis du logo, fondu de sortie lent 1,8 s) + flottement continu
  * - Surcouche non bloquante pour le rendu immédiat de la page
  */
 export function SplashScreen({
@@ -750,7 +750,9 @@ export function SplashScreen({
       style={
         {
           opacity: phase === "exit" ? 0 : 1,
-          transition: `opacity ${exitDuration}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+          transform: phase === "exit" ? "scale(1.015)" : "scale(1)",
+          // Fondu progressif : ease-in-out = lent au démarrage, au milieu et à la fin.
+          transition: `opacity ${exitDuration}ms cubic-bezier(0.65, 0, 0.35, 1), transform ${exitDuration}ms cubic-bezier(0.65, 0, 0.35, 1)`,
           "--sp-exit-duration": `${exitDuration}ms`,
         } as React.CSSProperties
       }

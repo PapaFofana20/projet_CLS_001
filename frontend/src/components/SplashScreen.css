@@ -38,7 +38,7 @@
    temps que lui, sans à-coup. */
 html,
 body {
-  transition: background-color var(--sp-exit-duration, 850ms) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color var(--sp-exit-duration, 1800ms) cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* Aucun fond blanc ne doit transparaître derrière le splash (rebond iOS,
@@ -217,7 +217,7 @@ html.splash-active body {
 
 #splash-screen[data-phase="exit"] .sp-logo-wrap {
   transform: scale(1.018);
-  transition: transform var(--sp-exit-duration, 850ms) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--sp-exit-duration, 1800ms) cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 .sp-logo-img {
