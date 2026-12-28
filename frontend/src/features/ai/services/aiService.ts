@@ -48,6 +48,26 @@ export function deleteAIConversation(id: string): Promise<{ ok: boolean }> {
   return callFunction<{ ok: boolean }>(`api/ai/conversations/${encodeURIComponent(id)}`, undefined, "DELETE");
 }
 
+/** Transcription d'un enregistrement vocal (repli dictée navigateur) via Whisper côté serveur. */
+export async function transcribeAudio(dataUrl: string): Promise<string> {
+  const base = await apiBase();
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error("Session expirée. Reconnectez-vous.");
+  const res = await fetch(`${base}/api/ai/transcribe`, {
+    method: "POST",
+    cache: "no-store",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ audio: { dataUrl } }),
+  });
+  if (!res.ok) throw await readError(res);
+  const payload = (await res.json()) as { text?: unknown };
+  return typeof payload.text === "string" ? payload.text.trim() : "";
+}
+
 export interface StreamChatParams {
   conversationId?: string | null;
   message?: string;
