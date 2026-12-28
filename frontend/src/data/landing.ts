@@ -33,6 +33,8 @@ export interface HeroSlide {
   src: string;
   alt: string;
   title: string;
+  /** Deux mots-clés maximum mis en évidence en vert lime dans le titre. */
+  highlights?: string[];
 }
 
 export const heroSlides: HeroSlide[] = [
@@ -40,31 +42,37 @@ export const heroSlides: HeroSlide[] = [
     src: hero1Img,
     alt: "Tout ce qu'il faut pour piloter votre école",
     title: "Gérez votre école avec sérénité, du CI à la Terminale.",
+    highlights: ["sérénité", "Terminale"],
   },
   {
     src: hero2Img,
     alt: "Deux enseignants souriants devant un ordinateur portable dans une salle de classe",
-    title: "École organisée.",
+    title: "Une école mieux organisée, un avenir mieux préparé.",
+    highlights: ["organisée", "préparé"],
   },
   {
     src: hero3Img,
     alt: "Deux membres de l'équipe Classora dans un couloir d'école",
-    title: "Tout réuni.",
+    title: "Toute votre école, réunie dans un seul espace.",
+    highlights: ["réunie", "espace"],
   },
   {
     src: hero4Img,
     alt: "Quatre élèves travaillant sur des ordinateurs à la bibliothèque",
-    title: "Enseignants accompagnés.",
+    title: "Donnez aux enseignants les moyens d'aller plus loin.",
+    highlights: ["enseignants", "loin"],
   },
   {
     src: hero5Img,
     alt: "L'équipe Classora serre la main d'un directeur d'école",
-    title: "Résultats clairs.",
+    title: "Comprenez les résultats. Anticipez les progrès.",
+    highlights: ["résultats", "progrès"],
   },
   {
     src: hero6Img,
     alt: "Membre de l'équipe Classora devant une école sénégalaise",
-    title: "IA scolaire.",
+    title: "L'intelligence artificielle au service de la réussite scolaire.",
+    highlights: ["intelligence", "artificielle"],
   },
 ];
 

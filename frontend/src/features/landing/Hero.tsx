@@ -1,6 +1,6 @@
 // Hero principal de la page d'accueil avec carrousel d'images synchronisé
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Container } from "@/components/layout/Container";
 import { ArrowButton } from "@/components/ui/ArrowButton";
 import { cn } from "@/utils/cn";
@@ -10,6 +10,17 @@ import { heroSlides } from "@/data/landing";
 // Défilement lent et continu : chaque diapositive (image + titre) reste 12 s,
 // avec 2,2 s de fondu croisé et d'apparition progressive synchronisés.
 const SLIDE_DURATION = 12000;
+
+/** Met en valeur les mots-clés en lime sans modifier un seul caractère du titre. */
+function renderHighlightedTitle(text: string, words: string[] = []): ReactNode {
+  if (!words.length) return text;
+  const escaped = words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const pattern = new RegExp(`(?<![\\p{L}\\p{N}])(${escaped.join("|")})(?![\\p{L}\\p{N}])`, "giu");
+  const targets = new Set(words.map((word) => word.toLowerCase()));
+  return text.split(pattern).map((part, index) =>
+    targets.has(part.toLowerCase()) ? <span key={index} className="text-lime">{part}</span> : part,
+  );
+}
 
 export function Hero() {
   // Index unique : il pilote à la fois l'image visible, le titre et l'indicateur.
@@ -79,7 +90,7 @@ export function Hero() {
           <div className="relative z-10 grid gap-8 px-6 pb-6 pt-nav-clearance sm:px-10 sm:pb-10 lg:px-14 lg:pb-14">
             <div className="max-w-3xl animate-fade-up">
               <h1 key={active} id="hero-title" className="animate-hero-slide text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl">
-                {activeSlide.title}
+                {renderHighlightedTitle(activeSlide.title, activeSlide.highlights)}
               </h1>
               <div className="mt-8 flex flex-wrap gap-3">
                 <ArrowButton to="/fonctionnalites" tone="lime">
