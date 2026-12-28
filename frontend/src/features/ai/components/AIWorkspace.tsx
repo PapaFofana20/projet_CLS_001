@@ -1,5 +1,5 @@
-// Espace de travail Classora AI : refonte UI/UX minimaliste premium.
-// Sidebar latérale (réduisable) + header discret + zone conversationnelle + compositeur.
+// Espace de travail Classora AI : refonte UI/UX minimaliste, fond blanc.
+// Sidebar latérale (réductible) + header discret + zone conversationnelle + compositeur.
 // Toute la logique métier (API, historique, streaming, rôles) est conservée via useClassoraAI.
 
 import { useEffect, useRef, useState } from "react";
@@ -8,7 +8,6 @@ import { AISidebar } from "./AISidebar";
 import { AIChat } from "./AIChat";
 import { AIInput } from "./AIInput";
 import { AIHeader } from "./AIHeader";
-import { useTheme } from "@/context/ThemeContext";
 
 /** Retire la syntaxe Markdown pour une lecture vocale naturelle. */
 function speechText(markdown: string): string {
@@ -29,7 +28,6 @@ function speechText(markdown: string): string {
 
 export function AIWorkspace() {
   const ai = useClassoraAI();
-  const { theme, toggleTheme } = useTheme();
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [speakOn, setSpeakOn] = useState(false);
@@ -55,16 +53,8 @@ export function AIWorkspace() {
 
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
-  const isDark = theme === "dark";
-
   return (
-    <div
-      className="flex h-[calc(100svh-24px)] min-h-[520px] overflow-hidden bg-white text-ink transition-colors duration-300"
-      style={{
-        backgroundColor: isDark ? "#171717" : "#ffffff",
-        color: isDark ? "#f5f5f5" : "#111111",
-      }}
-    >
+    <div className="flex h-[calc(100svh-24px)] min-h-[520px] overflow-hidden bg-white">
       <AISidebar
         conversations={ai.conversations}
         activeId={ai.activeId}
@@ -78,13 +68,11 @@ export function AIWorkspace() {
         onDelete={(id) => void ai.deleteConversation(id)}
       />
 
-      <section className="flex min-w-0 flex-1 flex-col bg-white text-ink transition-colors duration-300" aria-label="Conversation Classora AI" style={{ backgroundColor: isDark ? "#171717" : "#ffffff", color: isDark ? "#f5f5f5" : "#111111" }}>
+      <section className="flex min-w-0 flex-1 flex-col bg-white" aria-label="Conversation Classora AI">
         <AIHeader
           activeConversation={ai.conversations.find((c) => c.id === ai.activeId)}
           onMenu={() => setDrawerOpen(true)}
           onNew={ai.newConversation}
-          onToggleTheme={toggleTheme}
-          isDark={isDark}
         />
 
         <div className="flex min-w-0 flex-1 overflow-hidden flex-col">
@@ -96,7 +84,6 @@ export function AIWorkspace() {
             canRegenerate={ai.canRegenerate}
             onSuggestion={(prompt) => void ai.sendMessage(prompt)}
             onRegenerate={() => void ai.regenerate()}
-            isDark={isDark}
           />
         </div>
 
@@ -110,7 +97,6 @@ export function AIWorkspace() {
             onSend={(text, attachments) => void ai.sendMessage(text, attachments)}
             onStop={ai.stopGeneration}
             onDismissError={ai.clearError}
-            isDark={isDark}
           />
         </div>
       </section>

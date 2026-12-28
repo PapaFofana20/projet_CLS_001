@@ -17,10 +17,9 @@ interface Props {
   canRegenerate: boolean;
   onSuggestion: (prompt: string) => void;
   onRegenerate: () => void;
-  isDark: boolean;
 }
 
-export function AIChat({ messages, capabilities, streaming, loadingConversation, canRegenerate, onSuggestion, onRegenerate, isDark }: Props) {
+export function AIChat({ messages, capabilities, streaming, loadingConversation, canRegenerate, onSuggestion, onRegenerate }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const nearBottomRef = useRef(true);
@@ -45,9 +44,9 @@ export function AIChat({ messages, capabilities, streaming, loadingConversation,
   if (loadingConversation) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8" role="status" aria-label="Chargement de la conversation">
-        <Avatar className="size-12 rounded-full bg-leaf/10 text-[--color-ink]" name="" aria-label="Classora IA" />
+        <Avatar className="size-12 rounded-full bg-forest/10 text-forest" name="" aria-label="Classora IA" />
         <span className="animate-spin rounded-full border-4 border-forest/15 border-t-forest size-6" />
-        <p className="text-sm font-semibold text-forest/70 dark:text-forest">Chargement de la conversation…</p>
+        <p className="text-sm font-semibold text-forest/70">Chargement de la conversation…</p>
       </div>
     );
   }
@@ -55,7 +54,7 @@ export function AIChat({ messages, capabilities, streaming, loadingConversation,
   if (!messages.length) {
     return (
       <div className="flex flex-1 items-center justify-center overflow-y-auto px-4 py-10 sm:px-6">
-        <AIWelcome capabilities={capabilities} disabled={streaming} onSelect={onSuggestion} isDark={isDark} />
+        <AIWelcome capabilities={capabilities} disabled={streaming} onSelect={onSuggestion} />
       </div>
     );
   }
@@ -72,7 +71,6 @@ export function AIChat({ messages, capabilities, streaming, loadingConversation,
             isLastAssistant={index === lastAssistantIndex}
             canRegenerate={canRegenerate}
             onRegenerate={onRegenerate}
-            isDark={isDark}
           />
         ))}
         <div ref={bottomRef} className="h-2" />

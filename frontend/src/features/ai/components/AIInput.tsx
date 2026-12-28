@@ -1,6 +1,6 @@
 // Compositeur Classora AI : zone de saisie arrondie, pièces jointes,
 // dictée vocale et lecture des réponses. Toutes les fonctionnalités
-// existantes sont conservées, seule l'apparence est modernisée.
+// existantes sont conservées, seule l'apparence est modernisée (blanc, épuré).
 
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
@@ -29,7 +29,6 @@ interface Props {
   onSend: (text: string, attachments: AIAttachmentInput[]) => void;
   onStop: () => void;
   onDismissError?: () => void;
-  isDark: boolean;
 }
 
 function readAsDataUrl(file: Blob): Promise<string> {
@@ -108,7 +107,7 @@ function isMicRecordingSupported(): boolean {
   );
 }
 
-export function AIInput({ streaming, disabled, error, speakOn = false, onToggleSpeak, onSend, onStop, onDismissError, isDark }: Props) {
+export function AIInput({ streaming, disabled, error, speakOn = false, onToggleSpeak, onSend, onStop, onDismissError }: Props) {
   const [value, setValue] = useState("");
   const [attachments, setAttachments] = useState<AIAttachmentInput[]>([]);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -255,39 +254,33 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
   const tooLong = value.length > MAX_CHARS;
   const canSend = (Boolean(value.trim()) || attachments.length > 0) && !tooLong && !disabled && !streaming && !reading;
 
-  const composerBg = isDark ? "#212121" : "#ffffff";
-  const composerBorder = isDark ? "#333333" : "#e5e7eb";
-  const composerText = isDark ? "#f5f5f5" : "#111111";
-  const placeholderColor = isDark ? "#737373" : "#a3a3a3";
-  const surfaceBg = isDark ? "#171717" : "#f5f5f5";
-
   return (
     <div className="mx-auto w-full max-w-[760px]">
       {error && (
-        <div role="alert" className="mb-2 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-danger dark:bg-red-50/20">
+        <div role="alert" className="mb-2 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
           <Icon name="error" className="shrink-0 text-[16px]" />
           <span className="flex-1">{error}</span>
           {onDismissError && (
-            <button type="button" onClick={onDismissError} aria-label="Fermer l'erreur" className="rounded-full p-1 hover:bg-danger/10">
+            <button type="button" onClick={onDismissError} aria-label="Fermer l'erreur" className="rounded-full p-1 hover:bg-red-100">
               <Icon name="close" className="text-[15px]" />
             </button>
           )}
         </div>
       )}
       {fileError && (
-        <div role="alert" className="mb-2 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-danger dark:bg-red-50/20">
+        <div role="alert" className="mb-2 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
           <Icon name="error" className="shrink-0 text-[16px]" />
           <span className="flex-1">{fileError}</span>
-          <button type="button" onClick={() => setFileError(null)} aria-label="Fermer" className="rounded-full p-1 hover:bg-danger/10">
+          <button type="button" onClick={() => setFileError(null)} aria-label="Fermer" className="rounded-full p-1 hover:bg-red-100">
             <Icon name="close" className="text-[15px]" />
           </button>
         </div>
       )}
       {voiceError && (
-        <div role="alert" className="mb-2 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-danger dark:bg-red-50/20">
+        <div role="alert" className="mb-2 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
           <Icon name="error" className="shrink-0 text-[16px]" />
           <span className="flex-1">{voiceError}</span>
-          <button type="button" onClick={() => setVoiceError(null)} aria-label="Fermer" className="rounded-full p-1 hover:bg-danger/10">
+          <button type="button" onClick={() => setVoiceError(null)} aria-label="Fermer" className="rounded-full p-1 hover:bg-red-100">
             <Icon name="close" className="text-[15px]" />
           </button>
         </div>
@@ -296,7 +289,7 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
         {attachments.length > 0 && (
           <ul className="mb-2 flex flex-wrap gap-2 px-1.5" aria-label="Pièces jointes">
             {attachments.map((a, i) => (
-              <li key={`${a.name}-${i}`} className="inline-flex max-w-[260px] items-center gap-2 rounded-2xl border border-white/60 bg-white px-2 py-1 text-xs font-medium text-neutral-600 dark:text-a3a3a3 transition-colors" style={{ borderColor: isDark ? "#333333" : "rgba(255,255,255,0.6)" }}>
+              <li key={`${a.name}-${i}`} className="inline-flex max-w-[260px] items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-2 py-1 text-xs font-medium text-neutral-600">
                 {isImageAttachment(a) ? (
                   <img src={a.dataUrl} alt="" className="size-8 shrink-0 rounded-xl object-cover" />
                 ) : (
@@ -309,7 +302,7 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
                   type="button"
                   onClick={() => removeAttachment(i)}
                   aria-label={`Retirer ${a.name}`}
-                  className="grid size-6 shrink-0 place-items-center rounded-full text-neutral-400 dark:text-a3a3a3 transition hover:bg-white dark:hover:bg-white/10 hover:text-ink"
+                  className="grid size-6 shrink-0 place-items-center rounded-full text-neutral-400 transition hover:bg-neutral-100 hover:text-ink"
                 >
                   <Icon name="close" className="text-[14px]" />
                 </button>
@@ -329,8 +322,7 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
           onKeyDown={onKeyDown}
           placeholder={transcribing ? "Transcription en cours…" : listening ? "Enregistrement en cours… parlez maintenant" : "Message à Classora AI…"}
           className={cn(
-            "rounded-2xl px-4 py-3 transition focus-within:border-lime/50 resize-none w-full min-h-[52px] max-h-[200px] text-[15px] leading-relaxed outline-none",
-            `bg-[${composerBg}] border border-[${composerBorder}] text-[${composerText}] placeholder:text-[${placeholderColor}]`,
+            "rounded-2xl border border-neutral-200 bg-white px-4 py-3 transition focus-within:border-forest/40 resize-none w-full min-h-[52px] max-h-[200px] text-[15px] leading-relaxed text-ink placeholder:text-neutral-400 outline-none",
             disabled && "opacity-60",
           )}
         />
@@ -352,7 +344,7 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
             title="Joindre une image ou un fichier (PDF, Word, texte)"
             className={cn(
               "rounded-full px-3 py-1.5 transition",
-              `bg-[${surfaceBg}] text-neutral-500 hover:bg-lime hover:text-forest disabled:cursor-not-allowed disabled:opacity-40`,
+              "bg-neutral-100 text-neutral-500 hover:bg-lime hover:text-forest disabled:cursor-not-allowed disabled:opacity-40",
             )}
           >
             {PaperclipIcon}
@@ -374,8 +366,8 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
             aria-pressed={listening}
             className={cn(
               "rounded-full px-3 py-1.5 transition",
-              `bg-[${surfaceBg}]`,
-              listening ? "animate-pulse text-danger" : "text-neutral-500 hover:bg-lime hover:text-forest",
+              "bg-neutral-100",
+              listening ? "animate-pulse text-red-600" : "text-neutral-500 hover:bg-lime hover:text-forest",
             )}
           >
             {MicIcon}
@@ -389,16 +381,16 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
               aria-pressed={speakOn}
               className={cn(
                 "rounded-full px-3 py-1.5 transition",
-                `bg-[${surfaceBg}]`,
-                speakOn ? "bg-forest text-white hover:bg-forest-600" : "text-neutral-500 hover:bg-mist hover:text-forest",
+                "bg-neutral-100",
+                speakOn ? "bg-forest text-white hover:bg-forest-600" : "text-neutral-500 hover:bg-neutral-200 hover:text-forest",
               )}
             >
               {SpeakerIcon}
             </button>
           )}
-          {reading && <span className="ml-1 text-[11px] font-medium text-neutral-400 dark:text-a3a3a3">Lecture du fichier…</span>}
-          {transcribing && <span className="ml-1 text-[11px] font-medium text-neutral-400 dark:text-a3a3a3">Transcription…</span>}
-          {tooLong && <span className="ml-1 text-[11px] font-medium text-danger">{value.length} / {MAX_CHARS}</span>}
+          {reading && <span className="ml-1 text-[11px] font-medium text-neutral-400">Lecture du fichier…</span>}
+          {transcribing && <span className="ml-1 text-[11px] font-medium text-neutral-400">Transcription…</span>}
+          {tooLong && <span className="ml-1 text-[11px] font-medium text-red-600">{value.length} / {MAX_CHARS}</span>}
           <span className="flex-1" />
           {streaming ? (
             <button
@@ -406,7 +398,7 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
               onClick={onStop}
               aria-label="Arrêter la génération"
               title="Arrêter la génération"
-              className="rounded-full border border-white/60 bg-white text-ink px-3 py-1.5 transition hover:bg-white/80 dark:hover:bg-white/20" style={{ borderColor: isDark ? "#333333" : "rgba(255,255,255,0.6)" }}
+              className="rounded-full border border-neutral-300 bg-white text-ink px-3 py-1.5 transition hover:bg-neutral-100"
             >
               <svg viewBox="0 0 24 24" className="size-3.5" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor" /></svg>
             </button>
@@ -419,8 +411,8 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
               title="Envoyer"
               className={cn(
                 "rounded-full px-3.5 py-1.5 transition",
-                `bg-forest text-white hover:bg-forest-600`,
-                canSend ? "" : "cursor-not-allowed bg-neutral-200 dark:bg-white/10 text-neutral-300",
+                "bg-forest text-white hover:bg-forest-600",
+                canSend ? "" : "cursor-not-allowed bg-neutral-200 text-neutral-300",
               )}
             >
               <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -429,7 +421,7 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
             </button>
           )}
         </div>
-        <p className="mt-2 text-center text-[11px] text-neutral-400 dark:text-a3a3a3">
+        <p className="mt-2 text-center text-[11px] text-neutral-400">
           Classora AI peut se tromper · vérifiez les informations importantes.
         </p>
       </div>
