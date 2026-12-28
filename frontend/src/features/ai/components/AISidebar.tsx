@@ -189,7 +189,11 @@ export function AISidebar({
 
   return (
     <>
-      <aside className={cn("no-print hidden h-full shrink-0 flex-col overflow-hidden border-r border-neutral-200 transition-[width] duration-200 lg:flex", collapsed ? "w-[72px]" : "w-[260px]")}>
+      <aside
+        className={cn("no-print hidden h-full shrink-0 flex-col overflow-hidden border-r border-neutral-200 transition-[width] duration-200 lg:flex", collapsed ? "w-[72px]" : "w-[260px]")}
+        onMouseEnter={() => { if (collapsed) onToggleCollapse(); }}
+        onMouseLeave={() => { if (!collapsed) onToggleCollapse(); }}
+      >
         {content}
       </aside>
       {drawerOpen && (

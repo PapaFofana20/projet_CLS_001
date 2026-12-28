@@ -21,10 +21,9 @@ export function AIWelcome({ capabilities }: AIWelcomeProps) {
   }, []);
 
   const fullName = `${user.firstName} ${user.lastName}`.trim() || "bienvenue";
-  const firstName = user.firstName || fullName;
 
   return (
-    <div className="flex flex-1 items-center justify-center overflow-y-auto px-4 py-10 sm:px-6">
+    <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
       <div className="mx-auto w-full max-w-3xl">
         <div className="text-center space-y-6">
           {/* Symbole Classora */}
@@ -32,12 +31,10 @@ export function AIWelcome({ capabilities }: AIWelcomeProps) {
             <img src="/images/logo-mark-lime.svg" alt="Classora IA" className="size-12" />
           </div>
 
-          <h1 className="text-[34px] font-extrabold tracking-tight text-ink sm:text-[44px]">
-            <span>{greetingOf(now.getHours())},</span>
-            <br />
-            <span className="mt-0.5 block text-forest">{firstName}</span>
+          <h1 className="text-[40px] font-extrabold tracking-tight text-ink sm:text-[52px]">
+            {greetingOf(now.getHours())} {fullName}
           </h1>
-          <p className="mt-2 max-w-md text-[20px] leading-relaxed text-ink sm:text-[24px]">
+          <p className="mt-4 max-w-md text-[22px] leading-relaxed text-ink sm:text-[28px]">
             Comment puis-je vous aider aujourd’hui ?
           </p>
 

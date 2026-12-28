@@ -52,7 +52,7 @@ export function AIChat({ messages, capabilities, streaming, loadingConversation,
 
   if (!messages.length) {
     return (
-      <div className="flex flex-1 items-center justify-center overflow-y-auto px-4 py-10 sm:px-6">
+      <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
         <AIWelcome capabilities={capabilities} />
       </div>
     );

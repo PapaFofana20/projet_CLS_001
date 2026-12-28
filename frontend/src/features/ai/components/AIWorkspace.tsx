@@ -28,7 +28,7 @@ function speechText(markdown: string): string {
 
 export function AIWorkspace() {
   const ai = useClassoraAI();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [speakOn, setSpeakOn] = useState(false);
   const lastSpokenRef = useRef<string | null>(null);
