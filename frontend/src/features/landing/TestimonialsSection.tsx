@@ -35,9 +35,10 @@ export function TestimonialsSection() {
                 <Icon name="format_quote" fill className="text-[44px] text-forest" />
                 <blockquote className="mt-3 flex-1 text-base leading-relaxed">« {t.quote} »</blockquote>
                 <figcaption className="mt-6">
-                  <p className="text-sm font-bold">{t.name}</p>
-                  <p className="text-xs font-bold text-forest">
-                    {t.role} · {t.school}
+                  <p className="text-lg font-extrabold leading-snug">{t.name}</p>
+                  <p className="mt-1 text-sm font-bold leading-snug text-forest">
+                    {t.role}
+                    <span className="mt-0.5 block text-sm font-medium text-forest/70">{t.school}</span>
                   </p>
                 </figcaption>
               </div>
