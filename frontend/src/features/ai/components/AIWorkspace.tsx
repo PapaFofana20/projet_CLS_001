@@ -82,7 +82,6 @@ export function AIWorkspace() {
             streaming={ai.streaming}
             loadingConversation={ai.loadingConversation}
             canRegenerate={ai.canRegenerate}
-            onSuggestion={(prompt) => void ai.sendMessage(prompt)}
             onRegenerate={() => void ai.regenerate()}
           />
         </div>

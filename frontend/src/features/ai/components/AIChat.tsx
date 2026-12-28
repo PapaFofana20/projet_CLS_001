@@ -15,11 +15,10 @@ interface Props {
   streaming: boolean;
   loadingConversation: boolean;
   canRegenerate: boolean;
-  onSuggestion: (prompt: string) => void;
   onRegenerate: () => void;
 }
 
-export function AIChat({ messages, capabilities, streaming, loadingConversation, canRegenerate, onSuggestion, onRegenerate }: Props) {
+export function AIChat({ messages, capabilities, streaming, loadingConversation, canRegenerate, onRegenerate }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const nearBottomRef = useRef(true);
@@ -54,7 +53,7 @@ export function AIChat({ messages, capabilities, streaming, loadingConversation,
   if (!messages.length) {
     return (
       <div className="flex flex-1 items-center justify-center overflow-y-auto px-4 py-10 sm:px-6">
-        <AIWelcome capabilities={capabilities} disabled={streaming} onSelect={onSuggestion} />
+        <AIWelcome capabilities={capabilities} />
       </div>
     );
   }
