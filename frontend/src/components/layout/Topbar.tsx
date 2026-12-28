@@ -2,25 +2,21 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
-import { useSchool } from "@/context/SchoolContext";
 import { useTeaching } from "@/context/TeachingContext";
 import { usePlatformStatus } from "@/context/PlatformContext";
-import { todayIso } from "@/data/school";
 import type { SessionUser } from "@/types";
-import { formatLongDate } from "@/utils/format";
 import { ROLE_LABELS } from "@/utils/permissions";
-import { ProfileAvatar } from "@/components/ui/Brand";
+import { Logo, ProfileAvatar } from "@/components/ui/Brand";
 import { ContextSwitcher } from "@/components/ui/ContextSwitcher";
 import { Icon } from "@/components/ui/Icon";
 import { ConfirmDialog } from "@/components/ui/Modal";
 import { ChildSwitcher } from "./ChildSwitcher";
 
-// Barre supérieure : on affiche l'école, les compteurs et le profil ici.
+// Barre supérieure : on affiche le logo Classora, les compteurs et le profil ici.
 export function Topbar({ user, onMenu }: { user: SessionUser; onMenu: () => void }) {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const { contexts, active, setActiveKey } = useTeaching();
-  const school = useSchool();
   const { status } = usePlatformStatus();
   const [menu, setMenu] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
@@ -46,12 +42,8 @@ export function Topbar({ user, onMenu }: { user: SessionUser; onMenu: () => void
         <button type="button" onClick={onMenu} aria-label="Ouvrir le menu" className="grid size-11 shrink-0 place-items-center rounded-full bg-white shadow-card lg:hidden">
           <Icon name="menu" />
         </button>
-        <div className="min-w-0">
-          <span className="block truncate text-sm font-bold leading-tight text-ink sm:text-base">{school.schoolName || "Mon école"}</span>
-          {school.school?.matricule && (
-            <span className="block text-[11px] font-semibold tracking-wider text-forest-500">{school.school.matricule}</span>
-          )}
-          <p className="mt-1 hidden text-sm font-semibold text-neutral-600 sm:block sm:text-base">{formatLongDate(todayIso())}</p>
+        <div className="min-w-0 flex items-center gap-2">
+          <Logo dark={false} className="h-8 sm:h-10" />
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
           {user.role === "professeur" && <ContextSwitcher id="ctx-desktop" contexts={contexts} value={active?.key} onChange={setActiveKey} className="hidden w-60 md:block" />}

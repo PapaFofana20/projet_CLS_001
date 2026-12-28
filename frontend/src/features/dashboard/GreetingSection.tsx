@@ -29,7 +29,7 @@ const capitalize = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : 
 /** Carte d'accueil du tableau de bord. */
 export function GreetingSection() {
   const user = useCurrentUser();
-  const { schoolName, settings } = useSchool();
+  const { schoolName, settings, school } = useSchool();
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -66,6 +66,11 @@ export function GreetingSection() {
           <h2 className="mt-3 text-[28px] font-extrabold leading-[1.06] tracking-[-0.035em] sm:text-[40px]">
             <span>{greetingOf(now.getHours())},</span>
             <span className="mt-0.5 block text-lime">{fullName}</span>
+            {school?.matricule && (
+              <span className="mt-0.5 block text-[11px] font-semibold tracking-wider text-forest-500">
+                Matricule : {school.matricule}
+              </span>
+            )}
           </h2>
           <GreetingCarousel3D className="absolute -top-3 right-0 size-28 sm:-top-5 sm:size-40" />
         </div>
