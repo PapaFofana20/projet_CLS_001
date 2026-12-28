@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } fro
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/utils/cn";
 import type { AIAttachmentInput } from "../types/ai.types";
+import { transcribeAudio } from "../services/aiService";
 // Worker PDF bundlé par Vite, chargé seulement si un PDF est joint.
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
@@ -27,7 +28,7 @@ interface Props {
   onDismissError?: () => void;
 }
 
-function readAsDataUrl(file: File): Promise<string> {
+function readAsDataUrl(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
@@ -94,22 +95,13 @@ const SpeakerIcon = (
   </svg>
 );
 
-type SpeechRecognitionCtor = new () => {
-  lang: string;
-  interimResults: boolean;
-  continuous: boolean;
-  maxAlternatives: number;
-  start: () => void;
-  stop: () => void;
-  abort: () => void;
-  onresult: ((e: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal?: boolean }> }) => void) | null;
-  onerror: (() => void) | null;
-  onend: (() => void) | null;
-};
-
-function getRecognitionCtor(): SpeechRecognitionCtor | null {
-  const w = window as unknown as { SpeechRecognition?: SpeechRecognitionCtor; webkitSpeechRecognition?: SpeechRecognitionCtor };
-  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+function isMicRecordingSupported(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof navigator !== "undefined" &&
+    Boolean(navigator.mediaDevices?.getUserMedia) &&
+    typeof MediaRecorder !== "undefined"
+  );
 }
 
 export function AIInput({ streaming, disabled, error, speakOn = false, onToggleSpeak, onSend, onStop, onDismissError }: Props) {
@@ -118,11 +110,16 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
   const [fileError, setFileError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
   const [listening, setListening] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
   const ref = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const recognitionRef = useRef<InstanceType<SpeechRecognitionCtor> | null>(null);
-  const baseValueRef = useRef("");
-  const speechSupported = typeof window !== "undefined" && getRecognitionCtor() !== null;
+  const mediaRef = useRef<{ recorder: MediaRecorder; stream: MediaStream } | null>(null);
+  // Intention de l'utilisateur : vrai entre le clic sur le micro et le clic d'arrêt.
+  const wantListeningRef = useRef(false);
+  // Vrai quand l'audio en cours doit être jeté (nouveau message envoyé, démontage).
+  const discardAudioRef = useRef(false);
+  const micSupported = isMicRecordingSupported();
 
   useEffect(() => {
     const el = ref.current;
@@ -131,7 +128,14 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
     el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
   }, [value, listening]);
 
-  useEffect(() => () => { recognitionRef.current?.abort(); }, []);
+  useEffect(() => () => {
+    wantListeningRef.current = false;
+    discardAudioRef.current = true;
+    const media = mediaRef.current;
+    mediaRef.current = null;
+    if (media && media.recorder.state !== "inactive") media.recorder.stop();
+    media?.stream.getTracks().forEach((t) => t.stop());
+  }, []);
 
   const submit = () => {
     const text = value.trim();
@@ -175,39 +179,78 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
 
   const removeAttachment = (index: number) => setAttachments((prev) => prev.filter((_, i) => i !== index));
 
+  const stopVoice = (discardAudio = true) => {
+    wantListeningRef.current = false;
+    discardAudioRef.current = discardAudio;
+    setListening(false);
+    const media = mediaRef.current;
+    if (media && media.recorder.state !== "inactive") media.recorder.stop();
+  };
+
+  // Arrête l'enregistrement dès qu'une génération commence (message envoyé) :
+  // l'audio en cours est jeté, le texte déjà saisi reste dans le champ.
+  useEffect(() => { if (streaming) stopVoice(true); }, [streaming]);
+
+  const startRecorder = async () => {
+    setVoiceError(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!wantListeningRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      const mimeCandidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+      const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m));
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        mediaRef.current = null;
+        setListening(false);
+        if (discardAudioRef.current) return;
+        const mime = (recorder.mimeType || "audio/webm").split(";")[0] || "audio/webm";
+        const blob = new Blob(chunks, { type: mime });
+        if (!blob.size) return;
+        setTranscribing(true);
+        try {
+          const dataUrl = await readAsDataUrl(blob);
+          const text = await transcribeAudio(dataUrl);
+          if (text) {
+            setValue((prev) => `${prev.trim() ? `${prev.trim()} ` : ""}${text.trim()} `.slice(0, MAX_CHARS + 200));
+          }
+        } catch (e) {
+          setVoiceError(e instanceof Error ? e.message : "Transcription vocale impossible.");
+        } finally {
+          setTranscribing(false);
+        }
+      };
+      mediaRef.current = { recorder, stream };
+      recorder.start();
+      setListening(true);
+    } catch (e) {
+      wantListeningRef.current = false;
+      setListening(false);
+      if (e instanceof DOMException && (e.name === "NotAllowedError" || e.name === "SecurityError")) {
+        setVoiceError("Micro inaccessible : autorisez l'accès au microphone dans votre navigateur, puis réessayez.");
+      } else {
+        setVoiceError("Impossible de démarrer l'enregistrement vocal. Vérifiez votre microphone puis réessayez.");
+      }
+    }
+  };
+
+  /** Un clic démarre l'enregistrement ; un second clic l'arrête et lance la transcription. */
   const toggleListening = () => {
-    if (listening) {
-      recognitionRef.current?.stop();
+    if (listening || wantListeningRef.current) {
+      stopVoice(false);
       return;
     }
-    const Ctor = getRecognitionCtor();
-    if (!Ctor) return;
-    baseValueRef.current = value.trim() ? `${value.trim()} ` : "";
-    const rec = new Ctor();
-    rec.lang = "fr-FR";
-    rec.interimResults = true;
-    rec.continuous = true;
-    rec.maxAlternatives = 1;
-    rec.onresult = (e) => {
-      let interim = "";
-      let finals = "";
-      for (let i = 0; i < e.results.length; i++) {
-        const result = e.results[i] as ArrayLike<{ transcript: string }> & { isFinal?: boolean };
-        const text = result[0]?.transcript ?? "";
-        if (result.isFinal) finals += text;
-        else interim += text;
-      }
-      setValue((baseValueRef.current + finals + interim).slice(0, MAX_CHARS + 200));
-    };
-    rec.onerror = () => setListening(false);
-    rec.onend = () => setListening(false);
-    recognitionRef.current = rec;
+    if (transcribing) return;
+    setVoiceError(null);
+    discardAudioRef.current = false;
+    wantListeningRef.current = true;
     setListening(true);
-    try {
-      rec.start();
-    } catch {
-      setListening(false);
-    }
+    void startRecorder();
   };
 
   const tooLong = value.length > MAX_CHARS;
@@ -235,12 +278,16 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
           </button>
         </div>
       )}
-      <div
-        className={cn(
-          "rounded-[26px] border border-neutral-200 bg-white px-2.5 pb-2 pt-2.5 shadow-[0_2px_18px_rgba(10,50,25,0.07)] transition focus-within:border-neutral-300",
-          disabled && "opacity-60",
-        )}
-      >
+{voiceError && (
+        <div role="alert" className="mb-2 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-danger">
+          <Icon name="error" className="shrink-0 text-[16px]" />
+          <span className="flex-1">{voiceError}</span>
+          <button type="button" onClick={() => setVoiceError(null)} aria-label="Fermer" className="rounded-full p-1 hover:bg-danger/10">
+            <Icon name="close" className="text-[15px]" />
+          </button>
+        </div>
+      )}
+      <div className="space-y-3">
         {attachments.length > 0 && (
           <ul className="mb-2 flex flex-wrap gap-2 px-1.5" aria-label="Pièces jointes">
             {attachments.map((a, i) => (
@@ -275,8 +322,11 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
           maxLength={MAX_CHARS + 200}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder={listening ? "Écoute en cours… parlez maintenant" : "Message à Classora AI…"}
-          className="max-h-[200px] min-h-10 w-full resize-none bg-transparent px-2.5 py-1.5 text-[15px] leading-relaxed text-ink placeholder:text-neutral-400 focus:outline-none"
+          placeholder={transcribing ? "Transcription en cours…" : listening ? "Enregistrement en cours… parlez maintenant" : "Message à Classora AI…"}
+          className={cn(
+            "rounded-xl bg-white px-3.5 pb-2.5 pt-2 shadow-[0_2px_18px_rgba(10,50,25,0.07)] transition focus-within:border-forest/40 resize-none w-full min-h-[48px] max-h-[200px] text-[15px] leading-relaxed text-ink placeholder:text-neutral-400 outline-none",
+            disabled && "opacity-60",
+          )}
         />
         <div className="flex items-center gap-1 px-1.5">
           <input
@@ -294,20 +344,30 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
             disabled={disabled || reading || attachments.length >= MAX_FILES}
             aria-label="Joindre une image ou un fichier"
             title="Joindre une image ou un fichier (PDF, Word, texte)"
-            className="grid size-9 place-items-center rounded-full text-neutral-500 transition hover:bg-mist hover:text-forest disabled:cursor-not-allowed disabled:opacity-40"
+            className={cn(
+              "rounded-full bg-mist px-3 py-1.5 text-neutral-500 transition hover:bg-lime hover:text-forest disabled:cursor-not-allowed disabled:opacity-40",
+            )}
           >
             {PaperclipIcon}
           </button>
           <button
             type="button"
             onClick={toggleListening}
-            disabled={disabled || !speechSupported || streaming}
-            aria-label={listening ? "Arrêter la dictée vocale" : "Dicter votre message à la voix"}
-            title={speechSupported ? (listening ? "Arrêter la dictée" : "Dictée vocale") : "Dictée vocale non prise en charge par ce navigateur"}
+            disabled={disabled || !micSupported || streaming || transcribing}
+            aria-label={listening ? "Arrêter l'enregistrement vocal" : "Enregistrer un message vocal"}
+            title={
+              !micSupported
+                ? "Enregistrement vocal non pris en charge par ce navigateur"
+                : listening
+                  ? "Arrêter l'enregistrement"
+                  : transcribing
+                    ? "Transcription en cours…"
+                    : "Cliquez pour enregistrer un message vocal"
+            }
             aria-pressed={listening}
             className={cn(
-              "grid size-9 place-items-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-40",
-              listening ? "animate-pulse bg-red-50 text-danger" : "text-neutral-500 hover:bg-mist hover:text-forest",
+              "rounded-full bg-mist px-3 py-1.5 transition",
+              listening ? "animate-pulse text-danger" : "text-neutral-500 hover:bg-lime hover:text-forest",
             )}
           >
             {MicIcon}
@@ -320,7 +380,7 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
               title={speakOn ? "Lecture vocale activée" : "Lire les réponses à voix haute"}
               aria-pressed={speakOn}
               className={cn(
-                "grid size-9 place-items-center rounded-full transition",
+                "rounded-full bg-mist px-3 py-1.5 transition",
                 speakOn ? "bg-forest text-white hover:bg-forest-600" : "text-neutral-500 hover:bg-mist hover:text-forest",
               )}
             >
@@ -328,6 +388,7 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
             </button>
           )}
           {reading && <span className="ml-1 text-[11px] font-medium text-neutral-400">Lecture du fichier…</span>}
+          {transcribing && <span className="ml-1 text-[11px] font-medium text-neutral-400">Transcription…</span>}
           {tooLong && <span className="ml-1 text-[11px] font-medium text-danger">{value.length} / {MAX_CHARS}</span>}
           <span className="flex-1" />
           {streaming ? (
@@ -336,7 +397,9 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
               onClick={onStop}
               aria-label="Arrêter la génération"
               title="Arrêter la génération"
-              className="grid size-9 place-items-center rounded-full border border-neutral-300 bg-white text-ink transition hover:bg-mist"
+              className={cn(
+                "rounded-full border border-neutral-300 bg-white text-ink px-3 py-1.5 transition hover:bg-mist",
+              )}
             >
               <svg viewBox="0 0 24 24" className="size-3.5" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor" /></svg>
             </button>
@@ -348,8 +411,8 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
               aria-label="Envoyer le message"
               title="Envoyer"
               className={cn(
-                "grid size-9 place-items-center rounded-full transition",
-                canSend ? "bg-forest text-white hover:bg-forest-600" : "cursor-not-allowed bg-neutral-100 text-neutral-300",
+                "rounded-full bg-forest text-white hover:bg-forest-600 transition",
+                canSend ? "" : "cursor-not-allowed bg-neutral-100 text-neutral-300",
               )}
             >
               <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">

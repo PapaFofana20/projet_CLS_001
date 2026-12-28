@@ -2,6 +2,7 @@
 // intelligent (on ne force le bas que si l'utilisateur y est déjà).
 
 import { useEffect, useRef } from "react";
+import { Avatar } from "@/components/ui/Brand";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/utils/cn";
 import { AIMessage } from "./AIMessage";
@@ -58,8 +59,9 @@ export function AIChat({ messages, capabilities, streaming, loadingConversation,
 
   if (loadingConversation) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8" role="status" aria-label="Chargement de la conversation">
-        <span className="size-8 animate-spin rounded-full border-4 border-forest/15 border-t-forest" />
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8" role="status" aria-label="Chargement de la conversation">
+        <Avatar className="size-12 rounded-full bg-leaf/10 text-leaf" name="" aria-label="Classora IA" />
+        <span className="animate-spin rounded-full border-4 border-forest/15 border-t-forest size-6 mr-3" />
         <p className="text-sm font-semibold text-forest/70">Chargement de la conversation…</p>
       </div>
     );
@@ -73,8 +75,12 @@ export function AIChat({ messages, capabilities, streaming, loadingConversation,
     return (
       <div className="flex flex-1 items-center justify-center overflow-y-auto px-4 py-10 sm:px-8">
         <div className="mx-auto w-full max-w-3xl">
-          <h1 className="text-[26px] font-medium tracking-tight text-ink sm:text-[32px]">{intro.title}</h1>
-          <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-neutral-500">{intro.subtitle}</p>
+          <div className="text-center">
+            <Avatar className="size-16 rounded-full bg-leaf text-[--color-ink]" name={intro.title?.charAt(0)} aria-label="Classora IA">
+            </Avatar>
+            <h1 className="text-[26px] font-medium tracking-tight text-ink sm:text-[32px]">{intro.title}</h1>
+            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-neutral-500">{intro.subtitle}</p>
+          </div>
           {capabilities && !capabilities.configured ? (
             <p className="mt-5 inline-flex items-center gap-2 rounded-xl bg-red-50 px-3.5 py-2 text-xs font-semibold text-danger">
               <Icon name="error" className="text-[18px]" />
@@ -94,8 +100,8 @@ export function AIChat({ messages, capabilities, streaming, loadingConversation,
 
   const lastAssistantIndex = messages.map((m) => m.role).lastIndexOf("assistant");
   return (
-    <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
-      <div className={cn("mx-auto max-w-3xl space-y-7")}>
+    <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto">
+      <div className={cn("mx-auto max-w-3xl space-y-8 pt-2")}>
         {messages.map((message, index) => (
           <AIMessage
             key={message.id}
