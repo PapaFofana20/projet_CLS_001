@@ -1,13 +1,14 @@
-// Espace de travail Classora AI : sidebar claire + chat + composer.
-// Rendu épuré façon ChatGPT/Gemini : pas de carte bordée, pas de sous-titres
-// redondants, la conversation occupe toute la surface disponible.
+// Espace de travail Classora AI : refonte UI/UX minimaliste premium.
+// Sidebar latérale (réduisable) + header discret + zone conversationnelle + compositeur.
+// Toute la logique métier (API, historique, streaming, rôles) est conservée via useClassoraAI.
 
 import { useEffect, useRef, useState } from "react";
-import { Icon } from "@/components/ui/Icon";
 import { useClassoraAI } from "../hooks/useClassoraAI";
 import { AISidebar } from "./AISidebar";
 import { AIChat } from "./AIChat";
 import { AIInput } from "./AIInput";
+import { AIHeader } from "./AIHeader";
+import { useTheme } from "@/context/ThemeContext";
 
 /** Retire la syntaxe Markdown pour une lecture vocale naturelle. */
 function speechText(markdown: string): string {
@@ -28,6 +29,7 @@ function speechText(markdown: string): string {
 
 export function AIWorkspace() {
   const ai = useClassoraAI();
+  const { theme, toggleTheme } = useTheme();
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [speakOn, setSpeakOn] = useState(false);
@@ -53,12 +55,19 @@ export function AIWorkspace() {
 
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
+  const isDark = theme === "dark";
+
   return (
-    <div className="flex h-[calc(100svh-24px)] min-h-[520px] overflow-hidden bg-white">
+    <div
+      className="flex h-[calc(100svh-24px)] min-h-[520px] overflow-hidden bg-white text-ink transition-colors duration-300"
+      style={{
+        backgroundColor: isDark ? "#171717" : "#ffffff",
+        color: isDark ? "#f5f5f5" : "#111111",
+      }}
+    >
       <AISidebar
         conversations={ai.conversations}
         activeId={ai.activeId}
-        capabilities={ai.capabilities}
         collapsed={collapsed}
         drawerOpen={drawerOpen}
         onToggleCollapse={() => setCollapsed((v) => !v)}
@@ -69,48 +78,29 @@ export function AIWorkspace() {
         onDelete={(id) => void ai.deleteConversation(id)}
       />
 
-      <section className="flex min-w-0 flex-1 flex-col bg-white" aria-label="Conversation Classora AI">
-        <header className="flex h-14 shrink-0 items-center gap-1 px-3 sm:px-4">
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Ouvrir l'historique Classora AI"
-            className="grid size-9 place-items-center rounded-full text-neutral-600 transition hover:bg-mist lg:hidden"
-          >
-            <Icon name="menu" />
-          </button>
-          {ai.conversations.find((c) => c.id === ai.activeId)?.title ? (
-            <h2 className="min-w-0 flex-1 truncate text-[15px] font-medium text-ink">
-              {ai.conversations.find((c) => c.id === ai.activeId)?.title}
-            </h2>
-          ) : (
-            <span className="flex min-w-0 flex-1 items-center">
-              <img src="/images/classora-ia.webp" alt="Classora IA" width={668} height={104} className="h-5 w-auto" />
-            </span>
-          )}
-          {/* Sur mobile, la sidebar est dans le tiroir : ce bouton donne le même accès au nouveau chat. */}
-          <button
-            type="button"
-            onClick={ai.newConversation}
-            aria-label="Nouvelle conversation"
-            title="Nouvelle conversation"
-            className="grid size-9 place-items-center rounded-full text-neutral-600 transition hover:bg-mist lg:hidden"
-          >
-            <Icon name="edit" className="text-[20px]" />
-          </button>
-        </header>
-
-        <AIChat
-          messages={ai.messages}
-          capabilities={ai.capabilities}
-          streaming={ai.streaming}
-          loadingConversation={ai.loadingConversation}
-          canRegenerate={ai.canRegenerate}
-          onSuggestion={(prompt) => void ai.sendMessage(prompt)}
-          onRegenerate={() => void ai.regenerate()}
+      <section className="flex min-w-0 flex-1 flex-col bg-white text-ink transition-colors duration-300" aria-label="Conversation Classora AI" style={{ backgroundColor: isDark ? "#171717" : "#ffffff", color: isDark ? "#f5f5f5" : "#111111" }}>
+        <AIHeader
+          activeConversation={ai.conversations.find((c) => c.id === ai.activeId)}
+          onMenu={() => setDrawerOpen(true)}
+          onNew={ai.newConversation}
+          onToggleTheme={toggleTheme}
+          isDark={isDark}
         />
 
-        <div className="shrink-0 px-3 pb-3 pt-1 sm:px-6 sm:pb-4">
+        <div className="flex min-w-0 flex-1 overflow-hidden flex-col">
+          <AIChat
+            messages={ai.messages}
+            capabilities={ai.capabilities}
+            streaming={ai.streaming}
+            loadingConversation={ai.loadingConversation}
+            canRegenerate={ai.canRegenerate}
+            onSuggestion={(prompt) => void ai.sendMessage(prompt)}
+            onRegenerate={() => void ai.regenerate()}
+            isDark={isDark}
+          />
+        </div>
+
+        <div className="shrink-0 px-4 pb-4 pt-1">
           <AIInput
             streaming={ai.streaming}
             disabled={ai.loading || ai.loadingConversation || (ai.capabilities !== null && !ai.capabilities.configured)}
@@ -120,6 +110,7 @@ export function AIWorkspace() {
             onSend={(text, attachments) => void ai.sendMessage(text, attachments)}
             onStop={ai.stopGeneration}
             onDismissError={ai.clearError}
+            isDark={isDark}
           />
         </div>
       </section>

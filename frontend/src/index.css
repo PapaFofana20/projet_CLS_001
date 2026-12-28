@@ -43,6 +43,13 @@
   --color-ink: #111111;
   --color-danger: #d92d20;
 
+  /* Thème sombre Classora AI — surchargé par [data-theme="dark"] ci-dessous. */
+  --color-surface: #f7f7f8;
+  --color-border: #e5e7eb;
+  --color-text-secondary: #737373;
+  --color-text-tertiary: #a3a3a3;
+  --color-bg-soft: #f4f6f4;
+
   --shadow-soft: 0 10px 40px -14px rgba(15, 61, 30, 0.18);
   --shadow-card: 0 2px 14px -4px rgba(15, 61, 30, 0.1);
   --shadow-pop: 6px 8px 0 0 #0f3d1e;
@@ -377,6 +384,86 @@ button:active, a:active, [role="button"]:active {
 .flex-shrink-0 { flex-shrink: 0; }
 .flex-shrink-1 { flex-shrink: 1; }
 .flex-shrink-2 { flex-shrink: 2; }
+
+/* ==========================================================================
+   THÈME SOMBRE CLASSORA AI
+   ========================================================================== */
+
+[data-theme="dark"] {
+  --color-surface: #212121;
+  --color-border: #333333;
+  --color-text-secondary: #a3a3a3;
+  --color-text-tertiary: #737373;
+  --color-bg-soft: #171717;
+
+  --color-ink: #f5f5f5;
+  --color-danger: #ef4444;
+}
+
+[data-theme="dark"] body {
+  background: #171717;
+  color: #f5f5f5;
+}
+
+/* Pièces jointes et bulles en mode sombre. */
+[data-theme="dark"] .ai-bubble-user {
+  background: #1f2937;
+  border-color: #374151;
+  color: #f5f5f5;
+}
+
+[data-theme="dark"] .ai-bubble-assistant {
+  background: transparent;
+  color: #f5f5f5;
+}
+
+[data-theme="dark"] .ai-composer {
+  background: #212121;
+  border-color: #333333;
+  color: #f5f5f5;
+}
+
+[data-theme="dark"] .ai-composer::placeholder {
+  color: #737373;
+}
+
+[data-theme="dark"] .ai-suggestion {
+  background: #212121;
+  border-color: #333333;
+  color: #f5f5f5;
+}
+
+[data-theme="dark"] .ai-suggestion:hover {
+  background: #2a2a2a;
+  border-color: #4b5563;
+}
+
+[data-theme="dark"] .ai-sidebar {
+  background: #171717;
+  border-color: #333333;
+}
+
+[data-theme="dark"] .ai-sidebar-collapsed {
+  background: #171717;
+}
+
+/* Liens et texte secondaires en mode sombre. */
+[data-theme="dark"] .ai-text-muted {
+  color: #a3a3a3;
+}
+
+[data-theme="dark"] .ai-text-dim {
+  color: #737373;
+}
+
+/* Keep scrollbar hidden styling consistent in dark mode. */
+[data-theme="dark"] .no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   FIN THÈME SOMBRE
+   ========================================================================== */
 
 /* Impression des bulletins et des reçus */
 @media print {

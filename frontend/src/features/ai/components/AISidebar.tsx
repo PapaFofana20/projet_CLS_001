@@ -1,5 +1,5 @@
-// Panneau latéral Classora AI, façon ChatGPT : fond clair, bouton
-// « Nouvelle conversation », recherche, historique groupé toujours visible.
+// Sidebar latérale Classora AI, façon ChatGPT premium : fond clair,
+// bouton « Nouvelle conversation », recherche, historique groupé par date.
 // Rétractable sur desktop, tiroir coulissant sur mobile.
 // (Ni paramètres inventés ni profil en double : ils vivent déjà dans le tableau de bord.)
 
@@ -12,8 +12,6 @@ import type { AIConversation } from "../types/ai.types";
 interface Props {
   conversations: AIConversation[];
   activeId: string | null;
-  /** Conservé pour compatibilité d'appel ; l'UI ne l'affiche plus (rien d'utile à montrer). */
-  capabilities?: unknown;
   collapsed: boolean;
   drawerOpen: boolean;
   onToggleCollapse: () => void;
@@ -62,10 +60,10 @@ export function AISidebar({
 
   const content = (
     <div className="flex h-full flex-col text-ink">
-      {/* Barre supérieure mince : repliage / fermeture */}
+      {/* Barre supérieure : logo + repliage / fermeture */}
       <div className={cn("flex h-12 shrink-0 items-center", compact ? "justify-center px-2" : "px-3")}>
         {compact ? (
-          <button type="button" onClick={onToggleCollapse} aria-label="Déplier l'historique" className="grid size-10 place-items-center rounded-full transition hover:bg-white/70">
+          <button type="button" onClick={onToggleCollapse} aria-label="Déplouer l'historique" className="grid size-10 place-items-center rounded-full transition hover:bg-white/70 dark:hover:bg-white/10">
             <LogoMark className="size-7" />
           </button>
         ) : (
@@ -75,7 +73,7 @@ export function AISidebar({
               type="button"
               onClick={drawerOpen ? onCloseDrawer : onToggleCollapse}
               aria-label={drawerOpen ? "Fermer l'historique" : "Replier l'historique"}
-              className="ml-auto grid size-8 place-items-center rounded-full text-neutral-500 transition hover:bg-white/70 hover:text-ink"
+              className="ml-auto grid size-8 place-items-center rounded-full text-neutral-500 transition hover:bg-white/70 dark:hover:bg-white/10 hover:text-ink"
             >
               <Icon name={drawerOpen ? "close" : "chevron_left"} className="text-[20px]" />
             </button>
@@ -103,8 +101,8 @@ export function AISidebar({
       {/* Recherche */}
       {!compact && (
         <div className="shrink-0 px-3 pt-3">
-          <div className="flex min-h-9 items-center gap-2 rounded-full bg-white px-3">
-            <Icon name="search" className="shrink-0 text-[17px] text-neutral-400" />
+          <div className="flex min-h-9 items-center gap-2 rounded-full bg-white px-3 dark:bg-[#212121]">
+            <Icon name="search" className="shrink-0 text-[17px] text-neutral-400 dark:text-a3a3a3" />
             <label htmlFor="ai-history-search" className="sr-only">Rechercher une conversation</label>
             <input
               id="ai-history-search"
@@ -112,20 +110,20 @@ export function AISidebar({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Rechercher des conversations"
-              className="w-full min-w-0 bg-transparent py-1.5 text-[13px] text-ink placeholder:text-neutral-400 focus:outline-none"
+              className="w-full min-w-0 bg-transparent py-1.5 text-[13px] text-ink dark:text-f5f5f5 placeholder:text-neutral-400 dark:placeholder-text-a3a3a3 focus:outline-none"
             />
           </div>
         </div>
       )}
 
-      {/* Historique groupé, toujours visible */}
+      {/* Historique groupé */}
       {!compact && (
         <nav aria-label="Historique des conversations" className="no-scrollbar mt-2 min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 pb-3">
           {groups.length === 0 ? (
-            <p className="px-3 py-6 text-center text-[13px] text-neutral-400">{search ? "Aucun résultat." : "Vos conversations apparaîtront ici."}</p>
+            <p className="px-3 py-6 text-center text-[13px] text-neutral-400 dark:text-a3a3a3">{search ? "Aucun résultat." : "Vos conversations apparaîtront ici."}</p>
           ) : groups.map(([label, items]) => (
             <div key={label} className="mb-3">
-              <p className="px-3 pb-1 pt-2 text-[11px] font-medium text-neutral-400">{label}</p>
+              <p className="px-3 pb-1 pt-2 text-[11px] font-medium text-neutral-400 dark:text-a3a3a3">{label}</p>
               <ul className="space-y-0.5">
                 {items.map((c) => {
                   const active = activeId === c.id;
@@ -134,7 +132,7 @@ export function AISidebar({
                       <li key={c.id} className="px-1">
                         <form
                           onSubmit={(e) => { e.preventDefault(); onRename(c.id, editValue); setEditingId(null); }}
-                          className="flex items-center gap-1 rounded-lg bg-white p-1 shadow-sm"
+                          className="flex items-center gap-1 rounded-lg bg-white dark:bg-[#212121] p-1 shadow-sm"
                         >
                           <input
                             autoFocus
@@ -142,10 +140,10 @@ export function AISidebar({
                             maxLength={100}
                             onChange={(e) => setEditValue(e.target.value)}
                             aria-label="Renommer la conversation"
-                            className="min-w-0 flex-1 rounded-md bg-transparent px-2 py-1 text-[13px] text-ink focus:outline-none"
+                            className="min-w-0 flex-1 rounded-md bg-transparent px-2 py-1 text-[13px] text-ink dark:text-f5f5f5 focus:outline-none"
                           />
                           <button type="submit" aria-label="Enregistrer" className="grid size-7 shrink-0 place-items-center rounded-md bg-lime text-forest"><Icon name="check" className="text-[16px]" /></button>
-                          <button type="button" onClick={() => setEditingId(null)} aria-label="Annuler" className="grid size-7 shrink-0 place-items-center rounded-md text-neutral-500 hover:bg-mist"><Icon name="close" className="text-[16px]" /></button>
+                          <button type="button" onClick={() => setEditingId(null)} aria-label="Annuler" className="grid size-7 shrink-0 place-items-center rounded-md text-neutral-500 dark:text-a3a3a3 hover:bg-mist dark:hover:bg-white/10"><Icon name="close" className="text-[16px]" /></button>
                         </form>
                       </li>
                     );
@@ -153,27 +151,27 @@ export function AISidebar({
                   return (
                     <li key={c.id} className="group relative">
                       {confirmDeleteId === c.id ? (
-                        <div className="flex items-center gap-1 rounded-lg bg-red-50 px-2 py-1.5 text-[12px] text-neutral-600">
+                        <div className="flex items-center gap-1 rounded-lg bg-red-50 px-2 py-1.5 text-[12px] text-neutral-600 dark:bg-red-50/20 dark:text-neutral-400">
                           <span className="min-w-0 flex-1 truncate">Supprimer ?</span>
                           <button type="button" onClick={() => { onDelete(c.id); setConfirmDeleteId(null); }} className="rounded-md bg-danger px-2 py-1 font-semibold text-white">Oui</button>
-                          <button type="button" onClick={() => setConfirmDeleteId(null)} className="rounded-md px-2 py-1 text-neutral-500 hover:bg-white">Non</button>
+                          <button type="button" onClick={() => setConfirmDeleteId(null)} className="rounded-md px-2 py-1 text-neutral-500 dark:text-a3a3a3 hover:bg-white dark:hover:bg-white/10">Non</button>
                         </div>
                       ) : (
-                        <div className={cn("flex items-center rounded-lg transition", active ? "bg-white shadow-sm" : "hover:bg-white/60")}>
+                        <div className={cn("flex items-center rounded-lg transition", active ? "bg-white dark:bg-[#212121] shadow-sm" : "hover:bg-white/60 dark:hover:bg-white/10")}>
                           <button
                             type="button"
                             onClick={() => { onSelect(c.id); onCloseDrawer(); }}
                             title={c.title}
                             aria-current={active ? "page" : undefined}
-                            className={cn("min-w-0 flex-1 truncate px-3 py-2 text-left text-[13px]", active ? "font-medium text-ink" : "text-neutral-600")}
+                            className={cn("min-w-0 flex-1 truncate px-3 py-2 text-left text-[13px]", active ? "font-medium text-ink dark:text-f5f5f5" : "text-neutral-600 dark:text-a3a3a3")}
                           >
                             {c.title}
                           </button>
                           <div className="flex shrink-0 items-center pr-1 transition lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100">
-                            <button type="button" onClick={() => { setEditingId(c.id); setEditValue(c.title); }} aria-label={`Renommer ${c.title}`} className="grid size-7 place-items-center rounded-md text-neutral-400 hover:bg-mist hover:text-ink">
+                            <button type="button" onClick={() => { setEditingId(c.id); setEditValue(c.title); }} aria-label={`Renommer ${c.title}`} className="grid size-7 place-items-center rounded-md text-neutral-400 dark:text-a3a3a3 hover:bg-mist dark:hover:bg-white/10 hover:text-ink">
                               <Icon name="edit" className="text-[15px]" />
                             </button>
-                            <button type="button" onClick={() => setConfirmDeleteId(c.id)} aria-label={`Supprimer ${c.title}`} className="grid size-7 place-items-center rounded-md text-neutral-400 hover:bg-red-50 hover:text-danger">
+                            <button type="button" onClick={() => setConfirmDeleteId(c.id)} aria-label={`Supprimer ${c.title}`} className="grid size-7 place-items-center rounded-md text-neutral-400 dark:text-a3a3a3 hover:bg-red-50 dark:hover:bg-red-50/20 hover:text-danger">
                               <Icon name="delete" className="text-[15px]" />
                             </button>
                           </div>
@@ -192,13 +190,13 @@ export function AISidebar({
 
   return (
     <>
-      <aside className={cn("no-print hidden h-full shrink-0 flex-col overflow-hidden bg-mist transition-[width] duration-200 lg:flex", collapsed ? "w-[68px]" : "w-[272px]")}>
+      <aside className={cn("no-print hidden h-full shrink-0 flex-col overflow-hidden border-r border-white/60 transition-[width] duration-200 lg:flex", collapsed ? "w-[72px]" : "w-[260px]")} style={{ borderColor: "rgba(255,255,255,0.6)" }}>
         {content}
       </aside>
       {drawerOpen && (
         <div className="no-print fixed inset-0 z-overlay lg:hidden">
-          <div className="absolute inset-0 bg-forest/40 backdrop-blur-sm" onClick={onCloseDrawer} aria-hidden="true" />
-          <aside role="dialog" aria-modal="true" aria-label="Historique Classora AI" className="drawer-enter absolute inset-y-0 left-0 w-[19rem] max-w-[88vw] overflow-hidden bg-mist pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-soft">
+          <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onCloseDrawer} aria-hidden="true" />
+          <aside role="dialog" aria-modal="true" aria-label="Historique Classora AI" className="drawer-enter absolute inset-y-0 left-0 w-[19rem] max-w-[88vw] overflow-hidden bg-white dark:bg-[#171717] pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-soft">
             {content}
           </aside>
         </div>
