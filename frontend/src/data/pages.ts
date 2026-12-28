@@ -19,6 +19,8 @@ export interface RoleFeature {
   image: string;
   imageAlt: string;
   bullets: string[];
+  /** Fonctions réellement disponibles dans le chat Classora AI pour ce rôle (alignées sur les outils backend autorisés). Absent : pas d'encadré IA. */
+  aiFeatures?: string[];
 }
 
 const dashboardImg = "/images/role-directeur.webp"; // remplacé par scène classe (3 rôles)
@@ -43,6 +45,13 @@ export const roleFeatures: RoleFeature[] = [
       "Emploi du temps publié aux classes en un clic",
       "Bulletins et rapports exportables",
     ],
+    aiFeatures: [
+      "Synthèse de l'établissement : effectifs, moyenne générale et classes à surveiller",
+      "Analyse des résultats par classe, avec recommandations concrètes",
+      "Absences consolidées par classe et pistes d'action",
+      "Charge pédagogique et spécialités des enseignants, sans données personnelles",
+      "Rédaction de communications aux familles (résultats, organisation)",
+    ],
   },
   {
     id: "professeurs",
@@ -57,6 +66,13 @@ export const roleFeatures: RoleFeature[] = [
       "Accès limité à ses classes et à ses matières",
       "Saisie des notes par période et par coefficient",
       "Appréciations et synthèse de sa classe principale",
+    ],
+    aiFeatures: [
+      "Préparation de cours cadrés : objectifs, déroulé et exercices, dans ses classes",
+      "Questionnaires et évaluations avec barème et corrigé",
+      "Séries d'exercices progressives et différenciées, puis corrections détaillées",
+      "Fiches de révision prêtes à distribuer",
+      "Analyse de la moyenne et de la répartition des résultats de ses classes",
     ],
   },
   {
@@ -73,6 +89,13 @@ export const roleFeatures: RoleFeature[] = [
       "Rang et appréciations de chaque période",
       "Emploi du temps publié et absences",
       "Bulletins consultables et téléchargeables",
+    ],
+    aiFeatures: [
+      "Explications étape par étape, avec des exemples simples",
+      "Exercices progressifs adaptés à son niveau, avec corrections détaillées",
+      "Questionnaires d'entraînement pour vérifier ses acquis",
+      "Fiches de révision et programme de révision personnalisé",
+      "Analyse de sa progression personnelle et de ses absences",
     ],
   },
   {

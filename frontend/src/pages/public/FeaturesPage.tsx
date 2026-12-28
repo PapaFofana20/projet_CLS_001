@@ -87,6 +87,22 @@ export default function FeaturesPage() {
                       </li>
                     ))}
                   </ul>
+                  {r.aiFeatures && (
+                    <div className="mt-6 rounded-2xl border border-forest/10 bg-lime-pale/60 p-4 sm:p-5">
+                      <p className="flex items-center gap-2 text-sm font-extrabold text-forest">
+                        <Icon name="auto_awesome" fill className="text-[20px] text-leaf" />
+                        Dans le chat Classora AI
+                      </p>
+                      <ul className="mt-3 space-y-2.5">
+                        {r.aiFeatures.map((f) => (
+                          <li key={f} className="flex items-start gap-2 text-sm leading-relaxed text-neutral-700">
+                            <Icon name="auto_awesome" className="mt-0.5 shrink-0 text-[16px] text-leaf" />
+                            {f}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               </article>
             </Reveal>
