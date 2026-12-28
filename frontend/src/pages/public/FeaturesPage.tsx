@@ -85,7 +85,8 @@ export default function FeaturesPage() {
                     <div className="mt-6 rounded-2xl border border-forest/10 bg-lime-pale/60 p-4 sm:p-5">
                       <p className="flex items-center gap-2 text-sm font-extrabold text-forest">
                         <Icon name="auto_awesome" fill className="text-[20px] text-leaf" />
-                        Dans le chat Classora AI
+                        Dans le chat{" "}
+                        <img src="/images/classora-ia.webp" alt="Classora IA" width={668} height={104} className="h-4 w-auto" />
                       </p>
                       <ul className="mt-3 space-y-2.5">
                         {r.aiFeatures.map((f) => (

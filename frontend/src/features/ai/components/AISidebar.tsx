@@ -70,7 +70,7 @@ export function AISidebar({
           </button>
         ) : (
           <>
-            <span className="text-sm font-medium text-neutral-500">Classora AI</span>
+            <img src="/images/classora-ia.webp" alt="Classora IA" width={668} height={104} className="h-5 w-auto" />
             <button
               type="button"
               onClick={drawerOpen ? onCloseDrawer : onToggleCollapse}

@@ -79,9 +79,15 @@ export function AIWorkspace() {
           >
             <Icon name="menu" />
           </button>
-          <h2 className="min-w-0 flex-1 truncate text-[15px] font-medium text-ink">
-            {ai.conversations.find((c) => c.id === ai.activeId)?.title ?? "Classora AI"}
-          </h2>
+          {ai.conversations.find((c) => c.id === ai.activeId)?.title ? (
+            <h2 className="min-w-0 flex-1 truncate text-[15px] font-medium text-ink">
+              {ai.conversations.find((c) => c.id === ai.activeId)?.title}
+            </h2>
+          ) : (
+            <span className="flex min-w-0 flex-1 items-center">
+              <img src="/images/classora-ia.webp" alt="Classora IA" width={668} height={104} className="h-5 w-auto" />
+            </span>
+          )}
           {/* Sur mobile, la sidebar est dans le tiroir : ce bouton donne le même accès au nouveau chat. */}
           <button
             type="button"
