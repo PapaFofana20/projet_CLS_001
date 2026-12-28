@@ -15,6 +15,7 @@ import { AdminProtectedRoute, adminGuard } from "@/routes/adminGuards";
 import { InstallBanner } from "@/components/InstallBanner";
 import { MaintenanceGuard, MaintenanceWatcher } from "@/routes/MaintenanceGuard";
 import { ROUTE_ROLES } from "@/routes/navigation";
+import { ThemeProvider } from "@/context/ThemeContext";
 
 const HomePage = lazy(() => import("@/pages/public/HomePage"));
 
@@ -91,7 +92,8 @@ const guard = (roles: keyof typeof ROUTE_ROLES, element: ReactElement) => <RoleR
 export default function App() {
   return (
     <BrowserRouter>
-      <ToastProvider>
+      <ThemeProvider>
+        <ToastProvider>
         {/* AuthProvider enveloppe TOUTES les routes (comme dans le code original),
             afin que useAuth() fonctionne partout (PublicOnlyRoute, ProtectedRoute, etc.). */}
         <AuthProvider>
@@ -210,6 +212,7 @@ export default function App() {
           </PlatformProvider>
         </AuthProvider>
       </ToastProvider>
-    </BrowserRouter>
+    </ThemeProvider>
+  </BrowserRouter>
   );
 }
