@@ -27,14 +27,9 @@ export function AISection() {
               />{" "}
               <span className="font-extrabold text-forest-500">IA</span> : L'intelligence qui fait grandir votre école
             </h2>
-            <div className="mt-8 max-w-3xl mx-auto space-y-4 text-lg leading-relaxed text-neutral-700 text-center sm:mt-10 md:mt-12">
-              <p>
-                <strong className="text-ink">Classora intègre une intelligence artificielle conçue pour simplifier le quotidien des établissements scolaires</strong> et accompagner chaque acteur dans ses missions. Elle assiste la direction dans le suivi et l'analyse des performances, aide les enseignants à préparer leurs cours, rédiger des bulletins et proposer des exercices adaptés, tout en facilitant l'accès aux informations scolaires.
-              </p>
-              <p>
-                <strong className="text-ink">Grâce à des réponses instantanées, des analyses pertinentes et des suggestions intelligentes,</strong> elle vous fait gagner du temps et vous permet de vous concentrer sur l'essentiel : la réussite des élèves.
-              </p>
-            </div>
+            <p className="text-justify-mobile mt-8 max-w-3xl mx-auto text-lg leading-relaxed text-neutral-700 text-center sm:mt-10 md:mt-12">
+              Classora intègre une intelligence artificielle qui simplifie le quotidien des établissements scolaires : elle aide la direction à analyser les performances, accompagne les enseignants dans la préparation des cours, la rédaction des bulletins et la création d'exercices adaptés, et facilite l'accès aux informations scolaires. Des réponses instantanées et des suggestions intelligentes vous font gagner du temps pour vous concentrer sur l'essentiel : la réussite des élèves.
+            </p>
           </div>
           <img
             src="/images/classora-ai-mascot.png"
@@ -43,7 +38,7 @@ export function AISection() {
             height={1279}
             loading="lazy"
             decoding="async"
-            className="relative -mx-[30%] mt-8 block h-auto w-[160%] max-w-none sm:mx-auto sm:h-72 sm:w-auto md:h-[380px] lg:h-[520px]"
+            className="relative mx-auto mt-8 block h-auto w-56 max-w-full sm:h-72 sm:w-auto md:h-[380px] lg:h-[520px]"
           />
         </div>
       </Reveal>

@@ -140,6 +140,20 @@
   }
 }
 
+/* Justification mobile sélective : sous md, seuls les paragraphes
+   descriptifs explicitement marqués sont justifiés. Les titres, libellés,
+   boutons et descriptions courtes conservent leur alignement naturel.
+   Dernière ligne laissée à gauche et césure douce pour limiter les écarts
+   entre les mots sur les écrans étroits. */
+@media (max-width: 47.999rem) {
+  .text-justify-mobile {
+    text-align: justify;
+    text-align-last: left;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
+}
+
 /* ==========================================================================
    TOKENS DE MISE EN PAGE PUBLIQUE — source de vérité unique.
    Aucune de ces valeurs ne doit être réécrite ailleurs (classes ou inline).

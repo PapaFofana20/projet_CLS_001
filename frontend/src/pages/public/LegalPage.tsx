@@ -85,7 +85,7 @@ export function LegalPage({ doc }: { doc: LegalDocument }) {
             <article className="max-w-3xl">
               <div className="rounded-2xl border border-neutral-200 bg-mist p-5 text-sm leading-relaxed text-neutral-700">
                 {doc.intro.map((p, i) => (
-                  <p key={i} className={i > 0 ? "mt-3" : ""}>
+                  <p key={i} className={i > 0 ? "text-justify-mobile mt-3" : "text-justify-mobile"}>
                     {p}
                   </p>
                 ))}
@@ -98,7 +98,7 @@ export function LegalPage({ doc }: { doc: LegalDocument }) {
                       {s.title}
                     </h2>
                     {s.paragraphs?.map((p, i) => (
-                      <p key={i} className="mt-3 text-sm leading-relaxed text-neutral-700 sm:text-base">
+                      <p key={i} className="text-justify-mobile mt-3 text-sm leading-relaxed text-neutral-700 sm:text-base">
                         {p}
                       </p>
                     ))}

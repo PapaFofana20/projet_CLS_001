@@ -37,7 +37,7 @@ export default function FeaturesPage() {
                 Un espace <span className="text-forest-500">adapté</span> à chacun.
               </h2>
               <div className="mt-8 max-w-3xl mx-auto space-y-4 text-lg leading-relaxed text-neutral-700 text-center sm:mt-10 md:mt-12">
-                <p>
+                <p className="text-justify-mobile">
                   La direction, les enseignants, les élèves et les parents disposent chacun de leur propre espace, avec les outils et les
                   informations qui les concernent.
                 </p>
@@ -78,7 +78,7 @@ export default function FeaturesPage() {
                     <span className="text-forest-500">{r.role}</span>.
                   </h4>
                   <h3 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{r.title}</h3>
-                  <p className="mt-3 text-neutral-600">{r.description}</p>
+                  <p className="text-justify-mobile mt-3 text-neutral-600">{r.description}</p>
                   <ul className="mt-6 grid gap-3 sm:grid-cols-2">
                     {r.bullets.map((b) => (
                       <li key={b} className="flex items-start gap-2 text-sm font-medium">
