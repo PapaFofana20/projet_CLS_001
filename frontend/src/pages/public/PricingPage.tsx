@@ -24,7 +24,7 @@ export default function PricingPage() {
             <h2 id="pricing-intro" className="text-3xl font-extrabold tracking-tight sm:text-5xl">
               Des tarifs <span className="text-forest-500">adaptés</span> à chaque école.
             </h2>
-            <p className="text-justify-mobile mt-4 text-neutral-600">
+            <p className="text-justify-prose mt-4 text-neutral-600">
               Choisissez le plan qui correspond à la taille de votre établissement. Chaque formule inclut l'inscription, la gestion des notes, les bulletins automatiques et le suivi des paiements — sans frais cachés.
             </p>
           </div>

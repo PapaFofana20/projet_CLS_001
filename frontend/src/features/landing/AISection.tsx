@@ -27,7 +27,7 @@ export function AISection() {
               />{" "}
               <span className="font-extrabold text-forest-500">IA</span> : L'intelligence qui fait grandir votre école
             </h2>
-            <p className="text-justify-mobile mt-8 max-w-3xl mx-auto text-lg leading-relaxed text-neutral-700 text-center sm:mt-10 md:mt-12">
+            <p className="text-justify-prose mt-8 max-w-3xl mx-auto text-lg leading-relaxed text-neutral-700 sm:mt-10 md:mt-12">
               Classora intègre une intelligence artificielle qui simplifie le quotidien des établissements scolaires : elle aide la direction à analyser les performances, accompagne les enseignants dans la préparation des cours, la rédaction des bulletins et la création d'exercices adaptés, et facilite l'accès aux informations scolaires. Des réponses instantanées et des suggestions intelligentes vous font gagner du temps pour vous concentrer sur l'essentiel : la réussite des élèves.
             </p>
           </div>
@@ -38,7 +38,7 @@ export function AISection() {
             height={1279}
             loading="lazy"
             decoding="async"
-            className="relative mx-auto mt-8 block h-auto w-56 max-w-full sm:h-72 sm:w-auto md:h-[380px] lg:h-[520px]"
+            className="relative mx-auto mt-8 block h-auto w-[calc(100%-2rem)] max-w-[300px] sm:h-72 sm:w-auto sm:max-w-none md:h-[380px] lg:h-[520px]"
           />
         </div>
       </Reveal>

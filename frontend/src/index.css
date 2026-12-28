@@ -113,45 +113,19 @@
     font-family: var(--font-display);
   }
 
-  /* Justification « Word » des paragraphes descriptifs : lignes alignées à
-     gauche et à droite, dernière ligne laissée à gauche, césure douce pour
-     éviter les trous excessifs dans les colonnes étroites.
-     Active à partir de md : sous cette largeur, la justification forcée des
-     paragraphes courts nuirait à la lisibilité.
-     `:where()` (spécificité 0) laisse les utilitaires Tailwind prioritaires ;
-     citations, intitulés gras/majuscules, chiffres et paragraphes à
-     alignement explicite conservent leur alignement et leur dernière ligne. */
-  @media (min-width: 48rem) {
-    :where(p):not(:where(
-      blockquote p,
-      p[class*="font-bold"],
-      p[class*="font-extrabold"],
-      p[class*="uppercase"],
-      p[class*="text-left"],
-      p[class*="text-center"],
-      p[class*="text-right"],
-      p[class*="text-start"],
-      p[class*="text-end"]
-    )) {
-      text-align: justify;
-      text-align-last: left;
-      hyphens: auto;
-    }
-  }
 }
 
-/* Justification mobile sélective : sous md, seuls les paragraphes
-   descriptifs explicitement marqués sont justifiés. Les titres, libellés,
-   boutons et descriptions courtes conservent leur alignement naturel.
+/* Justification sélective des paragraphes descriptifs : seuls les
+   paragraphes explicitement marqués sont justifiés, sur mobile comme sur
+   ordinateur. Titres, libellés, boutons, chiffres et intitulés conservent
+   leur alignement naturel.
    Dernière ligne laissée à gauche et césure douce pour limiter les écarts
-   entre les mots sur les écrans étroits. */
-@media (max-width: 47.999rem) {
-  .text-justify-mobile {
-    text-align: justify;
-    text-align-last: left;
-    hyphens: auto;
-    -webkit-hyphens: auto;
-  }
+   entre les mots. */
+.text-justify-prose {
+  text-align: justify;
+  text-align-last: left;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 /* ==========================================================================

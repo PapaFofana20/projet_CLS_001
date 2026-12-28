@@ -21,7 +21,7 @@ export function PricingSection({ withHeader = true, onSelectPlan, fullWidth = fa
             <h2 id="pricing-title" className="mx-auto max-w-2xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
               Un prix simple, <span className="text-forest-500">par élève</span>.
             </h2>
-            <p className="text-justify-mobile mx-auto mt-4 max-w-4xl text-neutral-600">Pas de frais d'installation ni d'engagement.<br className="hidden sm:block" /> Vous ne payez que pour vos élèves inscrits, toutes les fonctionnalités incluses dès le départ.</p>
+            <p className="text-justify-prose mx-auto mt-4 max-w-4xl text-neutral-600">Pas de frais d'installation ni d'engagement.<br className="hidden sm:block" /> Vous ne payez que pour vos élèves inscrits, toutes les fonctionnalités incluses dès le départ.</p>
           </div>
         </Reveal>
       )}

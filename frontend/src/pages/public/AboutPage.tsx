@@ -33,10 +33,10 @@ export default function AboutPage() {
                 <img src="/images/logo-dark.webp" alt="Classora" width={240} height={52} className="inline-block h-[0.85em] w-auto align-[-0.1em]" /> : pensé pour les <span className="text-forest-500">réalités</span> de nos <span className="text-forest-500">écoles</span>.
               </h2>
               <div className="mt-8 max-w-3xl mx-auto space-y-4 text-lg leading-relaxed text-neutral-700 text-center sm:mt-10 md:mt-12">
-                <p className="text-justify-mobile">
+                <p className="text-justify-prose">
                   <strong className="text-ink">Classora est né d'un constat simple :</strong> dans trop d'écoles privées sénégalaises, la gestion repose encore sur des cahiers, des reçus papier et des bulletins préparés à la main. Nous y répondons par une plateforme unique — inscriptions, notes, bulletins, présences et paiements — accessible du bureau de la direction au téléphone d'un parent.
                 </p>
-                <p className="text-justify-mobile">
+                <p className="text-justify-prose">
                   <strong className="text-ink">Cet outil a été pensé avec nos écoles :</strong> instituteurs titulaires à l'élémentaire, professeurs spécialisés au secondaire, coefficients adaptés à chaque série et échéances de scolarité suivies en temps réel. Les données restent isolées par établissement et chaque rôle ne voit que ce qui le concerne : la direction pilote, l'enseignant enseigne, la famille accompagne.
                 </p>
               </div>
@@ -44,8 +44,8 @@ export default function AboutPage() {
             <img
               src="/images/about-team.webp"
               alt="L'équipe Classora : deux collaborateurs en polo vert Classora et un responsable, avec un ordinateur portable et une tablette"
-              width={1400}
-              height={788}
+              width={2816}
+              height={1584}
               loading="lazy"
               decoding="async"
               className="relative -mx-[30%] mt-8 block h-auto w-[160%] max-w-none sm:mx-auto sm:h-72 sm:w-auto md:h-[380px] lg:h-[520px]"
@@ -82,10 +82,10 @@ export default function AboutPage() {
                 En <span className="text-lime">2030</span>, l'école mérite une gestion plus intelligente.
               </h2>
               <div className="mt-8 space-y-4 text-lg leading-relaxed text-white/85">
-                <p className="text-justify-mobile">
+                <p className="text-justify-prose">
                   D'ici 2030, nous imaginons des écoles privées sénégalaises qui consacrent <span className="font-semibold text-lime">moins de temps à la complexité administrative</span> et disposent d'<span className="font-semibold text-lime">outils simples</span> pour organiser leur quotidien, suivre leurs élèves et coordonner leurs équipes, avec Classora comme <span className="font-semibold text-lime">système nerveux</span> centralisant la <span className="font-semibold text-lime">vie administrative, pédagogique et financière</span> de l'établissement. Cette plateforme s'adapte à chaque cycle, de l'instituteur titulaire à l'élémentaire aux professeurs spécialisés au secondaire, sans imposer une standardisation excessive, mais en offrant un <span className="font-semibold text-lime">socle commun fiable</span> sur lequel chaque école construit sa propre organisation.
                 </p>
-                <p className="text-justify-mobile">
+                <p className="text-justify-prose">
                   Elle transforme aussi la relation aux familles, grâce à des <span className="font-semibold text-lime">paiements mobiles fluides et sécurisés</span>, un <span className="font-semibold text-lime">accès transparent aux bulletins et aux échéances</span>, et une communication directe avec les enseignants, tout en équipant les directions de <span className="font-semibold text-lime">tableaux de bord financiers en temps réel</span>, d'alertes automatiques sur les impayés et de projections de trésorerie, pour faire de la gestion un <span className="font-semibold text-lime">levier stratégique</span> plutôt qu'une charge réactive.
                 </p>
               </div>

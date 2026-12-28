@@ -1,6 +1,6 @@
 // Références des images d'illustration des en-têtes de pages publiques.
-// Heroes servis en WebP redimensionné (1920 px de large) : ~60 à 120 Ko
-// chacun au lieu de 300 à 1 500 Ko.
+// Heroes servis en WebP à leur résolution d'origine (2816 px de large,
+// qualité 90) : ~240 à 380 Ko chacun.
 const fonctionnalitesHeroImg = "/images/fonctionnalites-hero.webp";
 const tarifsHeroImg = "/images/tarifs-hero.webp";
 const ecolesHeroImg = "/images/ecoles-hero.webp";

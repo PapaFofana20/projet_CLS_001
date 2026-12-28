@@ -14,15 +14,15 @@ const HERO_IMAGES = {
   cgu: {
     src: cguHeroImg,
     alt: "Équipe Classora échangeant avec un directeur d'école",
-    width: 1920,
-    height: 1080,
+    width: 2000,
+    height: 1125,
     objectPosition: "50% 35%",
   },
   confidentialite: {
     src: privacyHeroImg,
     alt: "Équipe Classora dans un couloir d'école",
-    width: 1920,
-    height: 1080,
+    width: 2000,
+    height: 1125,
     objectPosition: "50% 40%",
   },
 };
@@ -85,7 +85,7 @@ export function LegalPage({ doc }: { doc: LegalDocument }) {
             <article className="max-w-3xl">
               <div className="rounded-2xl border border-neutral-200 bg-mist p-5 text-sm leading-relaxed text-neutral-700">
                 {doc.intro.map((p, i) => (
-                  <p key={i} className={i > 0 ? "text-justify-mobile mt-3" : "text-justify-mobile"}>
+                  <p key={i} className={i > 0 ? "text-justify-prose mt-3" : "text-justify-prose"}>
                     {p}
                   </p>
                 ))}
@@ -98,7 +98,7 @@ export function LegalPage({ doc }: { doc: LegalDocument }) {
                       {s.title}
                     </h2>
                     {s.paragraphs?.map((p, i) => (
-                      <p key={i} className="text-justify-mobile mt-3 text-sm leading-relaxed text-neutral-700 sm:text-base">
+                      <p key={i} className="text-justify-prose mt-3 text-sm leading-relaxed text-neutral-700 sm:text-base">
                         {p}
                       </p>
                     ))}

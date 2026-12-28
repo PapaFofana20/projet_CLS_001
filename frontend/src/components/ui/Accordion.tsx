@@ -33,7 +33,7 @@ export function Accordion({ items }: { items: Item[] }) {
             </h3>
             <div id={`${base}-${i}`} role="region" className={cn("overflow-hidden transition-[max-height] duration-300 ease-out", isOpen ? "max-h-96" : "max-h-0")}>
               <div>
-                <p className="text-justify-mobile px-5 pb-5 text-sm leading-relaxed text-neutral-600">{it.a}</p>
+                <p className="text-justify-prose px-5 pb-5 text-sm leading-relaxed text-neutral-600">{it.a}</p>
               </div>
             </div>
           </div>

@@ -20,7 +20,7 @@ export function AboutSection() {
                 </h2>
               </div>
               <div>
-                <p className="text-justify-mobile text-base leading-relaxed text-white/85 sm:text-lg">
+                <p className="text-justify-prose text-base leading-relaxed text-white/85 sm:text-lg">
                   Classora est né d'un <span className="text-lime">constat simple</span> : dans de nombreuses écoles privées sénégalaises, la gestion repose encore sur des cahiers, des reçus papier et des <span className="text-lime">tâches administratives chronophages</span>. De cette réalité est née une <span className="text-lime">ambition</span> : concevoir une <span className="text-lime">plateforme qui simplifie</span> la gestion scolaire tout en <span className="text-lime">respectant les spécificités</span> de nos établissements, de l'élémentaire au secondaire. Aujourd'hui, Classora poursuit une <span className="text-lime">mission claire</span> : mettre le <span className="text-lime">numérique au service des écoles</span> pour une gestion <span className="text-lime">plus simple, plus efficace et mieux organisée</span>.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">

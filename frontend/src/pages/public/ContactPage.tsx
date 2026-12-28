@@ -44,7 +44,7 @@ export default function ContactPage() {
               >
                 Une équipe à votre <span className="text-forest-500">écoute</span>.
               </h2>
-              <p className="text-justify-mobile mx-auto mt-4 max-w-2xl text-base leading-relaxed text-neutral-600 md:text-lg">
+              <p className="text-justify-prose mx-auto mt-4 max-w-2xl text-base leading-relaxed text-neutral-600 md:text-lg">
                 Une question sur Classora, la mise en place dans votre établissement ou les tarifs ?
                 Notre support basé à Dakar vous répond en moins de 24 h, du lundi au vendredi, 8 h – 18 h.
               </p>
@@ -66,7 +66,7 @@ export default function ContactPage() {
           <h2 id="contact-more-title" className="text-balance text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl">
             Avant de nous <span className="text-forest-500">écrire</span>.
           </h2>
-          <p className="text-justify-mobile mt-3 max-w-2xl text-neutral-600">
+          <p className="text-justify-prose mt-3 max-w-2xl text-neutral-600">
             Vous vous demandez combien coûte Classora pour votre établissement, ou ce que la plateforme
             change au quotidien pour la direction, les enseignants et les parents ? Ces pages détaillent
             chaque aspect du service.

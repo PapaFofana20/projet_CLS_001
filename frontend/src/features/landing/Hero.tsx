@@ -72,8 +72,8 @@ export function Hero() {
               src={slide.src}
               alt={slide.alt}
               aria-hidden={index !== active}
-              width={1600}
-              height={900}
+              width={2000}
+              height={1125}
               loading={index === 0 ? "eager" : "lazy"}
               fetchPriority={index === 0 ? "high" : "low"}
               decoding="async"
