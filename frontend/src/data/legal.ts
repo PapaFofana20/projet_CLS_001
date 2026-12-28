@@ -24,7 +24,7 @@ export const cgu: LegalDocument = {
   eyebrow: "Informations légales",
   title: "Conditions Générales d'Utilisation",
   subtitle: "Les règles applicables à l'accès et à l'utilisation de la plateforme Classora.",
-  updatedAt: "23 octobre 2026",
+  updatedAt: "28 décembre 2026",
   intro: [
     "Les présentes Conditions Générales d'Utilisation (« CGU ») régissent l'accès et l'utilisation de la plateforme Classora, service en ligne de gestion scolaire destiné aux établissements d'enseignement privés et à leurs communautés éducatives.",
     "Elles sont conclues entre Classora, éditeur de la plateforme, et toute personne physique ou morale qui crée un compte ou utilise le service (l'« Utilisateur »). En cochant la case d'acceptation lors de la création de son compte, l'Utilisateur reconnaît avoir lu, compris et accepté sans réserve l'intégralité des présentes CGU ainsi que la Politique de confidentialité.",
@@ -35,7 +35,8 @@ export const cgu: LegalDocument = {
       id: "objet",
       title: "1. Objet et champ d'application",
       paragraphs: [
-        "Classora met à disposition une plateforme permettant aux établissements scolaires de gérer leurs inscriptions, classes, élèves, enseignants, notes, bulletins, paiements et échanges avec les familles.",
+        "Classora met à disposition une plateforme permettant aux établissements scolaires de gérer leurs inscriptions, classes, élèves, enseignants, notes, bulletins, paiements et échanges avec les familles. Les familles peuvent régler les frais de scolarité par mobile money (notamment Wave, Orange Money et Free Money), via les opérateurs concernés.",
+        "La plateforme intègre en outre Classora AI, un assistant conversationnel fondé sur l'intelligence artificielle, accessible uniquement à certains rôles (direction, enseignants et élèves) dans les conditions prévues à l'article 7 bis.",
         "Le service est accessible depuis un navigateur web, sur ordinateur, tablette ou téléphone. Certaines fonctionnalités peuvent dépendre du forfait souscrit par l'établissement.",
         "Les présentes CGU s'appliquent à tous les comptes, quel que soit le rôle : directeur, économe, secrétaire, surveillant, instituteur, professeur, élève ou parent.",
       ],
@@ -69,6 +70,7 @@ export const cgu: LegalDocument = {
         "Chaque Utilisateur dispose d'un rôle qui détermine les données et les fonctionnalités auxquelles il peut accéder. Les droits d'accès sont limités au strict nécessaire et sont configurés par l'Établissement pour les comptes qu'il crée.",
         "Les comptes du personnel (enseignants, secrétaires, économes et surveillants) sont créés par la direction de l'Établissement. Un enseignant ne peut consulter et saisir que les notes des classes et matières qui lui sont affectées. Le secrétariat dispose d'un accès de consultation, sans droit de modification des notes ni de gestion du personnel.",
         "L'Établissement s'engage à vérifier l'identité des personnes auxquelles il attribue un compte et à retirer sans délai les accès des personnes qui ne font plus partie de son personnel.",
+        "L'accès à Classora AI est réservé aux comptes actifs de la direction, des enseignants (professeurs et instituteurs) et des élèves, après changement du mot de passe temporaire le cas échéant. Chaque conversation appartient à son auteur et n'est accessible qu'à lui ; les outils de l'assistant sont limités aux données du périmètre de l'Établissement et du rôle de l'Utilisateur.",
       ],
     },
     {
@@ -83,6 +85,9 @@ export const cgu: LegalDocument = {
         "d'introduire un virus, un code malveillant ou de perturber le fonctionnement du service ;",
         "d'usurper l'identité d'un autre Utilisateur ou de transmettre ses identifiants à un tiers ;",
         "d'utiliser la plateforme à des fins de prospection commerciale non sollicitée.",
+        "dans le chat Classora AI, de saisir ou de joindre des données identifiantes superflues (noms, coordonnées, photographies, documents d'identité…) ou des contenus dont l'Utilisateur ne détient pas les droits ;",
+        "de présenter les réponses générées par l'intelligence artificielle comme des décisions officielles de l'Établissement sans les avoir vérifiées ;",
+        "de chercher à faire produire à l'assistant des données hors de son périmètre autorisé, notamment celles d'autres établissements ou d'autres classes que les siennes.",
       ],
     },
     {
@@ -100,6 +105,18 @@ export const cgu: LegalDocument = {
       paragraphs: [
         "Les traitements de données personnelles réalisés via la plateforme sont décrits dans la Politique de confidentialité, qui fait partie intégrante des présentes CGU.",
         "Classora met en œuvre les mesures techniques et organisationnelles appropriées pour protéger les données contre la perte, l'altération, la divulgation et l'accès non autorisé.",
+      ],
+    },
+    {
+      id: "classora-ai",
+      title: "7 bis. Classora AI — assistant conversationnel",
+      paragraphs: [
+        "Classora AI permet à la direction, aux enseignants et aux élèves d'échanger avec un assistant fondé sur l'intelligence artificielle générative, fourni par un prestataire tiers (Groq). Selon le rôle, l'assistant peut analyser des données agrégées et anonymisées de l'Établissement (résultats par classe, absences, progression), préparer des contenus pédagogiques (cours, exercices, questionnaires, fiches de révision, corrections) ou rédiger des communications, dans les limites de son périmètre autorisé.",
+        "L'Utilisateur peut joindre à ses messages des images et des fichiers (textes, PDF, documents Word .docx), dont le texte est extrait et transmis au fournisseur IA pour le traitement de la demande. Les pièces jointes ne sont pas conservées par Classora au-delà de la mention de leurs noms dans le fil de conversation ; les messages et réponses générées sont enregistrés dans l'historique privé de l'Utilisateur, qu'il peut renommer ou supprimer à tout moment.",
+        "La saisie vocale et la lecture des réponses reposent sur les technologies vocales du navigateur de l'Utilisateur ; Classora ne conserve aucun enregistrement audio.",
+        "Les informations personnelles des élèves ne sont pas transmises au fournisseur IA : l'assistant travaille à partir de références techniques anonymisées et d'agrégats autorisés. Il incombe à l'Utilisateur de ne pas saisir ni joindre de données identifiantes superflues, conformément à l'article 5.",
+        "Les réponses de l'assistant sont générées automatiquement et peuvent contenir des erreurs ou des imprécisions. Elles ne constituent ni un avis professionnel, ni une décision de l'Établissement, et doivent être vérifiées avant toute utilisation, notamment pour les bulletins, les sanctions, les communications aux familles et les décisions administratives. La disponibilité de Classora AI dépend en outre du fournisseur tiers et peut être interrompue ou restreinte à tout moment.",
+        "Classora peut faire évoluer les fonctions de l'assistant (outils, limites de pièces jointes, modèles) ; les restrictions par rôle ne peuvent être levées que par les évolutions du service décidées par Classora.",
       ],
     },
     {
@@ -126,6 +143,8 @@ export const cgu: LegalDocument = {
       paragraphs: [
         "Les conditions tarifaires applicables sont celles présentées sur la page Tarifs ou dans le devis accepté par l'Établissement. Les prix sont indiqués en francs CFA (FCFA).",
         "Sauf mention contraire, l'abonnement est dû pour la durée convenue et peut être renouvelé selon les modalités du forfait choisi.",
+        "Le paiement des frais de scolarité par les familles est opéré via des prestataires de mobile money (notamment Wave, Orange Money et Free Money) ; Classora ne collecte ni ne conserve les identifiants complets des portefeuilles électroniques.",
+        "L'activation et le renouvellement de l'abonnement de l'Établissement sont réalisés selon les modalités communiquées par Classora (notamment après validation du paiement par le support).",
         "Tout retard de paiement peut entraîner la suspension de l'accès aux fonctionnalités payantes, après information de l'Établissement, sans préjudice des sommes déjà dues.",
         "Les données de l'Établissement sont conservées pendant la durée de la relation contractuelle, puis restituées ou supprimées selon les modalités prévues par la loi et la Politique de confidentialité.",
       ],
@@ -144,6 +163,7 @@ export const cgu: LegalDocument = {
       title: "12. Responsabilité",
       paragraphs: [
         "Classora fournit le service selon une obligation de moyens. Sa responsabilité ne peut être engagée pour les dommages indirects, la perte de données résultant d'une mauvaise utilisation ou d'un défaut de sauvegarde de l'Établissement, ou les interruptions dues à un tiers, au réseau ou à un cas de force majeure.",
+        "S'agissant de Classora AI, les réponses sont fournies à titre d'aide et sans garantie d'exactitude ; la responsabilité de Classora ne peut être recherchée pour les décisions prises sur la seule base d'une réponse générée sans vérification, ni pour les interruptions imputables au fournisseur d'intelligence artificielle.",
         "L'Établissement demeure responsable des contenus qu'il enregistre, des accès qu'il accorde et des décisions qu'il prend à l'égard des élèves et des familles.",
         "Rien dans les présentes CGU n'exclut ou ne limite la responsabilité lorsque la loi l'interdit, notamment en cas de faute lourde ou de dommage corporel.",
       ],
@@ -181,7 +201,7 @@ export const privacy: LegalDocument = {
   eyebrow: "Vie privée",
   title: "Politique de confidentialité",
   subtitle: "Comment Classora collecte, utilise, protège et conserve les données personnelles.",
-  updatedAt: "23 octobre 2026",
+  updatedAt: "28 décembre 2026",
   intro: [
     "Classora accorde une importance particulière à la protection de la vie privée et des données personnelles. La présente Politique de confidentialité décrit les traitements réalisés dans le cadre de la plateforme et les droits des personnes concernées.",
     "Elle est établie conformément à la loi n° 2008-12 du 25 janvier 2008 portant sur la protection des données à caractère personnel, à son décret d'application n° 2008-721 du 30 juin 2008, ainsi qu'aux autres textes sénégalais applicables en matière de transactions électroniques, de cybercriminalité et de protection des consommateurs.",
@@ -209,6 +229,10 @@ export const privacy: LegalDocument = {
         "Données financières : montant des frais de scolarité, échéances, statut des paiements et références de transactions. Les données bancaires ou de portefeuille électronique complètes ne sont pas conservées par Classora ; elles sont traitées par les opérateurs de paiement.",
         "Données de connexion et de sécurité : identifiant, adresse IP, date et heure de connexion, journaux d'accès et d'activité, appareil et navigateur utilisés.",
         "Données de préférence : paramètres du compte, choix de cycle, préférences d'affichage et de notification.",
+        "Conversations Classora AI (direction, enseignants et élèves uniquement) : messages saisis, réponses générées, titres et dates des conversations, et traces limitées des outils exécutés pour le compte de l'Utilisateur. L'historique est privé, rattaché au seul compte de son auteur, et peut être renommé ou supprimé par lui à tout moment.",
+        "Pièces jointes fournies à l'assistant : images et fichiers (textes, PDF, documents Word) que l'Utilisateur choisit de joindre à un message. Ils sont transmis au fournisseur IA pour le traitement de la demande ; Classora ne conserve ni les images ni le contenu des fichiers au-delà de la mention de leurs noms dans le fil de conversation.",
+        "Données vocales : lorsque l'Utilisateur dicte un message ou active la lecture des réponses, sa voix est traitée par la technologie vocale de son navigateur. Classora ne réalise ni ne conserve aucun enregistrement audio.",
+        "Données techniques de l'assistant : volumes d'échanges et journaux de sécurité liés à la limitation de débit et à la prévention des abus, sans contenu superflu.",
       ],
     },
     {
@@ -221,6 +245,7 @@ export const privacy: LegalDocument = {
         "Consentement : communications facultatives, acceptation des CGU et de la Politique de confidentialité, certains cookies non essentiels.",
         "Intérêt légitime : sécurité de la plateforme, prévention des abus, amélioration du service, journalisation technique et défense des droits en cas de litige.",
         "Mission d'intérêt public ou intérêt légitime de l'Établissement : suivi de la scolarité, vie scolaire et communication avec les familles, dans le respect du droit à l'éducation et des règles applicables.",
+        "Fonctionnement de Classora AI : génération des réponses, exécution des outils autorisés dans le périmètre du rôle, conservation de l'historique privé des conversations. Les contenus transmis à l'assistant (messages, pièces jointes, données agrégées fournies par les outils) ne sont pas utilisés par Classora pour entraîner ses propres modèles.",
       ],
     },
     {
@@ -237,6 +262,8 @@ export const privacy: LegalDocument = {
       paragraphs: [
         "Les données sont accessibles aux personnes habilitées de Classora, dans la limite de leurs attributions, ainsi qu'aux personnes habilitées par l'Établissement selon leur rôle.",
         "Classora peut faire appel à des prestataires techniques (hébergement, base de données, envoi d'e-mails et de notifications, paiement, support) agissant comme sous-traitants. Ces prestataires sont liés par des obligations de confidentialité et de sécurité et ne peuvent utiliser les données que pour les besoins du service.",
+        "À ce jour, l'infrastructure repose notamment sur Supabase (authentification et base de données), Render (hébergement du site et de l'API) et Groq (traitement des demandes Classora AI, y compris les images jointes via son modèle de vision). Les paiements mobiles sont exécutés par les opérateurs concernés (notamment Wave, Orange Money et Free Money).",
+        "S'agissant de l'assistant, seules les données nécessaires à la demande sont transmises au fournisseur IA : le message de l'Utilisateur, ses pièces jointes, ainsi que les résultats agrégés et anonymisés des outils qu'il est autorisé à utiliser (aucuns nom, prénom, contact ou photographie d'élève n'est transmis par ces outils).",
         "Les données peuvent également être communiquées aux autorités administratives ou judiciaires lorsque la loi l'exige, ou aux opérateurs de paiement pour l'exécution des transactions.",
         "Classora ne vend pas les données personnelles et ne les utilise pas à des fins de publicité ciblée.",
       ],
@@ -245,7 +272,7 @@ export const privacy: LegalDocument = {
       id: "transferts",
       title: "6. Transferts hors du Sénégal",
       paragraphs: [
-        "Certains prestataires techniques peuvent être situés hors du Sénégal. Conformément à la loi n° 2008-12, tout transfert de données vers un pays tiers est encadré par des garanties appropriées et, lorsque la réglementation l'exige, soumis à l'autorisation préalable de la CDP.",
+        "Certains prestataires techniques peuvent être situés hors du Sénégal, notamment le fournisseur d'intelligence artificielle lorsque des messages ou des pièces jointes lui sont transmis pour traitement. Conformément à la loi n° 2008-12, tout transfert de données vers un pays tiers est encadré par des garanties appropriées et, lorsque la réglementation l'exige, soumis à l'autorisation préalable de la CDP.",
         "Classora s'efforce de privilégier des prestataires offrant un niveau de protection adéquat et met en place des mesures contractuelles et techniques destinées à préserver la confidentialité et la sécurité des données transférées.",
       ],
     },
@@ -262,6 +289,8 @@ export const privacy: LegalDocument = {
         "Journaux de connexion et de sécurité : pour une durée limitée, généralement douze (12) mois, sauf obligation légale ou enquête en cours.",
         "Cookies et traceurs : pour une durée maximale de treize (13) mois, avec possibilité de retrait du consentement à tout moment.",
         "Données de contact et prospects : pendant la durée des échanges, puis suppression ou anonymisation si aucune relation contractuelle n'est conclue.",
+        "Conversations Classora AI : conservées dans l'historique privé de l'Utilisateur tant que son compte est actif ; elles sont supprimées lorsqu'il supprime une conversation ou lorsque le compte est supprimé. Les pièces jointes elles-mêmes ne sont pas conservées : seuls leurs noms subsistent dans le fil.",
+        "Données vocales : aucun enregistrement n'est conservé par Classora ; la dictée et la synthèse vocale sont traitées par le navigateur de l'Utilisateur.",
       ],
     },
     {
@@ -305,13 +334,14 @@ export const privacy: LegalDocument = {
         "La plateforme est utilisée pour le suivi d'élèves pouvant être mineurs. Les comptes d'élèves sont créés par l'Établissement ou par un parent ou tuteur légal. Le consentement du titulaire de l'autorité parentale est requis lorsque la loi l'impose.",
         "Les données des mineurs sont traitées uniquement pour les besoins de la scolarité, de la vie scolaire et de la communication avec les familles. Elles ne font l'objet d'aucune prospection commerciale.",
         "Les parents et tuteurs peuvent exercer les droits de leur élève mineur dans les conditions prévues par la loi et les règles applicables à l'établissement.",
+        "Lorsque l'élève utilise Classora AI, l'assistant reste limité à son périmètre (contenus pédagogiques, sa propre progression et ses absences) et ne reçoit pas les données d'autres élèves. L'Établissement informe les parents de cette possibilité d'usage, conformément à l'article 1 de la présente politique.",
       ],
     },
     {
       id: "cookies",
       title: "11. Cookies et traceurs",
       paragraphs: [
-        "Classora utilise des cookies et technologies similaires strictement nécessaires au fonctionnement du service : maintien de la session, mémorisation des préférences, sécurité et équilibrage de charge.",
+        "Classora utilise des cookies et technologies similaires strictement nécessaires au fonctionnement du service : maintien de la session, mémorisation des préférences, sécurité et équilibrage de charge. Le stockage local du navigateur peut en outre mémoriser, par exemple, le fait que l'écran de démarrage a déjà été affiché ou des préférences d'interface temporaires.",
         "Ces traceurs essentiels ne nécessitent pas de consentement préalable. Les cookies de mesure d'audience ou de personnalisation non essentiels, s'ils sont utilisés, sont soumis au consentement de l'Utilisateur, qui peut le retirer à tout moment depuis les paramètres de son navigateur ou les outils prévus à cet effet.",
         "Classora n'utilise pas de cookies publicitaires ni de revente de profils à des annonceurs.",
       ],
