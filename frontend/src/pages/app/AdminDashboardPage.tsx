@@ -350,7 +350,7 @@ function AdminGreetingSection() {
             {agent?.role ?? "agent"}
           </p>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
-            {greeting}, <span className="text-lime">{fullName}</span>
+            <span>{greeting}, </span><span className="text-lime">{fullName}</span>
           </h2>
           <p className="mt-1.5 flex items-center gap-x-2 text-sm text-white/80">
             <Icon name="calendar_month" className="text-[18px] text-lime" />

@@ -31,7 +31,7 @@ export function AIWelcome({ capabilities, children }: AIWelcomeProps) {
 
       <div className="mt-5 max-w-lg">
         <p className="text-[30px] font-bold leading-tight tracking-tight text-forest sm:text-[38px]">
-          {greetingOf(now.getHours())}, {fullName}
+          <span>{greetingOf(now.getHours())}, </span>{fullName}
         </p>
       </div>
 
