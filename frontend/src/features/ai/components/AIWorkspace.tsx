@@ -109,16 +109,31 @@ export function AIWorkspace() {
           isDark={theme === "dark"}
           searchQuery={searchQuery}
           userName={userName}
+          heroInput={
+            !ai.loadingConversation && ai.messages.length === 0 ? (
+              <AIInput
+                variant="hero"
+                streaming={ai.streaming}
+                disabled={ai.loading || (ai.capabilities !== null && !ai.capabilities.configured)}
+                error={ai.error}
+                onSend={(text, attachments) => void ai.sendMessage(text, attachments)}
+                onStop={ai.stopGeneration}
+                onDismissError={ai.clearError}
+              />
+            ) : undefined
+          }
         />
 
-        <AIInput
-          streaming={ai.streaming}
-          disabled={ai.loading || ai.loadingConversation || (ai.capabilities !== null && !ai.capabilities.configured)}
-          error={ai.error}
-          onSend={(text, attachments) => void ai.sendMessage(text, attachments)}
-          onStop={ai.stopGeneration}
-          onDismissError={ai.clearError}
-        />
+        {ai.loadingConversation || ai.messages.length > 0 ? (
+          <AIInput
+            streaming={ai.streaming}
+            disabled={ai.loading || ai.loadingConversation || (ai.capabilities !== null && !ai.capabilities.configured)}
+            error={ai.error}
+            onSend={(text, attachments) => void ai.sendMessage(text, attachments)}
+            onStop={ai.stopGeneration}
+            onDismissError={ai.clearError}
+          />
+        )}
       </section>
     </div>
   );

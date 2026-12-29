@@ -1,7 +1,7 @@
 // Zone conversationnelle style WhatsApp : fond texturé, séparateur de date,
 // bandeau de confidentialité, bulles groupées et défilement intelligent.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/utils/cn";
 import { AIMessage } from "./AIMessage";
 import { AIWelcome } from "./AIWelcome";
@@ -18,6 +18,8 @@ interface Props {
   isDark: boolean;
   searchQuery?: string;
   userName?: string;
+  /** Compositeur « hero » affiché sous les salutations tant qu'aucune conversation n'est lancée. */
+  heroInput?: ReactNode;
 }
 
 function dateKey(dateStr?: string): string {
@@ -47,7 +49,7 @@ function minutesBetween(a?: string, b?: string): number {
 
 export function AIChat({
   messages, capabilities, streaming, loadingConversation, canRegenerate,
-  onRegenerate, isDark, searchQuery = "", userName,
+  onRegenerate, isDark, searchQuery = "", userName, heroInput,
 }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -99,7 +101,7 @@ export function AIChat({
     return (
       <div className="wa-chat-bg flex flex-1 flex-col overflow-y-auto">
         {notice}
-        <AIWelcome capabilities={capabilities} />
+        <AIWelcome capabilities={capabilities}>{heroInput}</AIWelcome>
       </div>
     );
   }

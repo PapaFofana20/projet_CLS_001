@@ -1,7 +1,7 @@
 // Écran d'accueil de la conversation : présentation sobre de Classora IA
 // sur fond blanc, sans questions suggérées ni mention de présence.
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useCurrentUser } from "@/context/AuthContext";
 import { greetingOf } from "@/features/dashboard/GreetingSection";
@@ -10,9 +10,11 @@ import type { AICapabilities } from "../types/ai.types";
 
 interface AIWelcomeProps {
   capabilities: AICapabilities | null;
+  /** Champ de première requête, placé juste sous les salutations. */
+  children?: ReactNode;
 }
 
-export function AIWelcome({ capabilities }: AIWelcomeProps) {
+export function AIWelcome({ capabilities, children }: AIWelcomeProps) {
   const user = useCurrentUser();
   const [now, setNow] = useState(() => new Date());
 
@@ -24,7 +26,7 @@ export function AIWelcome({ capabilities }: AIWelcomeProps) {
   const fullName = `${user.firstName} ${user.lastName}`.trim() || "bienvenue";
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-4 pb-10 pt-4 text-center">
+    <div className="flex flex-1 flex-col items-center justify-center px-4 pb-6 pt-4 text-center">
       <AIAvatar className="size-24 shadow-[0_2px_8px_rgba(15,61,30,0.15)]" />
 
       <div className="mt-5 max-w-lg">
@@ -35,6 +37,8 @@ export function AIWelcome({ capabilities }: AIWelcomeProps) {
           Comment puis-je vous aider aujourd’hui ?
         </p>
       </div>
+
+      {children && <div className="mt-6 w-full">{children}</div>}
 
       {capabilities && !capabilities.configured ? (
         <div className="mt-6 inline-flex items-center gap-2 rounded-lg bg-red-50 px-3.5 py-2 text-xs font-semibold text-danger shadow-sm">

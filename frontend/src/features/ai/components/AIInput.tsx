@@ -1,6 +1,6 @@
-// Compositeur de conversation style WhatsApp : barre gris clair, champ blanc
-// arrondi, emoji / pièce jointe / micro et bouton d'envoi vert circulaire.
-// Toutes les fonctionnalités existantes sont conservées.
+// Compositeur de conversation : version « hero » encadrée sous les salutations
+// avant la première requête, et version basse une fois la conversation lancée.
+// Emojis, pièces jointes, dictée vocale et transcription sont partagés.
 
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
@@ -25,6 +25,7 @@ interface Props {
   streaming: boolean;
   disabled?: boolean;
   error?: string | null;
+  variant?: "docked" | "hero";
   onSend: (text: string, attachments: AIAttachmentInput[]) => void;
   onStop: () => void;
   onDismissError?: () => void;
@@ -80,7 +81,8 @@ async function toAttachment(file: File): Promise<AIAttachmentInput> {
 
 const EMOJIS = ["😊", "👍", "🙏", "👏", "🎉", "📚", "✍️", "💡", "✅", "❌", "📝", "🔍", "📊", "📅", "💬", "❤️", "🙌", "🤔", "✨", "📌", "🎓", "🧠", "⏰", "🙂"];
 
-export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissError }: Props) {
+export function AIInput({ streaming, disabled, error, variant = "docked", onSend, onStop, onDismissError }: Props) {
+  const hero = variant === "hero";
   const [value, setValue] = useState("");
   const [attachments, setAttachments] = useState<AIAttachmentInput[]>([]);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -114,7 +116,7 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
     const el = ref.current;
     if (!el || listening) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 150)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, hero ? 220 : 150)}px`;
   }, [value, listening]);
 
   useEffect(() => {
@@ -197,9 +199,116 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
   const tooLong = value.length > MAX_CHARS;
   const canSend = (Boolean(value.trim()) || attachments.length > 0) && !tooLong && !disabled && !streaming && !reading;
 
+  const emojiButton = (
+    <div ref={emojiRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setEmojiOpen((v) => !v)}
+        disabled={disabled}
+        aria-label="Ajouter un emoji"
+        aria-expanded={emojiOpen}
+        title="Emoji"
+        className="grid size-9 shrink-0 place-items-center rounded-full text-neutral-500 transition hover:bg-lime-soft hover:text-forest disabled:opacity-40"
+      >
+        <EmojiIcon />
+      </button>
+      {emojiOpen && (
+        <div className="popover-enter absolute bottom-11 left-0 z-30 w-64 rounded-xl bg-white p-2 shadow-soft ring-1 ring-forest/10">
+          <div className="grid grid-cols-8 gap-0.5">
+            {EMOJIS.map((emoji) => (
+              <button
+                key={emoji}
+                type="button"
+                onClick={() => { setValue((prev) => `${prev}${emoji}`.slice(0, MAX_CHARS + 200)); setVoiceReady(false); setEmojiOpen(false); ref.current?.focus(); }}
+                className="grid size-7 place-items-center rounded-md text-[18px] transition hover:bg-lime-soft"
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const paperclipButton = (
+    <>
+      <input
+        ref={fileRef}
+        type="file"
+        multiple
+        accept="image/*,.pdf,.docx,.txt,.md,.csv,.json,.log"
+        className="hidden"
+        onChange={onFiles}
+        aria-label="Joindre des fichiers"
+      />
+      <button
+        type="button"
+        onClick={() => fileRef.current?.click()}
+        disabled={disabled || reading || attachments.length >= MAX_FILES}
+        aria-label="Joindre une image ou un fichier"
+        title="Joindre une image ou un fichier (PDF, Word, texte)"
+        className="grid size-9 shrink-0 place-items-center rounded-full text-neutral-500 transition hover:bg-lime-soft hover:text-forest disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        <PaperclipIcon />
+      </button>
+    </>
+  );
+
+  const micButton = ((!value.trim() && !attachments.length) || listening || transcribing) && (
+    <button
+      type="button"
+      onClick={toggleListening}
+      disabled={disabled || streaming}
+      aria-label={listening ? "Terminer la dictée" : transcribing ? "Transcription en cours" : "Dicter votre requête"}
+      title={
+        listening
+          ? "Terminer la dictée et vérifier la transcription"
+          : transcribing
+            ? "Transcription en cours…"
+            : "Dicter votre requête à voix haute"
+      }
+      aria-pressed={listening}
+      className={cn(
+        "grid size-10 shrink-0 place-items-center rounded-full transition",
+        listening ? "animate-pulse text-danger" : transcribing ? "text-forest" : "text-neutral-500 hover:bg-lime-soft hover:text-forest",
+      )}
+    >
+      <MicIcon />
+    </button>
+  );
+
+  const actionButton = streaming ? (
+    <button
+      type="button"
+      onClick={onStop}
+      aria-label="Arrêter la génération"
+      title="Arrêter la génération"
+      className="grid size-11 shrink-0 place-items-center rounded-full bg-forest text-lime shadow-sm transition hover:bg-forest-600"
+    >
+      <StopIcon />
+    </button>
+  ) : canSend ? (
+    <button
+      type="button"
+      onClick={submit}
+      aria-label="Envoyer le message"
+      title="Envoyer"
+      className="grid size-11 shrink-0 place-items-center rounded-full bg-forest text-lime shadow-sm transition hover:bg-forest-600"
+    >
+      <SendIcon className="ml-0.5" />
+    </button>
+  ) : null;
+
   return (
-    <div className="shrink-0 border-t border-neutral-200 bg-white px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:px-4 sm:pt-2.5 sm:pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
-      <div className="mx-auto w-full max-w-[1000px]">
+    <div
+      className={
+        hero
+          ? "mx-auto w-full max-w-[760px]"
+          : "shrink-0 border-t border-neutral-200 bg-white px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:px-4 sm:pt-2.5 sm:pb-[calc(0.625rem+env(safe-area-inset-bottom))]"
+      }
+    >
+      <div className={cn("mx-auto w-full", hero ? "max-w-none" : "max-w-[1000px]")}>
         {(error || fileError || voiceError) && (
           <div role="alert" className="mx-auto mb-2 flex max-w-[560px] items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-danger">
             <Icon name="error" className="shrink-0 text-[16px]" />
@@ -286,121 +395,61 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
           </div>
         )}
 
-        <div className="flex items-end gap-2">
-          <div className="relative flex min-h-[46px] flex-1 items-end gap-0.5 rounded-2xl border border-neutral-200 bg-mist px-1.5 py-1 shadow-[0_1px_2px_rgba(15,61,30,0.06)]">
-            <div ref={emojiRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setEmojiOpen((v) => !v)}
-                disabled={disabled}
-                aria-label="Ajouter un emoji"
-                aria-expanded={emojiOpen}
-                title="Emoji"
-                className="grid size-9 shrink-0 place-items-center rounded-full text-neutral-500 transition hover:bg-lime-soft hover:text-forest disabled:opacity-40"
-              >
-                <EmojiIcon />
-              </button>
-              {emojiOpen && (
-                <div className="popover-enter absolute bottom-11 left-0 z-30 w-64 rounded-xl bg-white p-2 shadow-soft ring-1 ring-forest/10">
-                  <div className="grid grid-cols-8 gap-0.5">
-                    {EMOJIS.map((emoji) => (
-                      <button
-                        key={emoji}
-                        type="button"
-                        onClick={() => { setValue((prev) => `${prev}${emoji}`.slice(0, MAX_CHARS + 200)); setVoiceReady(false); setEmojiOpen(false); ref.current?.focus(); }}
-                        className="grid size-7 place-items-center rounded-md text-[18px] transition hover:bg-lime-soft"
-                      >
-                        {emoji}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <input
-              ref={fileRef}
-              type="file"
-              multiple
-              accept="image/*,.pdf,.docx,.txt,.md,.csv,.json,.log"
-              className="hidden"
-              onChange={onFiles}
-              aria-label="Joindre des fichiers"
-            />
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              disabled={disabled || reading || attachments.length >= MAX_FILES}
-              aria-label="Joindre une image ou un fichier"
-              title="Joindre une image ou un fichier (PDF, Word, texte)"
-              className="grid size-9 shrink-0 place-items-center rounded-full text-neutral-500 transition hover:bg-lime-soft hover:text-forest disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <PaperclipIcon />
-            </button>
-
-            <label htmlFor="classora-ai-input" className="sr-only">Votre message à Classora IA</label>
+        {hero ? (
+          <div className="rounded-3xl border border-forest/15 bg-white p-4 shadow-card transition focus-within:border-forest/40 sm:p-5">
+            <label htmlFor="classora-ai-input" className="sr-only">Votre première requête à Classora IA</label>
             <textarea
               id="classora-ai-input"
               ref={ref}
-              rows={1}
+              rows={2}
               value={value}
               disabled={disabled}
               maxLength={MAX_CHARS + 200}
               onChange={(e) => { setValue(e.target.value); setVoiceReady(false); }}
               onKeyDown={onKeyDown}
-              placeholder={transcribing ? "Transcription en cours…" : listening ? "Parlez votre requête…" : "Message"}
+              placeholder={transcribing ? "Transcription en cours…" : listening ? "Parlez votre requête…" : "Comment puis-je vous aider aujourd'hui ?"}
               className={cn(
-                "wa-input min-h-[34px] max-h-[150px] w-full flex-1 resize-none self-center bg-transparent px-1 py-1.5 text-[15px] leading-[1.4] text-ink placeholder:text-neutral-400 focus:outline-none",
+                "wa-input w-full min-h-[84px] max-h-[220px] resize-none bg-transparent px-1 pt-1 text-[17px] leading-relaxed text-ink placeholder:text-neutral-400 focus:outline-none",
                 disabled && "opacity-60",
               )}
             />
-
-            {((!value.trim() && !attachments.length) || listening || transcribing) && (
-              <button
-                type="button"
-                onClick={toggleListening}
-                disabled={disabled || streaming}
-                aria-label={listening ? "Terminer la dictée" : transcribing ? "Transcription en cours" : "Dicter votre requête"}
-                title={
-                  listening
-                    ? "Terminer la dictée et vérifier la transcription"
-                    : transcribing
-                      ? "Transcription en cours…"
-                      : "Dicter votre requête à voix haute"
-                }
-                aria-pressed={listening}
-                className={cn(
-                  "grid size-9 shrink-0 place-items-center rounded-full transition",
-                  listening ? "animate-pulse text-danger" : transcribing ? "text-forest" : "text-neutral-500 hover:bg-lime-soft hover:text-forest",
-                )}
-              >
-                <MicIcon />
-              </button>
-            )}
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-0.5">
+                {emojiButton}
+                {paperclipButton}
+              </div>
+              <div className="flex items-center gap-1.5">
+                {micButton}
+                {actionButton}
+              </div>
+            </div>
           </div>
-
-          {streaming ? (
-            <button
-              type="button"
-              onClick={onStop}
-              aria-label="Arrêter la génération"
-              title="Arrêter la génération"
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-forest text-lime shadow-sm transition hover:bg-forest-600"
-            >
-              <StopIcon />
-            </button>
-          ) : canSend ? (
-            <button
-              type="button"
-              onClick={submit}
-              aria-label="Envoyer le message"
-              title="Envoyer"
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-forest text-lime shadow-sm transition hover:bg-forest-600"
-            >
-              <SendIcon className="ml-0.5" />
-            </button>
-          ) : null}
-        </div>
+        ) : (
+          <div className="flex items-end gap-2">
+            <div className="relative flex min-h-[46px] flex-1 items-end gap-0.5 rounded-2xl border border-neutral-200 bg-mist px-1.5 py-1 shadow-[0_1px_2px_rgba(15,61,30,0.06)]">
+              {emojiButton}
+              {paperclipButton}
+              <label htmlFor="classora-ai-input" className="sr-only">Votre message à Classora IA</label>
+              <textarea
+                id="classora-ai-input"
+                ref={ref}
+                rows={1}
+                value={value}
+                disabled={disabled}
+                maxLength={MAX_CHARS + 200}
+                onChange={(e) => { setValue(e.target.value); setVoiceReady(false); }}
+                onKeyDown={onKeyDown}
+                placeholder={transcribing ? "Transcription en cours…" : listening ? "Parlez votre requête…" : "Message"}
+                className={cn(
+                  "wa-input min-h-[34px] max-h-[150px] w-full flex-1 resize-none self-center bg-transparent px-1 py-1.5 text-[15px] leading-[1.4] text-ink placeholder:text-neutral-400 focus:outline-none",
+                  disabled && "opacity-60",
+                )}
+              />
+              {micButton}
+            </div>
+            {actionButton}
+          </div>
+        )}
 
         {(reading || tooLong) && (
           <p className="mt-1 px-2 text-right text-[11px] text-neutral-500">
