@@ -1,5 +1,4 @@
 // Navigation du bas sur mobile : quatre raccourcis autour d'un bouton « Plus » central.
-import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useSchool } from "@/context/SchoolContext";
 import { useTeaching } from "@/context/TeachingContext";
@@ -8,7 +7,6 @@ import type { Role, SessionUser } from "@/types";
 import { cn } from "@/utils/cn";
 import { preloadRoute } from "@/lib/routePrefetch";
 import { Icon } from "@/components/ui/Icon";
-import { MoreSheet } from "./MoreSheet";
 
 // Quatre raccourcis maximum autour du bouton « Plus ». Chaque rôle n'affiche
 // que les onglets dont il a réellement besoin ; le reste (emploi du temps,
@@ -65,7 +63,6 @@ function primaryItems(items: NavItem[], role: Role): NavItem[] {
 export function BottomNav({ user }: { user: SessionUser }) {
   const { headClasses } = useTeaching();
   const school = useSchool();
-  const [moreOpen, setMoreOpen] = useState(false);
   const items = navFor(user.role, { isHead: (headClasses || []).length > 0, locked: school?.missing });
   const primary = primaryItems(items, user.role);
   // Deux raccourcis à gauche, deux à droite : le « + » reste au centre même
@@ -103,23 +100,24 @@ export function BottomNav({ user }: { user: SessionUser }) {
         className="no-print fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 flex items-center gap-1 rounded-3xl bg-forest px-1.5 py-1 shadow-soft md:hidden"
       >
         {left.map((item, index) => renderShortcut(item, index))}
-        <button
-          type="button"
-          onClick={() => setMoreOpen(true)}
-          aria-label="Ouvrir le menu complet"
-          aria-haspopup="dialog"
-          aria-expanded={moreOpen}
-          aria-controls="more-sheet"
-          className="flex min-h-14 min-w-0 flex-1 flex-col items-center justify-end gap-0.5 rounded-2xl px-1 pb-1 text-[11px] font-semibold leading-none text-white/80 transition"
+        <NavLink
+          to="/app/ai"
+          aria-label="Classora IA"
+          onMouseEnter={() => preloadRoute("/app/ai")}
+          onFocus={() => preloadRoute("/app/ai")}
+          className={({ isActive }) =>
+            cn(
+              "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-2xl px-1 text-[11px] font-semibold leading-none transition",
+              isActive ? "bg-lime text-forest" : "text-white/80",
+            )
+          }
         >
           <span className="grid size-12 -mt-7 place-items-center rounded-full bg-lime text-forest shadow-card ring-4 ring-forest">
-            <Icon name="add" className="text-[26px]" />
+            <Icon name="auto_awesome" className="text-[26px]" />
           </span>
-          <span>Plus</span>
-        </button>
+        </NavLink>
         {right.map((item, index) => renderShortcut(item, index + 2))}
       </nav>
-      <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} user={user} />
     </>
   );
 }
