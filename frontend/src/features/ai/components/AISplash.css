@@ -1,0 +1,365 @@
+/*
+ * Classora IA — Écran de splash avant l'espace conversationnel.
+ *
+ * Fond : vert lime (#c6f068) avec couches de profondeur en dégradés radiaux.
+ * Texte : forêt (#0f3d1e) pour un contraste fort et lisible sur le lime.
+ * Icônes : icônes de l'interface scolaire (cartable, diplôme, livre, crayon,
+ * globe, ampoule, atome, étoile…) en couronne autour du centre, réutilisées
+ * du splash d'accueil.
+ * Centre : logo Classora IA + mascotte robot éducative.
+ * Animations : apparition douce, flottaison organique, halos pulsants, texte
+ * qui fait signe. Respect de prefers-reduced-motion.
+ */
+
+#ai-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding:
+    env(safe-area-inset-top, 0px)
+    env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+  /* Fond lime uniforme renforcé par un dégradé radial plus profond au centre. */
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 45%, rgba(15, 61, 30, 0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, #b8e553 0%, #c6f068 78%, #aede53 100%);
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  contain: strict;
+  /* Sortie : fondu + léger retrait. */
+  transition:
+    opacity 500ms cubic-bezier(0.65, 0, 0.35, 1),
+    transform 500ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+#ai-splash[data-exit="true"] {
+  opacity: 0;
+  transform: scale(0.985);
+  pointer-events: none;
+}
+
+/* Barre d'état mobile en lime pendant le splash. */
+html.ai-splash-active,
+html.ai-splash-active body {
+  background: #c6f068;
+}
+
+/* ---------------------------------------------------------------------------
+   Arrière-plan : auras lime profondes + micro-trame
+   --------------------------------------------------------------------------- */
+
+.ai-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ai-aura {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  background: radial-gradient(circle, rgba(15, 61, 30, 0.14) 0%, transparent 68%);
+  will-change: transform, opacity;
+}
+
+.ai-aura--a {
+  top: -20%;
+  left: -10%;
+  width: 54vmax;
+  height: 54vmax;
+  animation: ai-aura-a 22s ease-in-out infinite alternate;
+}
+
+.ai-aura--b {
+  right: -14%;
+  bottom: -24%;
+  width: 60vmax;
+  height: 60vmax;
+  animation: ai-aura-b 27s ease-in-out infinite alternate;
+}
+
+.ai-texture {
+  position: absolute;
+  inset: 0;
+  opacity: 0.42;
+  background-image: radial-gradient(rgba(15, 61, 30, 0.16) 0.7px, transparent 0.7px);
+  background-size: 30px 30px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 76% at 50% 50%, transparent 22%, #000 90%);
+  mask-image: radial-gradient(ellipse 80% 76% at 50% 50%, transparent 22%, #000 90%);
+}
+
+/* ---------------------------------------------------------------------------
+   Icônes de l'interface : couronne autour du centre dégagé
+   --------------------------------------------------------------------------- */
+
+.ai-item {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w, 100px);
+  transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(var(--s, 1));
+  transform-origin: center;
+  will-change: transform;
+}
+
+.ai-item--hide-sm { display: none; }
+
+.ai-item-in {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0) scale(0.9);
+  animation: ai-doodle-in 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) forwards;
+}
+
+.ai-doodle {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ai-float { transform-origin: center; will-change: transform; }
+
+.ai-float--bob {
+  animation: ai-bob 7.2s ease-in-out var(--fd, 0s) infinite;
+}
+.ai-float--tilt {
+  animation: ai-tilt 8s ease-in-out var(--fd, 0s) infinite;
+}
+.ai-float--tilt-slow {
+  animation: ai-tilt-slow 10.6s ease-in-out var(--fd, 0s) infinite;
+}
+.ai-float--book {
+  animation: ai-book 6.6s ease-in-out var(--fd, 0s) infinite;
+}
+.ai-float--bulb {
+  animation: ai-bulb 6s ease-in-out var(--fd, 0s) infinite;
+}
+.ai-float--twinkle {
+  animation: ai-twinkle 5.2s ease-in-out var(--fd, 0s) infinite;
+}
+.ai-float--drift {
+  animation: ai-drift 26s ease-in-out var(--fd, 0s) infinite;
+}
+
+/* ---------------------------------------------------------------------------
+   Centre : logo, mascotte, texte
+   --------------------------------------------------------------------------- */
+
+.ai-stage {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) 0 env(safe-area-inset-left, 0px);
+}
+
+.ai-logo {
+  display: grid;
+  place-items: center;
+  width: clamp(150px, 56vw, 260px);
+}
+
+.ai-logo-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 40px rgba(15, 61, 30, 0.35));
+  animation: ai-logo-breath 4.2s ease-in-out infinite;
+  will-change: filter;
+}
+
+/* Mascotte : flottaison organique au-dessus du texte. */
+.ai-mascot-stage {
+  position: relative;
+  width: clamp(150px, 40vw, 280px);
+  height: clamp(150px, 40vw, 280px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+  animation: ai-stage-nudge 6s ease-in-out infinite;
+}
+
+.ai-mascot {
+  width: auto;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 24px rgba(15, 61, 30, 0.25));
+  animation: ai-mascot-float 5s ease-in-out infinite;
+}
+
+/* Texte d'accueil : contraste fort forêt sur lime. */
+.ai-text {
+  margin-top: 14px;
+}
+
+.ai-title {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: clamp(24px, 5.5vw, 36px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #0f3d1e;
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.55);
+}
+
+.ai-title-em {
+  color: #0a3219;
+}
+
+.ai-subtitle {
+  margin: 6px 0 0;
+  font-size: clamp(14px, 3.2vw, 17px);
+  font-weight: 600;
+  line-height: 1.45;
+  color: rgba(15, 61, 30, 0.72);
+  max-width: clamp(240px, 70vw, 440px);
+}
+
+/* Petite invitation cliquable. */
+.ai-hint {
+  margin: 14px 0 0;
+  font-size: clamp(12px, 2.6vw, 14px);
+  font-weight: 700;
+  color: rgba(15, 61, 30, 0.62);
+  cursor: pointer;
+  user-select: none;
+  animation: ai-hint-blink 2.6s ease-in-out infinite;
+}
+
+.ai-hint:hover, .ai-hint:focus-visible {
+  color: #0f3d1e;
+  text-decoration: underline;
+}
+
+/* ---------------------------------------------------------------------------
+   Keyframes
+   --------------------------------------------------------------------------- */
+
+@keyframes ai-aura-a {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.65; }
+  100% { transform: translate3d(5%, 4%, 0) scale(1.14); opacity: 1; }
+}
+
+@keyframes ai-aura-b {
+  0% { transform: translate3d(0, 0, 0) scale(1.06); opacity: 0.6; }
+  100% { transform: translate3d(-6%, -5%, 0) scale(0.92); opacity: 1; }
+}
+
+@keyframes ai-doodle-in {
+  0% { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.9); }
+  100% { opacity: var(--o, 0.95); transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes ai-bob {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-1.5deg); }
+  50% { transform: translate3d(0, -12px, 0) rotate(1.5deg); }
+}
+
+@keyframes ai-tilt {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-6deg); }
+  50% { transform: translate3d(2px, -6px, 0) rotate(6deg); }
+}
+
+@keyframes ai-tilt-slow {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); }
+  50% { transform: translate3d(-3px, -8px, 0) rotate(4deg); }
+}
+
+@keyframes ai-book {
+  0%, 100% { transform: translate3d(0, 4px, 0) scale(0.99); }
+  50% { transform: translate3d(0, -8px, 0) scale(1.025); }
+}
+
+@keyframes ai-bulb {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.97); opacity: 0.88; }
+  50% { transform: translate3d(0, -7px, 0) scale(1.045); opacity: 1; }
+}
+
+@keyframes ai-twinkle {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.85); opacity: 0.28; }
+  40% { transform: translate3d(2px, -4px, 0) scale(1.15); opacity: 0.95; }
+  70% { transform: translate3d(0, -2px, 0) scale(0.95); opacity: 0.45; }
+}
+
+@keyframes ai-drift {
+  0% { transform: translate3d(-26px, 10px, 0) rotate(-3deg) scale(0.96); opacity: 0.55; }
+  50% { transform: translate3d(22px, -14px, 0) rotate(2deg) scale(1.03); opacity: 0.9; }
+  100% { transform: translate3d(-26px, 10px, 0) rotate(-3deg) scale(0.96); opacity: 0.55; }
+}
+
+@keyframes ai-logo-breath {
+  0%, 100% { filter: drop-shadow(0 0 34px rgba(15, 61, 30, 0.3)) brightness(1); }
+  50% { filter: drop-shadow(0 0 60px rgba(15, 61, 30, 0.45)) brightness(1.05); }
+}
+
+@keyframes ai-stage-nudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes ai-mascot-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-1deg); }
+  50% { transform: translate3d(0, -10px, 0) rotate(1.5deg); }
+}
+
+@keyframes ai-hint-blink {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* ---------------------------------------------------------------------------
+   Responsive : composition resserrée sur smartphone
+   --------------------------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  #ai-splash {
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 45%, rgba(15, 61, 30, 0.08) 0%, transparent 70%),
+      #c6f068;
+    padding:
+      calc(env(safe-area-inset-top, 0px) + 6px)
+      calc(env(safe-area-inset-right, 0px) + 6px)
+      calc(env(safe-area-inset-bottom, 0px) + 6px)
+      calc(env(safe-area-inset-left, 0px) + 6px);
+  }
+  .ai-item {
+    left: var(--mx, var(--x));
+    top: var(--my, var(--y));
+    transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(0.58);
+  }
+  .ai-logo { width: clamp(130px, 52vw, 200px); }
+  .ai-aura { filter: blur(42px); }
+  .ai-mascot-stage { margin-top: 6px; }
+}
+
+/* ---------------------------------------------------------------------------
+   Accessibilité : mouvement réduit → composition statique et lisible
+   --------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  #ai-splash *,
+  #ai-splash *::before,
+  #ai-splash *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .ai-item-in { opacity: var(--o, 0.95); transform: none; }
+  .ai-logo-img { animation: none; }
+  .ai-mascot { animation: none; }
+  .ai-hint { animation: none; opacity: 1; }
+  html, body { transition-duration: 0.01ms !important; }
+}
