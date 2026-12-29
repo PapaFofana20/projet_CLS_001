@@ -39,7 +39,7 @@ export function Topbar({ user, onMenu }: { user: SessionUser; onMenu: () => void
     <>
     <header className="no-print sticky top-0 z-30 -mx-4 mb-4 border-b border-neutral-200/60 bg-white/[0.9] px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] backdrop-blur md:-mx-8 md:mb-6 md:px-8 md:pb-3 md:pt-[calc(0.75rem+env(safe-area-inset-top))] lg:py-3">
       <div className="flex items-center gap-2 sm:gap-3">
-        <button type="button" onClick={onMenu} aria-label="Ouvrir le menu" className="grid size-11 shrink-0 place-items-center rounded-full bg-white shadow-card lg:hidden">
+        <button type="button" onClick={onMenu} aria-label="Ouvrir le menu" className="grid size-11 shrink-0 place-items-center rounded-full bg-forest text-lime lg:hidden">
           <Icon name="menu" />
         </button>
         <div className="min-w-0 flex items-center gap-2">
