@@ -8,6 +8,7 @@ import { AISidebar } from "./AISidebar";
 import { AIHeader } from "./AIHeader";
 import { AIChat } from "./AIChat";
 import { AIInput } from "./AIInput";
+import { useNavigate } from "react-router-dom";
 import { useTheme } from "@/context/ThemeContext";
 import { useCurrentUser } from "@/context/AuthContext";
 
@@ -30,6 +31,7 @@ function speechText(markdown: string): string {
 
 export function AIWorkspace() {
   const ai = useClassoraAI();
+  const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const user = useCurrentUser();
   const [collapsed, setCollapsed] = useState(true);
@@ -67,7 +69,7 @@ export function AIWorkspace() {
   };
 
   return (
-    <div className="flex h-[calc(100svh-24px)] min-h-[520px] overflow-hidden bg-[#ffffff]">
+    <div className="flex h-[100dvh] min-h-0 overflow-hidden bg-white md:h-[calc(100svh-24px)] md:min-h-[520px]">
       <AISidebar
         conversations={ai.conversations}
         activeId={ai.activeId}
@@ -81,11 +83,11 @@ export function AIWorkspace() {
         onDelete={(id) => void ai.deleteConversation(id)}
       />
 
-      <section className="flex min-w-0 flex-1 flex-col bg-[#ffffff]" aria-label="Conversation Classora AI">
+      <section className="flex min-w-0 flex-1 flex-col bg-white" aria-label="Conversation Classora AI">
         <AIHeader
+          onBack={() => navigate("/app")}
           onMenu={() => setDrawerOpen(true)}
           onNew={() => { ai.newConversation(); closeSearch(); }}
-          streaming={ai.streaming}
           searchOpen={searchOpen}
           onSearchOpen={() => setSearchOpen(true)}
           searchQuery={searchQuery}
@@ -106,7 +108,6 @@ export function AIWorkspace() {
           onRegenerate={() => void ai.regenerate()}
           isDark={theme === "dark"}
           searchQuery={searchQuery}
-          onSuggestion={(prompt) => void ai.sendMessage(prompt, [])}
           userName={userName}
         />
 

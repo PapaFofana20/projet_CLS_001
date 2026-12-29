@@ -198,7 +198,7 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
   const canSend = (Boolean(value.trim()) || attachments.length > 0) && !tooLong && !disabled && !streaming && !reading;
 
   return (
-    <div className="shrink-0 border-t border-neutral-200 bg-white px-2 py-2 sm:px-4 sm:py-2.5">
+    <div className="shrink-0 border-t border-neutral-200 bg-white px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:px-4 sm:pt-2.5 sm:pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
       <div className="mx-auto w-full max-w-[1000px]">
         {(error || fileError || voiceError) && (
           <div role="alert" className="mx-auto mb-2 flex max-w-[560px] items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-danger">

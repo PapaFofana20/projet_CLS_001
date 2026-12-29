@@ -32,26 +32,29 @@ function Shell() {
       {/* Deux colonnes dans le flux : la sidebar pousse le contenu, elle ne le recouvre jamais. */}
       <div className="mx-auto flex w-full max-w-[1920px] items-start">
         <Sidebar user={user} drawerOpen={drawer} onClose={() => setDrawer(false)} />
-        <div ref={registerContent} className={`@container min-w-0 flex-1 overflow-x-clip px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 ${isChatPage ? "md:pb-3" : "md:pb-10"}`}>
-          {isChatPage ? (
-            <div className="md:hidden">
-              <Topbar user={user} onMenu={() => setDrawer(true)} />
-            </div>
-          ) : (
-            <Topbar user={user} onMenu={() => setDrawer(true)} />
-          )}
+        <div
+          ref={registerContent}
+          className={`@container min-w-0 flex-1 overflow-x-clip ${isChatPage ? "px-0 pb-0 md:px-8 md:pb-3" : "px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pb-10"}`}
+        >
+          {/* Sur la page chat, l'en-tête et la barre de navigation mobiles
+              sont masqués : la conversation occupe tout l'écran. */}
+          {!isChatPage && <Topbar user={user} onMenu={() => setDrawer(true)} />}
           {/* Pas de key={pathname} : il remontait toute la page à chaque clic
               (perte d'état, skeletons et refetch systématiques). Le défilement
               en haut de page est déjà géré par ScrollToTop dans App.tsx. */}
           <main id="contenu" tabIndex={-1} className="min-w-0 focus:outline-none">
-            <MaintenanceBanner />
-            <HydrationBanner />
-            <SubscriptionBanner />
+            {!isChatPage && (
+              <>
+                <MaintenanceBanner />
+                <HydrationBanner />
+                <SubscriptionBanner />
+              </>
+            )}
             <SuspenseOutlet />
           </main>
         </div>
       </div>
-      <BottomNav user={user} />
+      {!isChatPage && <BottomNav user={user} />}
       <AIFloatingAssistant />
     </div>
   );

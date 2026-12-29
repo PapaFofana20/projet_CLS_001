@@ -17,7 +17,6 @@ interface Props {
   onRegenerate: () => void;
   isDark: boolean;
   searchQuery?: string;
-  onSuggestion?: (prompt: string) => void;
   userName?: string;
 }
 
@@ -48,7 +47,7 @@ function minutesBetween(a?: string, b?: string): number {
 
 export function AIChat({
   messages, capabilities, streaming, loadingConversation, canRegenerate,
-  onRegenerate, isDark, searchQuery = "", onSuggestion, userName,
+  onRegenerate, isDark, searchQuery = "", userName,
 }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -100,7 +99,7 @@ export function AIChat({
     return (
       <div className="wa-chat-bg flex flex-1 flex-col overflow-y-auto">
         {notice}
-        <AIWelcome capabilities={capabilities} onSelect={onSuggestion} />
+        <AIWelcome capabilities={capabilities} />
       </div>
     );
   }

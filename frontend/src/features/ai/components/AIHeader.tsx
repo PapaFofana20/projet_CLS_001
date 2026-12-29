@@ -1,14 +1,14 @@
-// En-tête de conversation façon WhatsApp : avatar, nom et présence,
-// recherche dans les messages et menu d'actions.
+// En-tête de conversation : avatar et nom Classora IA, retour au tableau de
+// bord sur mobile, accès aux discussions, recherche et menu d'actions.
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/utils/cn";
-import { AIAvatar, BackIcon, CloseIcon, MoreIcon, NewChatIcon, SearchIcon, SpeakerIcon } from "./waIcons";
+import { AIAvatar, BackIcon, ChatIcon, CloseIcon, MoreIcon, NewChatIcon, SearchIcon, SpeakerIcon } from "./waIcons";
 
 interface Props {
+  onBack: () => void;
   onMenu: () => void;
   onNew: () => void;
-  streaming: boolean;
   searchOpen: boolean;
   onSearchOpen: () => void;
   searchQuery: string;
@@ -21,7 +21,7 @@ interface Props {
 }
 
 export function AIHeader({
-  onMenu, onNew, streaming, searchOpen, onSearchOpen, searchQuery, onSearchChange,
+  onBack, onMenu, onNew, searchOpen, onSearchOpen, searchQuery, onSearchChange,
   onCloseSearch, speakOn, onToggleSpeak, isDark, onToggleTheme,
 }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -49,12 +49,13 @@ export function AIHeader({
   }, [menuOpen]);
 
   return (
-    <header className="shrink-0 border-b border-neutral-200 bg-white">
+    <header className="shrink-0 border-b border-neutral-200 bg-white pt-[env(safe-area-inset-top)] md:pt-0">
       <div className="flex h-[58px] items-center gap-2 px-2 sm:px-4">
         <button
           type="button"
-          onClick={onMenu}
-          aria-label="Ouvrir l'historique des conversations"
+          onClick={onBack}
+          aria-label="Retour au tableau de bord"
+          title="Retour au tableau de bord"
           className="grid size-9 shrink-0 place-items-center rounded-full text-neutral-600 transition hover:bg-lime-soft hover:text-forest lg:hidden"
         >
           <BackIcon />
@@ -64,12 +65,18 @@ export function AIHeader({
 
         <div className="min-w-0 flex-1 pl-1">
           <p className="truncate text-[16px] font-semibold leading-tight text-forest">Classora IA</p>
-          <p className={cn("truncate text-[12px] leading-tight", streaming ? "text-leaf" : "text-neutral-500")}>
-            {streaming ? "écrit…" : "en ligne"}
-          </p>
         </div>
 
         <div className="flex items-center gap-0.5 text-neutral-600">
+          <button
+            type="button"
+            onClick={onMenu}
+            aria-label="Ouvrir l'historique des conversations"
+            title="Discussions"
+            className="grid size-9 place-items-center rounded-full transition hover:bg-lime-soft hover:text-forest lg:hidden"
+          >
+            <ChatIcon />
+          </button>
           <button
             type="button"
             onClick={searchOpen ? onCloseSearch : onSearchOpen}
