@@ -18,7 +18,7 @@ export function AIFloatingAssistant() {
       to="/app/ai"
       aria-label="Ouvrir Classora AI"
       title="Classora AI"
-      className="no-print group fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-30 flex h-13 items-center gap-2 rounded-full bg-forest pl-3 pr-3 text-sm font-bold text-white shadow-soft transition hover:bg-forest-600 lg:bottom-6 lg:right-6 lg:pl-4 lg:pr-4"
+      className="no-print group fixed bottom-6 right-6 z-30 hidden h-13 items-center gap-2 rounded-full bg-forest pl-4 pr-4 text-sm font-bold text-white shadow-soft transition hover:bg-forest-600 lg:flex"
     >
       {/* Icône Classora sur mobile */}
       <LogoMark className="size-6 lg:hidden" alt="Classora IA" />
