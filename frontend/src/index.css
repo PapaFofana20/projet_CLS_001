@@ -404,15 +404,6 @@ button:active, a:active, [role="button"]:active {
 .print-only { display: none; }
 
 /* ==========================================================================
-   PAGE CHAT IA — SURFACES LIME UNIFORMES
-   Sur /app/ai seulement, l'historique des discussions et la sidebar des
-   menus du tableau de bord partagent le même vert lime plat (aucun dégradé).
-   ========================================================================== */
-.sidebar-lime-surface {
-  background-color: var(--color-lime);
-}
-
-/* ==========================================================================
    CLASSORA AI — CONVERSATION STYLE WHATSAPP, PALETTE CLASSORA
    Fond blanc, bulles vert forêt (utilisateur) / vert lime (IA),
    en-tête et compositeur blancs, coches lime, accents forêt et leaf.

@@ -24,7 +24,7 @@ const TOOLTIP_DELAY = 300;
  * Portail sur document.body : la colonne est en overflow-hidden (transition de largeur),
  * une info-bulle dans le flux serait donc coupée.
  */
-function MenuItem({ item, expanded, onNavigate, chatPage }: { item: NavItem; expanded: boolean; onNavigate?: () => void; chatPage?: boolean }) {
+function MenuItem({ item, expanded, onNavigate }: { item: NavItem; expanded: boolean; onNavigate?: () => void }) {
   const linkRef = useRef<HTMLAnchorElement>(null);
   const timer = useRef<number | undefined>(undefined);
   const [tip, setTip] = useState<{ x: number; y: number } | null>(null);
@@ -58,9 +58,7 @@ function MenuItem({ item, expanded, onNavigate, chatPage }: { item: NavItem; exp
           cn(
             "group relative flex min-h-11 items-center rounded-full transition active:scale-[0.98] duration-200",
             expanded ? "gap-3 px-4" : "mx-auto size-11 justify-center",
-            isActive
-              ? chatPage ? "bg-forest text-lime shadow-lg shadow-black/20" : "bg-lime text-forest shadow-lg shadow-black/20"
-              : chatPage ? "text-forest/85 hover:bg-forest/10" : "text-white/85 hover:bg-white/10",
+            isActive ? "bg-lime text-forest shadow-lg shadow-black/20" : "text-white/85 hover:bg-white/10",
           )
         }
       >
@@ -91,7 +89,7 @@ function MenuItem({ item, expanded, onNavigate, chatPage }: { item: NavItem; exp
 }
 
 // Contenu du menu (logo, sections, déconnexion), partagé entre desktop et mobile.
-function SidebarContent({ user, pending, expanded, onNavigate, onLogoClick, chatPage }: { user: SessionUser; pending: number; expanded: boolean; onNavigate?: () => void; onLogoClick?: () => void; chatPage?: boolean }) {
+function SidebarContent({ user, pending, expanded, onNavigate, onLogoClick }: { user: SessionUser; pending: number; expanded: boolean; onNavigate?: () => void; onLogoClick?: () => void }) {
   const navigate = useNavigate();
   const { headClasses } = useTeaching();
   const school = useSchool();
@@ -99,13 +97,13 @@ function SidebarContent({ user, pending, expanded, onNavigate, onLogoClick, chat
   const sections = Array.from(new Set(items.map((i) => i.section)));
 
   return (
-    <div className={cn("flex h-full flex-col", chatPage ? "text-forest" : "text-white")}>
+    <div className="flex h-full flex-col text-white">
       <div className={cn("flex h-[68px] shrink-0 items-center", expanded ? "px-6" : "justify-center px-4")}>
         {expanded ? (
-          <Logo dark={!chatPage} to="/" />
+          <Logo dark to="/" />
         ) : (
-          <button type="button" onClick={onLogoClick} aria-label={onLogoClick ? "Déplier le menu" : "Classora, retour à l'accueil"} className={cn("grid size-11 place-items-center rounded-xl transition-colors", chatPage ? "hover:bg-forest/10" : "hover:bg-white/10")}>
-            <LogoMark className={cn("h-9 w-9", chatPage && "brightness-0")} />
+          <button type="button" onClick={onLogoClick} aria-label={onLogoClick ? "Déplier le menu" : "Classora, retour à l'accueil"} className="grid size-11 place-items-center rounded-xl transition-colors hover:bg-white/10">
+            <LogoMark className="h-9 w-9" />
           </button>
         )}
       </div>
@@ -115,14 +113,14 @@ function SidebarContent({ user, pending, expanded, onNavigate, onLogoClick, chat
           <div key={section} className="mb-3">
             <div className={cn("mb-2 flex items-center", expanded ? "px-3" : "justify-center")}>
               {expanded ? (
-                <span className={cn("text-[11px] font-bold uppercase tracking-[0.16em]", chatPage ? "text-forest/60" : "text-white/50")}>{section}</span>
+                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/50">{section}</span>
               ) : (
-                <span aria-hidden="true" className={cn("h-px w-8", chatPage ? "bg-forest/20" : "bg-white/15")} />
+                <span aria-hidden="true" className="h-px w-8 bg-white/15" />
               )}
             </div>
             <ul className="space-y-1">
               {items.filter((i) => i.section === section).map((i) => (
-                <MenuItem key={i.to} item={i} expanded={expanded} onNavigate={onNavigate} chatPage={chatPage} />
+                <MenuItem key={i.to} item={i} expanded={expanded} onNavigate={onNavigate} />
               ))}
             </ul>
           </div>
@@ -130,7 +128,7 @@ function SidebarContent({ user, pending, expanded, onNavigate, onLogoClick, chat
       </nav>
 
       <div className="m-4 shrink-0">
-        <button type="button" onClick={() => navigate("/app/parametres")} className={cn("flex min-h-11 items-center justify-center gap-2 rounded-full bg-forest-600 text-sm font-semibold text-white transition hover:bg-forest-500", expanded ? "w-full" : "mx-auto size-11 px-0")}>
+        <button type="button" onClick={() => navigate("/app/parametres")} className={cn("flex min-h-11 items-center justify-center gap-2 rounded-full bg-forest-600 text-sm font-semibold transition hover:bg-forest-500", expanded ? "w-full" : "mx-auto size-11 px-0")}>
           <Icon name="settings" className={expanded ? "text-[20px]" : "text-[22px]"} />
           {expanded && "Paramètres"}
         </button>
@@ -143,12 +141,10 @@ interface Props {
   user: SessionUser;
   drawerOpen: boolean;
   onClose: () => void;
-  /** Sur la page Chat IA, la sidebar adopte le vert lime uniforme de la page. */
-  chatPage?: boolean;
 }
 
 // Colonne fixe sur desktop + tiroir latéral sur mobile.
-export function Sidebar({ user, drawerOpen, onClose, chatPage = false }: Props) {
+export function Sidebar({ user, drawerOpen, onClose }: Props) {
   const { pathname } = useLocation();
   const { user: current } = useAuth();
   const active = current ?? user;
@@ -173,12 +169,11 @@ export function Sidebar({ user, drawerOpen, onClose, chatPage = false }: Props) 
         onBlurCapture={sidebar.handlers.onBlurCapture}
         style={{ width: expanded ? SIDEBAR_EXPANDED : SIDEBAR_COLLAPSED }}
         className={cn(
-          "sidebar-col no-print sticky top-3 hidden h-[calc(100svh-24px)] shrink-0 self-start overflow-hidden rounded-3xl shadow-card lg:m-3 lg:block",
-          chatPage ? "sidebar-lime-surface" : "bg-forest",
+          "sidebar-col no-print sticky top-3 hidden h-[calc(100svh-24px)] shrink-0 self-start overflow-hidden rounded-3xl bg-forest shadow-card lg:m-3 lg:block",
           sidebar.animating && "will-change-width",
         )}
       >
-        <SidebarContent user={active} pending={pending.data ?? 0} expanded={expanded} onLogoClick={sidebar.togglePinned} chatPage={chatPage} />
+        <SidebarContent user={active} pending={pending.data ?? 0} expanded={expanded} onLogoClick={sidebar.togglePinned} />
       </div>
       {drawerOpen && (
         <div className="no-print fixed inset-0 z-[70] lg:hidden">
@@ -189,12 +184,12 @@ export function Sidebar({ user, drawerOpen, onClose, chatPage = false }: Props) 
             aria-modal="true"
             aria-label="Menu"
             tabIndex={-1}
-            className={cn("absolute inset-y-0 left-0 w-[19rem] max-w-[88vw] overflow-hidden rounded-r-3xl pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-soft focus:outline-none drawer-enter", chatPage ? "sidebar-lime-surface" : "bg-forest")}
+            className="absolute inset-y-0 left-0 w-[19rem] max-w-[88vw] overflow-hidden rounded-r-3xl bg-forest pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-soft focus:outline-none drawer-enter"
           >
-            <button type="button" onClick={onClose} aria-label="Fermer le menu" className={cn("absolute right-3 top-[max(1rem,env(safe-area-inset-top))] z-10 grid size-11 place-items-center rounded-full", chatPage ? "bg-forest/10 text-forest" : "bg-white/10 text-white")}>
+            <button type="button" onClick={onClose} aria-label="Fermer le menu" className="absolute right-3 top-[max(1rem,env(safe-area-inset-top))] z-10 grid size-11 place-items-center rounded-full bg-white/10 text-white">
               <Icon name="close" />
             </button>
-            <SidebarContent user={active} pending={pending.data ?? 0} expanded onNavigate={onClose} chatPage={chatPage} />
+            <SidebarContent user={active} pending={pending.data ?? 0} expanded onNavigate={onClose} />
           </aside>
         </div>
       )}

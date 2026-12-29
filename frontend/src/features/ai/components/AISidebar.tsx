@@ -69,7 +69,7 @@ export function AISidebar({
   const compact = collapsed && !drawerOpen;
 
   const rail = (
-    <div className="flex h-full w-full flex-col items-center gap-2 py-3">
+    <div className="flex h-full w-full flex-col items-center gap-2 bg-lime-pale py-3">
       <button type="button" onClick={onToggleCollapse} aria-label="Afficher les discussions" title="Discussions" className="grid size-11 place-items-center rounded-full text-forest transition hover:bg-lime-soft">
         <ChatIcon className="size-6" />
       </button>
@@ -83,7 +83,7 @@ export function AISidebar({
   );
 
   const content = (
-      <div className="flex h-full flex-col">
+      <div className="flex h-full flex-col bg-lime-pale">
       <div className="flex h-[58px] shrink-0 items-center gap-2 px-4">
         <h2 className="min-w-0 flex-1 truncate text-[20px] font-bold text-ink">Discussions</h2>
         <button
@@ -106,7 +106,7 @@ export function AISidebar({
       </div>
 
       <div className="shrink-0 px-3 pb-2.5">
-        <div className="flex h-9 items-center gap-2 rounded-lg border border-white/70 bg-white/75 px-3">
+        <div className="flex h-9 items-center gap-2 rounded-lg border border-neutral-200 bg-mist px-3">
           <SearchIcon className="size-4 shrink-0 text-neutral-400" />
           <label htmlFor="ai-history-search" className="sr-only">Rechercher une conversation</label>
           <input
@@ -120,7 +120,7 @@ export function AISidebar({
         </div>
       </div>
 
-      <nav aria-label="Historique des conversations" className="no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+      <nav aria-label="Historique des conversations" className="no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-lime-pale">
         {groups.length === 0 ? (
           <p className="px-4 py-8 text-center text-[13px] text-neutral-500">
             {search ? "Aucune discussion trouvée." : "Vos discussions apparaîtront ici."}
@@ -136,7 +136,7 @@ export function AISidebar({
                     <li key={c.id} className="px-2 py-1">
                       <form
                         onSubmit={(e) => { e.preventDefault(); onRename(c.id, editValue); setEditingId(null); }}
-                        className="flex items-center gap-1 rounded-lg bg-white/80 px-2 py-1.5"
+                        className="flex items-center gap-1 rounded-lg bg-lime-pale px-2 py-1.5"
                       >
                         <input
                           autoFocus
@@ -163,7 +163,7 @@ export function AISidebar({
                         <button type="button" onClick={() => setConfirmDeleteId(null)} className="rounded-full px-2 py-1 text-neutral-500 hover:bg-lime-soft">Non</button>
                       </div>
                     ) : (
-                      <div className={cn("flex items-center gap-3 px-4 py-2.5 transition", active ? "bg-forest/90" : "hover:bg-white/55")}>
+                      <div className={cn("flex items-center gap-3 px-4 py-2.5 transition", active ? "bg-lime-soft" : "hover:bg-lime-pale/60")}>
                         <button
                           type="button"
                           onClick={() => { onSelect(c.id); onCloseDrawer(); }}
@@ -173,11 +173,11 @@ export function AISidebar({
                         >
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center justify-between gap-2">
-                              <span className={cn("truncate text-[14.5px] font-semibold", active ? "text-lime" : "text-ink")}>{c.title}</span>
-                              <span className={cn("shrink-0 text-[10.5px]", active ? "text-lime/70" : "text-neutral-500")}>{formatConversationDate(c.updated_at)}</span>
+                              <span className={cn("truncate text-[14.5px] font-semibold", active ? "text-forest" : "text-ink")}>{c.title}</span>
+                              <span className="shrink-0 text-[10.5px] text-neutral-500">{formatConversationDate(c.updated_at)}</span>
                             </span>
                             <span className="mt-0.5 flex items-center justify-between gap-2">
-                              <span className={cn("truncate text-[12.5px]", active ? "text-lime/70" : "text-neutral-500")}>Discussion avec Classora IA</span>
+                              <span className="truncate text-[12.5px] text-neutral-500">Discussion avec Classora IA</span>
                             </span>
                           </span>
                         </button>
@@ -204,7 +204,7 @@ export function AISidebar({
   return (
     <>
       <aside
-        className={cn("sidebar-lime-surface no-print hidden h-full shrink-0 overflow-hidden border-r border-forest/15 transition-[width] duration-200 lg:flex", collapsed ? "w-[72px]" : "w-[320px]")}
+        className={cn("no-print hidden h-full shrink-0 overflow-hidden border-r border-neutral-200 transition-[width] duration-200 lg:flex", collapsed ? "w-[72px]" : "w-[320px]")}
         onMouseEnter={() => { if (collapsed) onToggleCollapse(); }}
         onMouseLeave={() => { if (!collapsed) onToggleCollapse(); }}
       >
@@ -213,7 +213,7 @@ export function AISidebar({
       {drawerOpen && (
         <div className="no-print fixed inset-0 z-overlay lg:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={onCloseDrawer} aria-hidden="true" />
-          <aside role="dialog" aria-modal="true" aria-label="Discussions Classora AI" className="sidebar-lime-surface drawer-enter absolute inset-y-0 left-0 w-[19rem] max-w-[88vw] overflow-hidden pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-soft">
+          <aside role="dialog" aria-modal="true" aria-label="Discussions Classora AI" className="drawer-enter absolute inset-y-0 left-0 w-[19rem] max-w-[88vw] overflow-hidden bg-white pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-soft">
             {content}
           </aside>
         </div>
