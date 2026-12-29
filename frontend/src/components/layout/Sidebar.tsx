@@ -58,7 +58,7 @@ function MenuItem({ item, expanded, onNavigate }: { item: NavItem; expanded: boo
           cn(
             "group relative flex min-h-11 items-center rounded-full transition active:scale-[0.98] duration-200",
             expanded ? "gap-3 px-4" : "mx-auto size-11 justify-center",
-            isActive ? "bg-lime text-forest shadow-lg shadow-black/20" : "text-ink/70 hover:bg-neutral-100",
+            isActive ? "bg-lime text-forest shadow-lg shadow-black/20" : "text-white/85 hover:bg-white/10",
           )
         }
       >
