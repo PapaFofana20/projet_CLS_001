@@ -22,7 +22,12 @@ function renderHighlightedTitle(text: string, words: string[] = []): ReactNode {
   );
 }
 
-export function Hero() {
+interface HeroProps {
+  /** Clic sur le bouton d'entrée dans l'interface : ouvre le splash lime. */
+  onEnterInterface?: () => void;
+}
+
+export function Hero({ onEnterInterface }: HeroProps = {}) {
   // Index unique : il pilote à la fois l'image visible, le titre et l'indicateur.
   // Le modulo garantit une boucle infinie, sans jamais s'arrêter.
   const [active, setActive] = useState(0);
@@ -96,6 +101,11 @@ export function Hero() {
                 <ArrowButton to="/fonctionnalites" tone="lime">
                   Voir les fonctionnalités
                 </ArrowButton>
+                {onEnterInterface ? (
+                  <ArrowButton tone="white" onClick={onEnterInterface}>
+                    Entrer dans l'interface
+                  </ArrowButton>
+                ) : null}
               </div>
             </div>
           </div>
