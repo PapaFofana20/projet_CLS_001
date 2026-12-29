@@ -83,7 +83,7 @@ export function AISidebar({
   );
 
   const content = (
-      <div className="flex h-full flex-col bg-lime-pale">
+      <div className="flex h-full flex-col min-w-0 bg-lime-pale">
       <div className="flex h-[58px] shrink-0 items-center gap-2 px-4">
         <h2 className="min-w-0 flex-1 truncate text-[20px] font-bold text-ink">Discussions</h2>
         <button
@@ -120,20 +120,20 @@ export function AISidebar({
         </div>
       </div>
 
-      <nav aria-label="Historique des conversations" className="no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-lime-pale">
+      <nav aria-label="Historique des conversations" className="no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-hidden bg-lime-pale">
         {groups.length === 0 ? (
           <p className="px-4 py-8 text-center text-[13px] text-neutral-500">
             {search ? "Aucune discussion trouvée." : "Vos discussions apparaîtront ici."}
           </p>
         ) : groups.map(([label, items]) => (
-          <div key={label}>
+          <div key={label} className="min-w-0">
             <p className="px-4 pb-1 pt-3 text-[11px] font-medium text-forest">{label}</p>
-            <ul>
+            <ul className="min-w-0">
               {items.map((c) => {
                 const active = activeId === c.id;
                 if (editingId === c.id) {
                   return (
-                    <li key={c.id} className="px-2 py-1">
+                    <li key={c.id} className="px-2 py-1 min-w-0">
                       <form
                         onSubmit={(e) => { e.preventDefault(); onRename(c.id, editValue); setEditingId(null); }}
                         className="flex items-center gap-1 rounded-lg bg-lime-pale px-2 py-1.5"
@@ -172,11 +172,11 @@ export function AISidebar({
                           className="flex min-w-0 flex-1 items-center gap-3 text-left"
                         >
                           <span className="min-w-0 flex-1">
-                            <span className="flex items-center justify-between gap-2">
+                            <span className="min-w-0 flex items-center justify-between gap-2">
                               <span className={cn("truncate text-[13px] font-semibold", active ? "text-forest" : "text-ink")}>{c.title}</span>
                               <span className="shrink-0 text-[10px] text-neutral-500">{formatConversationDate(c.updated_at)}</span>
                             </span>
-                            <span className="mt-0.5 flex items-center justify-between gap-2">
+                            <span className="mt-0.5 min-w-0 flex items-center justify-between gap-2">
                               <span className="truncate text-[11px] text-neutral-500">Discussion avec Classora IA</span>
                             </span>
                           </span>
