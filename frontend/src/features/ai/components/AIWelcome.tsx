@@ -33,9 +33,6 @@ export function AIWelcome({ capabilities, children }: AIWelcomeProps) {
         <p className="text-[30px] font-bold leading-tight tracking-tight text-forest sm:text-[38px]">
           {greetingOf(now.getHours())}, {fullName}
         </p>
-        <p className="mt-1 text-[18px] font-medium leading-snug text-forest/80 sm:text-[22px]">
-          Comment puis-je vous aider aujourd’hui ?
-        </p>
       </div>
 
       {children && <div className="mt-6 w-full">{children}</div>}
