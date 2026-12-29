@@ -37,7 +37,7 @@ export function GreetingSection({ studentMatricule }: { studentMatricule?: strin
     return () => window.clearInterval(t);
   }, []);
 
-  const fullName = `${user.firstName} ${user.lastName}`.trim() || "bienvenue";
+  const fullName = user.firstName?.trim() || "bienvenue";
   const dateLabel = capitalize(
     new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }).format(now),
   );

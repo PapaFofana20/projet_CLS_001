@@ -15,7 +15,7 @@ export function AdminTopbar({ agent, onMenu, onLogout }: { agent: AdminAgent; on
   const [confirmLogout, setConfirmLogout] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  const fullName = `${agent.firstName} ${agent.lastName}`;
+  const fullName = agent.firstName || "bienvenue";
 
   return (
     <>

@@ -339,7 +339,7 @@ function AdminGreetingSection() {
 
   const hour = now.getHours();
   const greeting = hour < 15 ? "Bonjour" : "Bonsoir";
-  const fullName = `${agent?.firstName ?? ""} ${agent?.lastName ?? ""}`.trim() || "bienvenue";
+  const fullName = agent?.firstName?.trim() || "bienvenue";
 
   return (
     <section aria-label="Bienvenue" className="relative mb-6 overflow-hidden rounded-3xl bg-forest text-white shadow-card">

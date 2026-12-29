@@ -33,7 +33,7 @@ export function Topbar({ user, onMenu }: { user: SessionUser; onMenu: () => void
   const handleLogout = () => {
     setConfirmLogout(true);
   };
-  const fullName = `${user.firstName} ${user.lastName}`;
+  const fullName = user.firstName || "bienvenue";
 
   return (
     <>

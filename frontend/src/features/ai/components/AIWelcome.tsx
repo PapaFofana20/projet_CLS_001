@@ -23,7 +23,7 @@ export function AIWelcome({ capabilities, children }: AIWelcomeProps) {
     return () => window.clearInterval(t);
   }, []);
 
-  const fullName = `${user.firstName} ${user.lastName}`.trim() || "bienvenue";
+  const fullName = user.firstName?.trim() || "bienvenue";
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-4 pb-6 pt-4 text-center">
