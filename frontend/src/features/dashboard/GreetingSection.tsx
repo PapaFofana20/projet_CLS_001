@@ -66,7 +66,7 @@ export function GreetingSection({ studentMatricule }: { studentMatricule?: strin
             Espace {ROLE_LABELS[user.role] ?? ""}
           </p>
           <h2 className="mt-3 flex-col sm:flex-row items-baseline gap-2 text-[28px] font-extrabold leading-[1.06] tracking-[-0.035em] sm:text-[40px]">
-            <span>{greetingOf(now.getHours())},</span>
+            <span>{greetingOf(now.getHours())}, </span>
             <span className="text-lime">{fullName}</span>
           </h2>
           {(showSchoolMatricule && school?.matricule) || studentMatricule ? (
