@@ -30,11 +30,11 @@ function Shell() {
         Aller au contenu
       </button>
       {/* Deux colonnes dans le flux : la sidebar pousse le contenu, elle ne le recouvre jamais. */}
-      <div className="mx-auto flex w-full max-w-[1920px] items-start">
+      <div className={`flex w-full items-start ${isChatPage ? "max-w-none" : "mx-auto max-w-[1920px]"}`}>
         <Sidebar user={user} drawerOpen={drawer} onClose={() => setDrawer(false)} />
         <div
           ref={registerContent}
-          className={`@container min-w-0 flex-1 overflow-x-clip ${isChatPage ? "px-0 pb-0 md:px-8 md:pb-3" : "px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pb-10"}`}
+          className={`@container min-w-0 flex-1 overflow-x-clip ${isChatPage ? "px-0 pb-0" : "px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pb-10"}`}
         >
           {/* Sur la page chat, l'en-tête et la barre de navigation mobiles
               sont masqués : la conversation occupe tout l'écran. */}
