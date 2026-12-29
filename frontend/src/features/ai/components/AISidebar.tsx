@@ -77,7 +77,7 @@ export function AISidebar({
         <NewChatIcon className="size-5" />
       </button>
       <div className="mt-auto">
-        <AIAvatar className="size-9" />
+        <AIAvatar className="size-8" />
       </div>
     </div>
   );
@@ -105,8 +105,8 @@ export function AISidebar({
         </button>
       </div>
 
-      <div className="shrink-0 px-3 pb-2.5">
-        <div className="flex h-9 items-center gap-2 rounded-lg border border-neutral-200 bg-mist px-3">
+      <div className="shrink-0 px-4 pb-3">
+        <div className="flex h-10 items-center gap-2.5 rounded-lg border border-neutral-200 bg-mist px-3">
           <SearchIcon className="size-4 shrink-0 text-neutral-400" />
           <label htmlFor="ai-history-search" className="sr-only">Rechercher une conversation</label>
           <input
@@ -173,11 +173,11 @@ export function AISidebar({
                         >
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center justify-between gap-2">
-                              <span className={cn("truncate text-[14.5px] font-semibold", active ? "text-forest" : "text-ink")}>{c.title}</span>
-                              <span className="shrink-0 text-[10.5px] text-neutral-500">{formatConversationDate(c.updated_at)}</span>
+                              <span className={cn("truncate text-[13px] font-semibold", active ? "text-forest" : "text-ink")}>{c.title}</span>
+                              <span className="shrink-0 text-[10px] text-neutral-500">{formatConversationDate(c.updated_at)}</span>
                             </span>
                             <span className="mt-0.5 flex items-center justify-between gap-2">
-                              <span className="truncate text-[12.5px] text-neutral-500">Discussion avec Classora IA</span>
+                              <span className="truncate text-[11px] text-neutral-500">Discussion avec Classora IA</span>
                             </span>
                           </span>
                         </button>
