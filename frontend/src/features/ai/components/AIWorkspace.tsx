@@ -67,7 +67,7 @@ export function AIWorkspace() {
   };
 
   return (
-    <div className="flex h-[calc(100svh-24px)] min-h-[520px] overflow-hidden bg-[#efeae2]">
+    <div className="flex h-[calc(100svh-24px)] min-h-[520px] overflow-hidden bg-[#ffffff]">
       <AISidebar
         conversations={ai.conversations}
         activeId={ai.activeId}
@@ -81,7 +81,7 @@ export function AIWorkspace() {
         onDelete={(id) => void ai.deleteConversation(id)}
       />
 
-      <section className="flex min-w-0 flex-1 flex-col bg-[#efeae2]" aria-label="Conversation Classora AI">
+      <section className="flex min-w-0 flex-1 flex-col bg-[#ffffff]" aria-label="Conversation Classora AI">
         <AIHeader
           onMenu={() => setDrawerOpen(true)}
           onNew={() => { ai.newConversation(); closeSearch(); }}

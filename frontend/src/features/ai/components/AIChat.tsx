@@ -79,8 +79,8 @@ export function AIChat({
 
   const notice = (
     <div className="flex justify-center px-4 py-3">
-      <p className="inline-flex max-w-[520px] items-center gap-1.5 rounded-lg bg-[#fff7d6] px-3 py-1.5 text-center text-[11.5px] leading-snug text-[#54656f] shadow-[0_1px_0.5px_rgba(11,20,26,0.1)]">
-        <LockIcon className="shrink-0 text-[#8a6d3b]" />
+      <p className="inline-flex max-w-[520px] items-center gap-1.5 rounded-lg bg-lime-pale px-3 py-1.5 text-center text-[11.5px] leading-snug text-forest/70 ring-1 ring-forest/10">
+        <LockIcon className="shrink-0 text-forest/60" />
         <span>Messages privés · Classora AI peut se tromper, vérifiez les informations importantes.</span>
       </p>
     </div>
@@ -90,8 +90,8 @@ export function AIChat({
     return (
       <div className="wa-chat-bg flex flex-1 flex-col items-center justify-center gap-4 p-8" role="status" aria-label="Chargement de la conversation">
         <AIAvatar className="size-16" />
-        <span className="animate-spin rounded-full border-4 border-[#00a884]/20 border-t-[#00a884] size-6" />
-        <p className="text-sm font-medium text-[#54656f]">Chargement de la conversation…</p>
+        <span className="animate-spin rounded-full border-4 border-forest/15 border-t-forest size-6" />
+        <p className="text-sm font-medium text-neutral-500">Chargement de la conversation…</p>
       </div>
     );
   }
@@ -110,7 +110,7 @@ export function AIChat({
       <div className={cn("mx-auto max-w-[1100px] pb-14 sm:pb-4")}>
         {notice}
         {!visible.length && query && (
-          <p className="py-10 text-center text-sm text-[#54656f]">Aucun message ne correspond à « {searchQuery.trim()} ».</p>
+          <p className="py-10 text-center text-sm text-neutral-500">Aucun message ne correspond à « {searchQuery.trim()} ».</p>
         )}
         {visible.map((message, index) => {
           const previous = visible[index - 1];
@@ -122,14 +122,14 @@ export function AIChat({
             <div key={message.id}>
               {newDay && !query && (
                 <div className="flex justify-center py-2">
-                  <span className="rounded-lg bg-white/95 px-3 py-1 text-[11px] font-medium uppercase tracking-wide text-[#54656f] shadow-[0_1px_0.5px_rgba(11,20,26,0.1)]">
+                  <span className="rounded-lg bg-lime-soft px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-forest">
                     {dayLabel(message.createdAt ?? message.created_at)}
                   </span>
                 </div>
               )}
               {message.stopped ? (
                 <div className="flex justify-center py-2">
-                  <span className="rounded-lg bg-white/95 px-3 py-1 text-[11px] text-[#54656f] shadow-[0_1px_0.5px_rgba(11,20,26,0.1)]">
+                  <span className="rounded-lg bg-mist px-3 py-1 text-[11px] text-neutral-500">
                     Génération arrêtée · réponse non enregistrée
                   </span>
                 </div>

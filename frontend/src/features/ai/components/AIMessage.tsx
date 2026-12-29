@@ -1,6 +1,6 @@
-// Message conversationnel style WhatsApp : même bulle à queue et même
-// géométrie pour les deux camps, vert clair pour l'utilisateur, blanc pour
-// Classora AI. Heure et coches bleues intégrées dans la bulle.
+// Message conversationnel inspiré de WhatsApp : même bulle à queue et même
+// géométrie pour les deux camps, palette Classora (vert forêt pour
+// l'utilisateur, vert lime pour Classora AI). Heure et coches intégrées.
 
 import { useState } from "react";
 import { cn } from "@/utils/cn";
@@ -77,7 +77,7 @@ export function AIMessage({
   const actions = showActions ? (
     <div
       className={cn(
-        "absolute -top-9 right-0 z-10 flex items-center gap-0.5 rounded-full bg-white p-1 shadow-[0_2px_8px_rgba(11,20,26,0.18)] ring-1 ring-black/5 transition-opacity duration-150 max-sm:top-full max-sm:mt-1.5",
+        "absolute -top-9 right-0 z-10 flex items-center gap-0.5 rounded-full bg-white p-1 shadow-[0_2px_8px_rgba(15,61,30,0.15)] ring-1 ring-forest/10 transition-opacity duration-150 max-sm:top-full max-sm:mt-1.5",
         isLastAssistant ? "opacity-100" : "pointer-events-none opacity-0 group-hover/msg:pointer-events-auto group-hover/msg:opacity-100 group-focus-within/msg:pointer-events-auto group-focus-within/msg:opacity-100",
       )}
     >
@@ -86,9 +86,9 @@ export function AIMessage({
         onClick={copy}
         aria-label={copied ? "Réponse copiée" : "Copier la réponse"}
         title={copied ? "Copié" : "Copier"}
-        className="grid size-8 place-items-center rounded-full text-[#54656f] transition hover:bg-[#f0f2f5] hover:text-[#00a884]"
+        className="grid size-8 place-items-center rounded-full text-neutral-500 transition hover:bg-lime-soft hover:text-forest"
       >
-        <CopyIcon className={copied ? "text-[#00a884]" : undefined} />
+        <CopyIcon className={copied ? "text-forest" : undefined} />
       </button>
       {canRegenerate && onRegenerate && (
         <button
@@ -96,7 +96,7 @@ export function AIMessage({
           onClick={onRegenerate}
           aria-label="Régénérer la réponse"
           title="Régénérer"
-          className="grid size-8 place-items-center rounded-full text-[#54656f] transition hover:bg-[#f0f2f5] hover:text-[#00a884]"
+          className="grid size-8 place-items-center rounded-full text-neutral-500 transition hover:bg-lime-soft hover:text-forest"
         >
           <RefreshIcon />
         </button>
@@ -108,8 +108,8 @@ export function AIMessage({
         aria-pressed={rated === "up"}
         title="Utile"
         className={cn(
-          "grid size-8 place-items-center rounded-full transition hover:bg-[#f0f2f5]",
-          rated === "up" ? "text-[#00a884]" : "text-[#54656f]",
+          "grid size-8 place-items-center rounded-full transition hover:bg-lime-soft",
+          rated === "up" ? "text-forest" : "text-neutral-500",
         )}
       >
         <ThumbUpIcon />
@@ -121,8 +121,8 @@ export function AIMessage({
         aria-pressed={rated === "down"}
         title="Pas utile"
         className={cn(
-          "grid size-8 place-items-center rounded-full transition hover:bg-[#f0f2f5]",
-          rated === "down" ? "text-[#d92d20]" : "text-[#54656f]",
+          "grid size-8 place-items-center rounded-full transition hover:bg-red-50",
+          rated === "down" ? "text-danger" : "text-neutral-500",
         )}
       >
         <ThumbDownIcon />
@@ -140,12 +140,12 @@ export function AIMessage({
 
         <div
           className={cn(
-            "wa-bubble relative min-w-0 max-w-full rounded-lg px-2.5 py-1.5 text-[#111b21]",
-            isUser ? "rounded-tr-none bg-[#d9fdd3]" : "rounded-tl-none bg-white",
-            highlight && "ring-2 ring-[#f2c744]",
+            "wa-bubble relative min-w-0 max-w-full rounded-lg px-2.5 py-1.5",
+            isUser ? "rounded-tr-none bg-forest text-white" : "rounded-tl-none border border-forest/10 bg-lime text-ink",
+            highlight && "ring-2 ring-leaf",
           )}
         >
-          <BubbleTail side={isUser ? "right" : "left"} className={isUser ? "text-[#d9fdd3]" : "text-white"} />
+          <BubbleTail side={isUser ? "right" : "left"} className={isUser ? "text-forest" : "text-lime"} />
 
           {!!message.attachments?.length && (
             <div className="mb-1.5 flex flex-col gap-1.5" aria-label="Pièces jointes">
@@ -156,13 +156,13 @@ export function AIMessage({
                     <img src={dataUrl} alt={a.name} className="max-h-56 w-full max-w-[260px] object-cover" />
                   </a>
                 ) : (
-                  <div key={`${a.name}-${i}`} className="flex min-w-[170px] max-w-[260px] items-center gap-2.5 rounded-md bg-black/[0.05] px-2.5 py-2">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#00a884]/15 text-[#008069]">
+                  <div key={`${a.name}-${i}`} className={cn("flex min-w-[170px] max-w-[260px] items-center gap-2.5 rounded-md px-2.5 py-2", isUser ? "bg-white/10" : "bg-white/60")}>
+                    <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-full", isUser ? "bg-lime text-forest" : "bg-forest text-lime")}>
                       <DocumentIcon />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-medium text-[#111b21]">{a.name}</span>
-                      <span className="block text-[11px] text-[#667781]">Document</span>
+                      <span className={cn("block truncate text-[13px] font-medium", isUser ? "text-white" : "text-forest")}>{a.name}</span>
+                      <span className={cn("block text-[11px]", isUser ? "text-lime/80" : "text-forest/60")}>Document</span>
                     </span>
                   </div>
                 );
@@ -172,9 +172,9 @@ export function AIMessage({
 
           {streaming && !message.content ? (
             <div className="flex items-center gap-1 px-1 py-1.5" role="status" aria-label="Classora AI écrit">
-              <span className="wa-typing-dot size-2 rounded-full bg-[#667781]" />
-              <span className="wa-typing-dot size-2 rounded-full bg-[#667781]" />
-              <span className="wa-typing-dot size-2 rounded-full bg-[#667781]" />
+              <span className="wa-typing-dot size-2 rounded-full bg-forest" />
+              <span className="wa-typing-dot size-2 rounded-full bg-forest" />
+              <span className="wa-typing-dot size-2 rounded-full bg-forest" />
             </div>
           ) : message.content ? (
             isUser ? (
@@ -187,13 +187,13 @@ export function AIMessage({
           ) : null}
 
           {!!time && !streaming && (
-            <span className="float-right ml-2 mt-1 inline-flex items-center gap-1 text-[10px] leading-none text-[#667781] tabular-nums">
+            <span className={cn("float-right ml-2 mt-1 inline-flex items-center gap-1 text-[10px] leading-none tabular-nums", isUser ? "text-lime/85" : "text-forest/60")}>
               <span>{time}</span>
               {isUser &&
                 (pending ? (
-                  <SingleCheckIcon className="text-[#667781]" />
+                  <SingleCheckIcon className="text-white/70" />
                 ) : (
-                  <DoubleCheckIcon className="text-[#53bdeb]" />
+                  <DoubleCheckIcon className="text-lime" />
                 ))}
             </span>
           )}
@@ -201,7 +201,7 @@ export function AIMessage({
         </div>
 
         {rated && (
-          <span className="absolute -bottom-2.5 right-1 rounded-full bg-white px-1.5 py-0.5 text-[11px] leading-none shadow-[0_1px_4px_rgba(11,20,26,0.2)] ring-1 ring-black/5" title={rated === "up" ? "Utile" : "Pas utile"}>
+          <span className="absolute -bottom-2.5 right-1 rounded-full bg-white px-1.5 py-0.5 text-[11px] leading-none shadow-[0_1px_4px_rgba(15,61,30,0.18)] ring-1 ring-forest/10" title={rated === "up" ? "Utile" : "Pas utile"}>
             {rated === "up" ? "👍" : "👎"}
           </span>
         )}

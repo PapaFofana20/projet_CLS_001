@@ -18,10 +18,10 @@ export function AISuggestions({ suggestions, disabled, onSelect }: Props) {
           type="button"
           disabled={disabled}
           onClick={() => onSelect(prompt)}
-          className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-left text-[13px] font-medium text-[#111b21] shadow-[0_1px_0.5px_rgba(11,20,26,0.14)] transition hover:bg-[#f7f5f2] disabled:opacity-50"
+          className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-lime-pale px-3.5 py-2 text-left text-[13px] font-medium text-forest ring-1 ring-forest/10 transition hover:bg-lime-soft disabled:opacity-50"
         >
           <span className="truncate">{prompt}</span>
-          <Icon name="chevron_right" className="shrink-0 text-[16px] text-[#00a884]" />
+          <Icon name="chevron_right" className="shrink-0 text-[16px] text-forest" />
         </button>
       ))}
     </div>

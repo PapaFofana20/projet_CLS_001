@@ -30,13 +30,13 @@ export function AIToolActivity({ activities }: { activities: Activity[] }) {
   return (
     <div className="mb-2 space-y-1" aria-label="Outils utilisés">
       {activities.map((activity, index) => (
-        <p key={`${activity.name}-${index}`} className="flex items-center gap-1.5 text-[11px] text-[#54656f]">
+        <p key={`${activity.name}-${index}`} className="flex items-center gap-1.5 text-[11px] text-neutral-500">
           <Icon
             name={activity.status === "running" ? "autorenew" : activity.status === "error" ? "error" : "check"}
             className={cn(
               "text-[13px]",
-              activity.status === "running" && "animate-spin text-[#00a884]",
-              activity.status === "error" ? "text-[#d92d20]" : activity.status === "done" && "text-[#00a884]",
+              activity.status === "running" && "animate-spin text-leaf",
+              activity.status === "error" ? "text-danger" : activity.status === "done" && "text-leaf",
             )}
           />
           <span>

@@ -49,13 +49,13 @@ export function AIHeader({
   }, [menuOpen]);
 
   return (
-    <header className="shrink-0 bg-[#f0f2f5] shadow-[0_1px_0_rgba(11,20,26,0.08)]">
+    <header className="shrink-0 border-b border-neutral-200 bg-white">
       <div className="flex h-[58px] items-center gap-2 px-2 sm:px-4">
         <button
           type="button"
           onClick={onMenu}
           aria-label="Ouvrir l'historique des conversations"
-          className="grid size-9 shrink-0 place-items-center rounded-full text-[#54656f] transition hover:bg-black/5 lg:hidden"
+          className="grid size-9 shrink-0 place-items-center rounded-full text-neutral-600 transition hover:bg-lime-soft hover:text-forest lg:hidden"
         >
           <BackIcon />
         </button>
@@ -63,19 +63,19 @@ export function AIHeader({
         <AIAvatar className="size-10" />
 
         <div className="min-w-0 flex-1 pl-1">
-          <p className="truncate text-[16px] font-semibold leading-tight text-[#111b21]">Classora IA</p>
-          <p className={cn("truncate text-[12px] leading-tight", streaming ? "text-[#00a884]" : "text-[#667781]")}>
+          <p className="truncate text-[16px] font-semibold leading-tight text-forest">Classora IA</p>
+          <p className={cn("truncate text-[12px] leading-tight", streaming ? "text-leaf" : "text-neutral-500")}>
             {streaming ? "écrit…" : "en ligne"}
           </p>
         </div>
 
-        <div className="flex items-center gap-0.5 text-[#54656f]">
+        <div className="flex items-center gap-0.5 text-neutral-600">
           <button
             type="button"
             onClick={searchOpen ? onCloseSearch : onSearchOpen}
             aria-label={searchOpen ? "Fermer la recherche" : "Rechercher dans la conversation"}
             title="Rechercher"
-            className={cn("grid size-9 place-items-center rounded-full transition hover:bg-black/5", searchOpen && "bg-black/5 text-[#00a884]")}
+            className={cn("grid size-9 place-items-center rounded-full transition hover:bg-lime-soft hover:text-forest", searchOpen && "bg-lime-soft text-forest")}
           >
             <SearchIcon />
           </button>
@@ -84,7 +84,7 @@ export function AIHeader({
             onClick={onNew}
             aria-label="Nouvelle conversation"
             title="Nouvelle conversation"
-            className="grid size-9 place-items-center rounded-full transition hover:bg-black/5"
+            className="grid size-9 place-items-center rounded-full transition hover:bg-lime-soft hover:text-forest"
           >
             <NewChatIcon />
           </button>
@@ -96,19 +96,19 @@ export function AIHeader({
               aria-label="Plus d'options"
               aria-expanded={menuOpen}
               title="Menu"
-              className="grid size-9 place-items-center rounded-full transition hover:bg-black/5"
+              className="grid size-9 place-items-center rounded-full transition hover:bg-lime-soft hover:text-forest"
             >
               <MoreIcon />
             </button>
             {menuOpen && (
-              <div role="menu" className="popover-enter absolute right-0 top-11 z-30 w-64 overflow-hidden rounded-xl bg-white py-1.5 shadow-[0_4px_20px_rgba(11,20,26,0.18)] ring-1 ring-black/5">
+              <div role="menu" className="popover-enter absolute right-0 top-11 z-30 w-64 overflow-hidden rounded-xl bg-white py-1.5 shadow-soft ring-1 ring-forest/10">
                 <button
                   type="button"
                   role="menuitem"
                   onClick={() => { onNew(); setMenuOpen(false); }}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] text-[#111b21] hover:bg-[#f0f2f5]"
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] text-ink hover:bg-lime-pale"
                 >
-                  <NewChatIcon className="size-4 text-[#54656f]" />
+                  <NewChatIcon className="size-4 text-neutral-500" />
                   Nouvelle conversation
                 </button>
                 <button
@@ -116,17 +116,17 @@ export function AIHeader({
                   role="menuitemcheckbox"
                   aria-checked={speakOn}
                   onClick={() => { onToggleSpeak(); setMenuOpen(false); }}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] text-[#111b21] hover:bg-[#f0f2f5]"
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] text-ink hover:bg-lime-pale"
                 >
-                  <SpeakerIcon className={cn("size-4", speakOn ? "text-[#00a884]" : "text-[#54656f]")} />
+                  <SpeakerIcon className={cn("size-4", speakOn ? "text-forest" : "text-neutral-500")} />
                   <span className="flex-1">Lire les réponses à voix haute</span>
-                  {speakOn && <span className="text-[12px] font-semibold text-[#00a884]">Activé</span>}
+                  {speakOn && <span className="text-[12px] font-semibold text-forest">Activé</span>}
                 </button>
                 <button
                   type="button"
                   role="menuitem"
                   onClick={() => { onToggleTheme(); setMenuOpen(false); }}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] text-[#111b21] hover:bg-[#f0f2f5]"
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] text-ink hover:bg-lime-pale"
                 >
                   <span aria-hidden="true" className="grid size-4 place-items-center text-[14px]">{isDark ? "☀" : "☾"}</span>
                   {isDark ? "Thème clair" : "Thème sombre"}
@@ -138,8 +138,8 @@ export function AIHeader({
       </div>
 
       {searchOpen && (
-        <div className="flex items-center gap-2 border-t border-black/5 px-3 py-2 sm:px-4">
-          <SearchIcon className="size-4 shrink-0 text-[#667781]" />
+        <div className="flex items-center gap-2 border-t border-neutral-100 px-3 py-2 sm:px-4">
+          <SearchIcon className="size-4 shrink-0 text-neutral-400" />
           <input
             ref={searchRef}
             type="search"
@@ -148,14 +148,14 @@ export function AIHeader({
             onKeyDown={(e) => { if (e.key === "Escape") onCloseSearch(); }}
             placeholder="Rechercher dans la conversation"
             aria-label="Rechercher dans la conversation"
-            className="wa-input min-w-0 flex-1 bg-transparent text-[14px] text-[#111b21] placeholder:text-[#667781] focus:outline-none"
+            className="wa-input min-w-0 flex-1 bg-transparent text-[14px] text-ink placeholder:text-neutral-400 focus:outline-none"
           />
           {searchQuery && (
-            <button type="button" onClick={() => onSearchChange("")} aria-label="Effacer la recherche" className="grid size-7 place-items-center rounded-full text-[#667781] hover:bg-black/5">
+            <button type="button" onClick={() => onSearchChange("")} aria-label="Effacer la recherche" className="grid size-7 place-items-center rounded-full text-neutral-400 hover:bg-lime-soft hover:text-forest">
               <CloseIcon className="size-4" />
             </button>
           )}
-          <button type="button" onClick={onCloseSearch} aria-label="Fermer la recherche" className="grid size-7 place-items-center rounded-full text-[#667781] hover:bg-black/5">
+          <button type="button" onClick={onCloseSearch} aria-label="Fermer la recherche" className="grid size-7 place-items-center rounded-full text-neutral-400 hover:bg-lime-soft hover:text-forest">
             <CloseIcon className="size-4" />
           </button>
         </div>

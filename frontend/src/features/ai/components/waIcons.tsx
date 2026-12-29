@@ -239,7 +239,7 @@ export function UserAvatar({ name, className }: { name: string; className?: stri
   const parts = name.trim().split(/\s+/).filter(Boolean);
   const letters = `${parts[0]?.charAt(0) ?? ""}${parts.length > 1 ? parts[parts.length - 1]!.charAt(0) : ""}`.toUpperCase() || "M";
   return (
-    <span aria-hidden="true" className={cn("grid shrink-0 place-items-center rounded-full bg-[#d9fdd3] text-[11px] font-bold text-[#111b21] ring-1 ring-black/5", className ?? "size-7")}>
+    <span aria-hidden="true" className={cn("grid shrink-0 place-items-center rounded-full bg-lime text-[11px] font-bold text-forest ring-1 ring-forest/10", className ?? "size-7")}>
       {letters}
     </span>
   );

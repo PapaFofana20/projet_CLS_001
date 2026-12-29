@@ -69,11 +69,11 @@ export function AISidebar({
   const compact = collapsed && !drawerOpen;
 
   const rail = (
-    <div className="flex h-full w-full flex-col items-center gap-2 bg-[#f0f2f5] py-3">
-      <button type="button" onClick={onToggleCollapse} aria-label="Afficher les discussions" title="Discussions" className="grid size-11 place-items-center rounded-full text-[#00a884] transition hover:bg-black/5">
+    <div className="flex h-full w-full flex-col items-center gap-2 bg-white py-3">
+      <button type="button" onClick={onToggleCollapse} aria-label="Afficher les discussions" title="Discussions" className="grid size-11 place-items-center rounded-full text-forest transition hover:bg-lime-soft">
         <ChatIcon className="size-6" />
       </button>
-      <button type="button" onClick={() => { onNew(); onCloseDrawer(); }} aria-label="Nouvelle conversation" title="Nouvelle conversation" className="grid size-11 place-items-center rounded-full bg-[#00a884] text-white shadow-sm transition hover:bg-[#008f6f]">
+      <button type="button" onClick={() => { onNew(); onCloseDrawer(); }} aria-label="Nouvelle conversation" title="Nouvelle conversation" className="grid size-11 place-items-center rounded-full bg-forest text-lime shadow-sm transition hover:bg-forest-600">
         <NewChatIcon className="size-5" />
       </button>
       <div className="mt-auto">
@@ -83,15 +83,15 @@ export function AISidebar({
   );
 
   const content = (
-    <div className="flex h-full flex-col bg-[#f0f2f5]">
+    <div className="flex h-full flex-col bg-white">
       <div className="flex h-[58px] shrink-0 items-center gap-2 px-4">
-        <h2 className="min-w-0 flex-1 truncate text-[20px] font-bold text-[#111b21]">Discussions</h2>
+        <h2 className="min-w-0 flex-1 truncate text-[20px] font-bold text-ink">Discussions</h2>
         <button
           type="button"
           onClick={() => { onNew(); onCloseDrawer(); }}
           aria-label="Nouvelle conversation"
           title="Nouvelle conversation"
-          className="grid size-9 place-items-center rounded-full bg-[#00a884] text-white shadow-sm transition hover:bg-[#008f6f]"
+          className="grid size-9 place-items-center rounded-full bg-forest text-lime shadow-sm transition hover:bg-forest-600"
         >
           <NewChatIcon />
         </button>
@@ -99,15 +99,15 @@ export function AISidebar({
           type="button"
           onClick={drawerOpen ? onCloseDrawer : onToggleCollapse}
           aria-label={drawerOpen ? "Fermer les discussions" : "Replier les discussions"}
-          className="grid size-9 place-items-center rounded-full text-[#54656f] transition hover:bg-black/5"
+          className="grid size-9 place-items-center rounded-full text-neutral-600 transition hover:bg-lime-soft"
         >
           {drawerOpen ? <CloseIcon /> : <ChevronLeftIcon />}
         </button>
       </div>
 
       <div className="shrink-0 px-3 pb-2.5">
-        <div className="flex h-9 items-center gap-2 rounded-lg bg-white px-3 shadow-[0_1px_1px_rgba(11,20,26,0.08)]">
-          <SearchIcon className="size-4 shrink-0 text-[#667781]" />
+        <div className="flex h-9 items-center gap-2 rounded-lg border border-neutral-200 bg-mist px-3">
+          <SearchIcon className="size-4 shrink-0 text-neutral-400" />
           <label htmlFor="ai-history-search" className="sr-only">Rechercher une conversation</label>
           <input
             id="ai-history-search"
@@ -115,19 +115,19 @@ export function AISidebar({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Rechercher une discussion"
-            className="wa-input w-full min-w-0 bg-transparent text-[13px] text-[#111b21] placeholder:text-[#667781] focus:outline-none"
+            className="wa-input w-full min-w-0 bg-transparent text-[13px] text-ink placeholder:text-neutral-500 focus:outline-none"
           />
         </div>
       </div>
 
       <nav aria-label="Historique des conversations" className="no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-white">
         {groups.length === 0 ? (
-          <p className="px-4 py-8 text-center text-[13px] text-[#667781]">
+          <p className="px-4 py-8 text-center text-[13px] text-neutral-500">
             {search ? "Aucune discussion trouvée." : "Vos discussions apparaîtront ici."}
           </p>
         ) : groups.map(([label, items]) => (
           <div key={label}>
-            <p className="px-4 pb-1 pt-3 text-[11px] font-medium text-[#00a884]">{label}</p>
+            <p className="px-4 pb-1 pt-3 text-[11px] font-medium text-forest">{label}</p>
             <ul>
               {items.map((c) => {
                 const active = activeId === c.id;
@@ -136,7 +136,7 @@ export function AISidebar({
                     <li key={c.id} className="px-2 py-1">
                       <form
                         onSubmit={(e) => { e.preventDefault(); onRename(c.id, editValue); setEditingId(null); }}
-                        className="flex items-center gap-1 rounded-lg bg-[#f0f2f5] px-2 py-1.5"
+                        className="flex items-center gap-1 rounded-lg bg-lime-pale px-2 py-1.5"
                       >
                         <input
                           autoFocus
@@ -144,10 +144,10 @@ export function AISidebar({
                           maxLength={100}
                           onChange={(e) => setEditValue(e.target.value)}
                           aria-label="Renommer la conversation"
-                          className="min-w-0 flex-1 bg-transparent text-[13px] text-[#111b21] focus:outline-none"
+                          className="min-w-0 flex-1 bg-transparent text-[13px] text-ink focus:outline-none"
                         />
-                        <button type="submit" aria-label="Enregistrer" className="rounded-full bg-[#00a884] px-2 py-1 text-xs font-semibold text-white">OK</button>
-                        <button type="button" onClick={() => setEditingId(null)} aria-label="Annuler" className="grid size-7 place-items-center rounded-full text-[#667781] hover:bg-black/5">
+                        <button type="submit" aria-label="Enregistrer" className="rounded-full bg-forest px-2 py-1 text-xs font-semibold text-lime">OK</button>
+                        <button type="button" onClick={() => setEditingId(null)} aria-label="Annuler" className="grid size-7 place-items-center rounded-full text-neutral-500 hover:bg-lime-soft">
                           <CloseIcon className="size-4" />
                         </button>
                       </form>
@@ -157,13 +157,13 @@ export function AISidebar({
                 return (
                   <li key={c.id} className="group relative">
                     {confirmDeleteId === c.id ? (
-                      <div className="flex items-center gap-2 px-4 py-3 text-[12px] text-[#111b21]">
+                      <div className="flex items-center gap-2 px-4 py-3 text-[12px] text-ink">
                         <span className="min-w-0 flex-1 truncate">Supprimer cette discussion ?</span>
-                        <button type="button" onClick={() => { onDelete(c.id); setConfirmDeleteId(null); }} className="rounded-full bg-[#d92d20] px-2.5 py-1 font-semibold text-white">Oui</button>
-                        <button type="button" onClick={() => setConfirmDeleteId(null)} className="rounded-full px-2 py-1 text-[#667781] hover:bg-black/5">Non</button>
+                        <button type="button" onClick={() => { onDelete(c.id); setConfirmDeleteId(null); }} className="rounded-full bg-danger px-2.5 py-1 font-semibold text-white">Oui</button>
+                        <button type="button" onClick={() => setConfirmDeleteId(null)} className="rounded-full px-2 py-1 text-neutral-500 hover:bg-lime-soft">Non</button>
                       </div>
                     ) : (
-                      <div className={cn("flex items-center gap-3 px-4 py-2.5 transition", active ? "bg-[#f0f2f5]" : "hover:bg-[#f8f8f8]")}>
+                      <div className={cn("flex items-center gap-3 px-4 py-2.5 transition", active ? "bg-lime-soft" : "hover:bg-lime-pale/60")}>
                         <button
                           type="button"
                           onClick={() => { onSelect(c.id); onCloseDrawer(); }}
@@ -174,19 +174,19 @@ export function AISidebar({
                           <AIAvatar className="size-11" />
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center justify-between gap-2">
-                              <span className="truncate text-[14.5px] font-semibold text-[#111b21]">{c.title}</span>
-                              <span className="shrink-0 text-[10.5px] text-[#667781]">{formatConversationDate(c.updated_at)}</span>
+                              <span className={cn("truncate text-[14.5px] font-semibold", active ? "text-forest" : "text-ink")}>{c.title}</span>
+                              <span className="shrink-0 text-[10.5px] text-neutral-500">{formatConversationDate(c.updated_at)}</span>
                             </span>
                             <span className="mt-0.5 flex items-center justify-between gap-2">
-                              <span className="truncate text-[12.5px] text-[#667781]">Discussion avec Classora IA</span>
+                              <span className="truncate text-[12.5px] text-neutral-500">Discussion avec Classora IA</span>
                             </span>
                           </span>
                         </button>
                         <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
-                          <button type="button" onClick={() => { setEditingId(c.id); setEditValue(c.title); }} aria-label={`Renommer ${c.title}`} className="grid size-7 place-items-center rounded-full text-[#667781] hover:bg-black/5">
+                          <button type="button" onClick={() => { setEditingId(c.id); setEditValue(c.title); }} aria-label={`Renommer ${c.title}`} className="grid size-7 place-items-center rounded-full text-neutral-500 hover:bg-lime-soft">
                             <EditIcon className="size-4" />
                           </button>
-                          <button type="button" onClick={() => setConfirmDeleteId(c.id)} aria-label={`Supprimer ${c.title}`} className="grid size-7 place-items-center rounded-full text-[#667781] hover:bg-red-50 hover:text-[#d92d20]">
+                          <button type="button" onClick={() => setConfirmDeleteId(c.id)} aria-label={`Supprimer ${c.title}`} className="grid size-7 place-items-center rounded-full text-neutral-500 hover:bg-red-50 hover:text-danger">
                             <DeleteIcon className="size-4" />
                           </button>
                         </div>
@@ -205,7 +205,7 @@ export function AISidebar({
   return (
     <>
       <aside
-        className={cn("no-print hidden h-full shrink-0 overflow-hidden border-r border-[#e4e6eb] transition-[width] duration-200 lg:flex", collapsed ? "w-[72px]" : "w-[320px]")}
+        className={cn("no-print hidden h-full shrink-0 overflow-hidden border-r border-neutral-200 transition-[width] duration-200 lg:flex", collapsed ? "w-[72px]" : "w-[320px]")}
         onMouseEnter={() => { if (collapsed) onToggleCollapse(); }}
         onMouseLeave={() => { if (!collapsed) onToggleCollapse(); }}
       >
@@ -214,7 +214,7 @@ export function AISidebar({
       {drawerOpen && (
         <div className="no-print fixed inset-0 z-overlay lg:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={onCloseDrawer} aria-hidden="true" />
-          <aside role="dialog" aria-modal="true" aria-label="Discussions Classora AI" className="drawer-enter absolute inset-y-0 left-0 w-[19rem] max-w-[88vw] overflow-hidden bg-[#f0f2f5] pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-soft">
+          <aside role="dialog" aria-modal="true" aria-label="Discussions Classora AI" className="drawer-enter absolute inset-y-0 left-0 w-[19rem] max-w-[88vw] overflow-hidden bg-white pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-soft">
             {content}
           </aside>
         </div>

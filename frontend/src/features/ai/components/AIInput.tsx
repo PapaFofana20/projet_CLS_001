@@ -86,6 +86,7 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
   const [fileError, setFileError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [voiceReady, setVoiceReady] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -94,9 +95,13 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
   const voice = useVoiceDictation({
     onTranscript: (text) => setValue(text),
     onComplete: (text) => {
-      setValue("");
-      onSend(text, []);
+      // On garde le texte dans le compositeur pour que l'utilisateur vérifie
+      // la transcription avant de l'envoyer à l'IA.
+      setValue(text);
+      setVoiceReady(true);
       ref.current?.focus();
+      const end = text.length;
+      window.requestAnimationFrame(() => ref.current?.setSelectionRange(end, end));
     },
     onError: (message) => setVoiceError(message),
   });
@@ -138,6 +143,7 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
     const text = value.trim();
     if ((!text && !attachments.length) || streaming || disabled || text.length > MAX_CHARS) return;
     if (voiceRef.current.listening || voiceRef.current.transcribing) voiceRef.current.cancel();
+    setVoiceReady(false);
     setValue("");
     const joined = attachments;
     setAttachments([]);
@@ -184,6 +190,7 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
     }
     if (disabled || streaming) return;
     setVoiceError(null);
+    setVoiceReady(false);
     void voice.start(value);
   };
 
@@ -191,17 +198,17 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
   const canSend = (Boolean(value.trim()) || attachments.length > 0) && !tooLong && !disabled && !streaming && !reading;
 
   return (
-    <div className="shrink-0 border-t border-black/5 bg-[#f0f2f5] px-2 py-2 sm:px-4 sm:py-2.5">
+    <div className="shrink-0 border-t border-neutral-200 bg-white px-2 py-2 sm:px-4 sm:py-2.5">
       <div className="mx-auto w-full max-w-[1000px]">
         {(error || fileError || voiceError) && (
-          <div role="alert" className="mx-auto mb-2 flex max-w-[560px] items-center gap-2 rounded-lg bg-[#feeceb] px-3 py-2 text-xs font-medium text-[#b42318] shadow-sm">
+          <div role="alert" className="mx-auto mb-2 flex max-w-[560px] items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-danger">
             <Icon name="error" className="shrink-0 text-[16px]" />
             <span className="flex-1">{error ?? fileError ?? voiceError}</span>
             <button
               type="button"
               onClick={() => { setFileError(null); setVoiceError(null); onDismissError?.(); }}
               aria-label="Fermer l'alerte"
-              className="grid size-6 shrink-0 place-items-center rounded-full hover:bg-black/5"
+              className="grid size-6 shrink-0 place-items-center rounded-full hover:bg-red-100"
             >
               <CloseIcon className="size-4" />
             </button>
@@ -211,11 +218,11 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
         {attachments.length > 0 && (
           <ul className="mb-2 flex flex-wrap gap-2 px-1.5" aria-label="Pièces jointes">
             {attachments.map((a, i) => (
-              <li key={`${a.name}-${i}`} className="inline-flex max-w-[260px] items-center gap-2 rounded-lg bg-white px-2 py-1 text-xs font-medium text-[#111b21] shadow-sm">
+              <li key={`${a.name}-${i}`} className="inline-flex max-w-[260px] items-center gap-2 rounded-lg bg-lime-soft px-2 py-1 text-xs font-medium text-forest">
                 {isImageAttachment(a) ? (
                   <img src={a.dataUrl} alt="" className="size-8 shrink-0 rounded-md object-cover" />
                 ) : (
-                  <span className="grid size-8 shrink-0 place-items-center rounded-md bg-[#d9fdd3] text-[10px] font-bold uppercase text-[#008069]">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-md bg-lime text-[10px] font-bold uppercase text-forest">
                     {a.name.split(".").pop()?.slice(0, 4) ?? "txt"}
                   </span>
                 )}
@@ -224,7 +231,7 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
                   type="button"
                   onClick={() => removeAttachment(i)}
                   aria-label={`Retirer ${a.name}`}
-                  className="grid size-6 shrink-0 place-items-center rounded-full text-[#667781] transition hover:bg-black/5"
+                  className="grid size-6 shrink-0 place-items-center rounded-full text-forest/60 transition hover:bg-white/70 hover:text-forest"
                 >
                   <CloseIcon className="size-3.5" />
                 </button>
@@ -234,30 +241,53 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
         )}
 
         {(listening || transcribing) && (
-          <div className="mb-2 flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-xs shadow-sm ring-1 ring-black/5" role="status" aria-live="polite">
-            <span className={cn("size-2 shrink-0 rounded-full", transcribing ? "animate-pulse bg-[#00a884]" : "animate-pulse bg-[#d92d20]")} />
-            <span className="shrink-0 font-semibold text-[#111b21]">
-              {transcribing ? "Transcription…" : "Écoute…"}
-            </span>
-            <span className="min-w-0 flex-1 truncate text-[#667781]">
-              {transcribing
-                ? "Conversion de votre message vocal en texte"
-                : voice.liveText.trim()
-                  ? `« ${voice.liveText.trim()} » · touchez le micro pour envoyer`
-                  : "Parlez votre requête · touchez le micro pour envoyer"}
-            </span>
-            <button
-              type="button"
-              onClick={voice.cancel}
-              className="shrink-0 rounded-full px-2 py-0.5 font-medium text-[#667781] transition hover:bg-[#f0f2f5] hover:text-[#111b21]"
-            >
-              Annuler
+          <div className="mb-2 rounded-xl border border-forest/15 bg-lime-pale px-3.5 py-3" role="status" aria-live="polite">
+            <div className="flex items-center gap-2">
+              <span className={cn("size-2.5 shrink-0 rounded-full", transcribing ? "animate-pulse bg-leaf" : "animate-pulse bg-danger")} />
+              <span className="text-[12px] font-bold uppercase tracking-wide text-forest">
+                {transcribing ? "Transcription en cours…" : "Transcription en direct"}
+              </span>
+              <span className="flex-1" />
+              <button
+                type="button"
+                onClick={voice.stop}
+                disabled={transcribing}
+                className="rounded-full bg-forest px-3 py-1 text-[11px] font-semibold text-lime transition hover:bg-forest-600 disabled:opacity-50"
+              >
+                Terminer
+              </button>
+              <button
+                type="button"
+                onClick={() => { voice.cancel(); setVoiceReady(false); }}
+                className="rounded-full px-2.5 py-1 text-[11px] font-medium text-forest/70 transition hover:bg-lime-soft hover:text-forest"
+              >
+                Annuler
+              </button>
+            </div>
+            <p className="mt-2 max-h-32 min-h-[24px] overflow-y-auto whitespace-pre-wrap text-[15px] leading-relaxed text-ink">
+              {voice.liveText.trim() ||
+                (transcribing
+                  ? "Conversion de votre message vocal en texte…"
+                  : "Parlez maintenant : votre requête s'écrit ici en temps réel…")}
+            </p>
+            <p className="mt-1.5 text-[11px] text-forest/70">
+              Touchez « Terminer », vérifiez ou corrigez le texte, puis envoyez votre requête.
+            </p>
+          </div>
+        )}
+
+        {voiceReady && !listening && !transcribing && value.trim() && (
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-forest/10 bg-lime-pale px-3 py-2 text-xs font-medium text-forest" role="status">
+            <Icon name="check" className="shrink-0 text-[16px] text-forest" />
+            <span className="flex-1">Transcription prête · vérifiez le texte puis envoyez</span>
+            <button type="button" onClick={() => setVoiceReady(false)} className="rounded-full px-2 py-0.5 text-forest/70 hover:bg-lime-soft hover:text-forest">
+              Masquer
             </button>
           </div>
         )}
 
         <div className="flex items-end gap-2">
-          <div className="relative flex min-h-[46px] flex-1 items-end gap-0.5 rounded-2xl bg-white px-1.5 py-1 shadow-[0_1px_2px_rgba(11,20,26,0.12)]">
+          <div className="relative flex min-h-[46px] flex-1 items-end gap-0.5 rounded-2xl border border-neutral-200 bg-mist px-1.5 py-1 shadow-[0_1px_2px_rgba(15,61,30,0.06)]">
             <div ref={emojiRef} className="relative">
               <button
                 type="button"
@@ -266,19 +296,19 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
                 aria-label="Ajouter un emoji"
                 aria-expanded={emojiOpen}
                 title="Emoji"
-                className="grid size-9 shrink-0 place-items-center rounded-full text-[#54656f] transition hover:bg-[#f0f2f5] disabled:opacity-40"
+                className="grid size-9 shrink-0 place-items-center rounded-full text-neutral-500 transition hover:bg-lime-soft hover:text-forest disabled:opacity-40"
               >
                 <EmojiIcon />
               </button>
               {emojiOpen && (
-                <div className="popover-enter absolute bottom-11 left-0 z-30 w-64 rounded-xl bg-white p-2 shadow-[0_4px_20px_rgba(11,20,26,0.18)] ring-1 ring-black/5">
+                <div className="popover-enter absolute bottom-11 left-0 z-30 w-64 rounded-xl bg-white p-2 shadow-soft ring-1 ring-forest/10">
                   <div className="grid grid-cols-8 gap-0.5">
                     {EMOJIS.map((emoji) => (
                       <button
                         key={emoji}
                         type="button"
-                        onClick={() => { setValue((prev) => `${prev}${emoji}`.slice(0, MAX_CHARS + 200)); setEmojiOpen(false); ref.current?.focus(); }}
-                        className="grid size-7 place-items-center rounded-md text-[18px] transition hover:bg-[#f0f2f5]"
+                        onClick={() => { setValue((prev) => `${prev}${emoji}`.slice(0, MAX_CHARS + 200)); setVoiceReady(false); setEmojiOpen(false); ref.current?.focus(); }}
+                        className="grid size-7 place-items-center rounded-md text-[18px] transition hover:bg-lime-soft"
                       >
                         {emoji}
                       </button>
@@ -303,7 +333,7 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
               disabled={disabled || reading || attachments.length >= MAX_FILES}
               aria-label="Joindre une image ou un fichier"
               title="Joindre une image ou un fichier (PDF, Word, texte)"
-              className="grid size-9 shrink-0 place-items-center rounded-full text-[#54656f] transition hover:bg-[#f0f2f5] disabled:cursor-not-allowed disabled:opacity-40"
+              className="grid size-9 shrink-0 place-items-center rounded-full text-neutral-500 transition hover:bg-lime-soft hover:text-forest disabled:cursor-not-allowed disabled:opacity-40"
             >
               <PaperclipIcon />
             </button>
@@ -316,11 +346,11 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
               value={value}
               disabled={disabled}
               maxLength={MAX_CHARS + 200}
-              onChange={(e) => setValue(e.target.value)}
+              onChange={(e) => { setValue(e.target.value); setVoiceReady(false); }}
               onKeyDown={onKeyDown}
               placeholder={transcribing ? "Transcription en cours…" : listening ? "Parlez votre requête…" : "Message"}
               className={cn(
-                "wa-input min-h-[34px] max-h-[150px] w-full flex-1 resize-none self-center bg-transparent px-1 py-1.5 text-[15px] leading-[1.4] text-[#111b21] placeholder:text-[#667781] focus:outline-none",
+                "wa-input min-h-[34px] max-h-[150px] w-full flex-1 resize-none self-center bg-transparent px-1 py-1.5 text-[15px] leading-[1.4] text-ink placeholder:text-neutral-400 focus:outline-none",
                 disabled && "opacity-60",
               )}
             />
@@ -330,10 +360,10 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
                 type="button"
                 onClick={toggleListening}
                 disabled={disabled || streaming}
-                aria-label={listening ? "Arrêter et envoyer la requête vocale" : transcribing ? "Transcription en cours" : "Dicter votre requête"}
+                aria-label={listening ? "Terminer la dictée" : transcribing ? "Transcription en cours" : "Dicter votre requête"}
                 title={
                   listening
-                    ? "Arrêter l'écoute et envoyer votre requête"
+                    ? "Terminer la dictée et vérifier la transcription"
                     : transcribing
                       ? "Transcription en cours…"
                       : "Dicter votre requête à voix haute"
@@ -341,7 +371,7 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
                 aria-pressed={listening}
                 className={cn(
                   "grid size-9 shrink-0 place-items-center rounded-full transition",
-                  listening ? "animate-pulse text-[#d92d20]" : transcribing ? "text-[#00a884]" : "text-[#54656f] hover:bg-[#f0f2f5]",
+                  listening ? "animate-pulse text-danger" : transcribing ? "text-forest" : "text-neutral-500 hover:bg-lime-soft hover:text-forest",
                 )}
               >
                 <MicIcon />
@@ -355,7 +385,7 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
               onClick={onStop}
               aria-label="Arrêter la génération"
               title="Arrêter la génération"
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-[#00a884] text-white shadow-sm transition hover:bg-[#008f6f]"
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-forest text-lime shadow-sm transition hover:bg-forest-600"
             >
               <StopIcon />
             </button>
@@ -365,7 +395,7 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
               onClick={submit}
               aria-label="Envoyer le message"
               title="Envoyer"
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-[#00a884] text-white shadow-sm transition hover:bg-[#008f6f]"
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-forest text-lime shadow-sm transition hover:bg-forest-600"
             >
               <SendIcon className="ml-0.5" />
             </button>
@@ -373,9 +403,9 @@ export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissE
         </div>
 
         {(reading || tooLong) && (
-          <p className="mt-1 px-2 text-right text-[11px] text-[#667781]">
+          <p className="mt-1 px-2 text-right text-[11px] text-neutral-500">
             {reading && "Lecture du fichier…"}
-            {tooLong && <span className="font-semibold text-[#d92d20]">{value.length} / {MAX_CHARS}</span>}
+            {tooLong && <span className="font-semibold text-danger">{value.length} / {MAX_CHARS}</span>}
           </p>
         )}
       </div>
