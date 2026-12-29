@@ -68,8 +68,19 @@ export function AIWorkspace() {
     setSearchQuery("");
   };
 
+  // Force le fond blanc sur html/body pour éviter toute bande verte lime
+  // qui pourrait transparaître sur mobile autour de l'interface IA.
+  useEffect(() => {
+    document.documentElement.style.backgroundColor = "white";
+    document.body.style.backgroundColor = "white";
+    return () => {
+      document.documentElement.style.backgroundColor = "";
+      document.body.style.backgroundColor = "";
+    };
+  }, []);
+
   return (
-    <div className="flex flex-col h-[100svh] min-h-0 overflow-hidden bg-white sm:bg-[linear-gradient(to_right,#c6f068_25%,#ffffff_100%)] sm:flex-row md:h-[100svh] md:min-h-[520px]">
+    <div className="flex flex-col h-[100svh] min-h-0 overflow-hidden bg-white sm:flex-row md:h-[100svh] md:min-h-[520px]">
       <AISidebar
         conversations={ai.conversations}
         activeId={ai.activeId}
