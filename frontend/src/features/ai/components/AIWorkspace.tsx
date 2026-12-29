@@ -133,7 +133,7 @@ export function AIWorkspace() {
             onStop={ai.stopGeneration}
             onDismissError={ai.clearError}
           />
-        )}
+        ) : null}
       </section>
     </div>
   );
