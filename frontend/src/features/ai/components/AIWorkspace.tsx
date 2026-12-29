@@ -69,7 +69,7 @@ export function AIWorkspace() {
   };
 
   return (
-    <div className="flex h-[100svh] min-h-0 overflow-hidden bg-[linear-gradient(to_right,#c6f068_25%,#ffffff_100%)] md:h-[100svh] md:min-h-[520px]">
+    <div className="flex flex-col h-[100svh] min-h-0 overflow-hidden bg-[linear-gradient(to_right,#c6f068_25%,#ffffff_100%)] sm:flex-row md:h-[100svh] md:min-h-[520px]">
       <AISidebar
         conversations={ai.conversations}
         activeId={ai.activeId}
