@@ -266,11 +266,11 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
       }
       aria-pressed={listening}
       className={cn(
-        "size-6 shrink-0 p-1 rounded-none transition-all duration-200",
-        listening ? "text-danger" : transcribing ? "text-forest" : "text-neutral-400 hover:text-forest",
+        "size-8 shrink-0 p-1 rounded-full border border-neutral-300 bg-white/60 transition-all duration-200",
+        listening ? "text-danger" : transcribing ? "text-forest" : "text-neutral-500 hover:text-forest",
       )}
     >
-      {listening ? <StopIcon className="size-4" /> : <MicIcon className="size-4" />}
+      {listening ? <StopIcon className="size-5" /> : <MicIcon className="size-5" />}
     </button>
   );
 
