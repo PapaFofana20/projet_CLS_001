@@ -89,7 +89,6 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
   const [fileError, setFileError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
-  const [voiceReady, setVoiceReady] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -98,10 +97,7 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
   const voice = useVoiceDictation({
     onTranscript: (text) => setValue(text),
     onComplete: (text) => {
-      // On garde le texte dans le compositeur pour que l'utilisateur vérifie
-      // la transcription avant de l'envoyer à l'IA.
       setValue(text);
-      setVoiceReady(true);
       ref.current?.focus();
       const end = text.length;
       window.requestAnimationFrame(() => ref.current?.setSelectionRange(end, end));
@@ -147,7 +143,6 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
     const text = value.trim();
     if ((!text && !attachments.length) || streaming || disabled || text.length > MAX_CHARS) return;
     if (voiceRef.current.listening || voiceRef.current.transcribing) voiceRef.current.cancel();
-    setVoiceReady(false);
     setValue("");
     const joined = attachments;
     setAttachments([]);
@@ -194,7 +189,6 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
     }
     if (disabled || streaming) return;
     setVoiceError(null);
-    setVoiceReady(false);
     void voice.start(value);
   };
 
@@ -221,7 +215,7 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
               <button
                 key={emoji}
                 type="button"
-                onClick={() => { setValue((prev) => `${prev}${emoji}`.slice(0, MAX_CHARS + 200)); setVoiceReady(false); setEmojiOpen(false); ref.current?.focus(); }}
+                onClick={() => { setValue((prev) => `${prev}${emoji}`.slice(0, MAX_CHARS + 200)); setEmojiOpen(false); ref.current?.focus(); }}
                 className="grid size-7 place-items-center rounded-md text-[18px] transition hover:bg-lime-soft"
               >
                 {emoji}
@@ -262,26 +256,21 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
       type="button"
       onClick={toggleListening}
       disabled={disabled || streaming}
-      aria-label={listening ? "Terminer l'enregistrement" : transcribing ? "Transcription en cours" : "Enregistrer un vocal"}
+      aria-label={listening ? "Terminer l'enregistrement vocal" : transcribing ? "Transcription en cours" : "Enregistrer un vocal"}
       title={
         listening
-          ? "Terminer l'enregistrement vocal et vérifier la transcription"
+          ? "Terminer l'enregistrement vocal"
           : transcribing
             ? "Transcription en cours…"
-            : "Maintenez pour enregistrer votre requête à voix haute"
+            : "Enregistrer votre requête à voix haute"
       }
       aria-pressed={listening}
       className={cn(
-        "size-10 shrink-0 place-items-center rounded-none transition-all duration-200",
-        "bg-forest text-lime hover:bg-forest-600",
-        listening
-          ? "bg-danger text-white animate-pulse shadow-[0_0_0_4px_rgba(239,68,68,0.4)]"
-          : transcribing
-            ? "bg-forest text-white opacity-80"
-            : "",
+        "size-6 shrink-0 p-1 rounded-none transition-all duration-200",
+        listening ? "text-danger" : transcribing ? "text-forest" : "text-neutral-400 hover:text-forest",
       )}
     >
-      {listening ? <StopIcon className="size-5" /> : <MicIcon className="size-5" />}
+      {listening ? <StopIcon className="size-4" /> : <MicIcon className="size-4" />}
     </button>
   );
 
@@ -356,59 +345,6 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
           </ul>
         )}
 
-        {(listening || transcribing) && (
-          <div className="mb-2 rounded-xl border border-forest/15 bg-lime-pale px-3.5 py-3" role="status" aria-live="polite">
-            <div className="flex items-center gap-2">
-              <span className={cn("size-2.5 shrink-0 rounded-full", transcribing ? "animate-pulse bg-leaf" : "animate-pulse bg-danger")} />
-              <span className="text-[12px] font-bold uppercase tracking-wide text-forest">
-                {transcribing ? "Transcription en cours…" : "Transcription en direct"}
-              </span>
-              <span className="flex-1" />
-              <button
-                type="button"
-                onClick={voice.stop}
-                disabled={transcribing}
-                className="rounded-full bg-forest px-3 py-1 text-[11px] font-semibold text-lime transition hover:bg-forest-600 disabled:opacity-50"
-              >
-                Terminer
-              </button>
-              <button
-                type="button"
-                onClick={() => { voice.cancel(); setVoiceReady(false); }}
-                className="rounded-full px-2.5 py-1 text-[11px] font-medium text-forest/70 transition hover:bg-lime-soft hover:text-forest"
-              >
-                Annuler
-              </button>
-            </div>
-            {listening && (
-              <div className="mt-3 mb-2">
-                <p className="text-[10px] uppercase tracking-wider text-forest/60 mb-1.5">
-                  Niveau audio
-                </p>
-                <VoiceWaveform levels={audioLevels} active={listening} />
-              </div>
-            )}
-            <p className="mt-2 max-h-32 min-h-[24px] overflow-y-auto whitespace-pre-wrap text-[15px] leading-relaxed text-ink">
-              {voice.liveText.trim() ||
-                (transcribing
-                  ? "Conversion de votre message vocal en texte…"
-                  : "Parlez maintenant : votre requête s'écrit ici en temps réel…")}
-            </p>
-            <p className="mt-1.5 text-[11px] text-forest/70">
-              Touchez « Terminer », vérifiez ou corrigez le texte, puis envoyez votre requête.
-            </p>
-          </div>
-        )}
-
-        {voiceReady && !listening && !transcribing && value.trim() && (
-          <div className="mb-2 flex items-center gap-2 rounded-lg border border-forest/10 bg-lime-pale px-3 py-2 text-xs font-medium text-forest" role="status">
-            <Icon name="check" className="shrink-0 text-[16px] text-forest" />
-            <span className="flex-1">Transcription prête · vérifiez le texte puis envoyez</span>
-            <button type="button" onClick={() => setVoiceReady(false)} className="rounded-full px-2 py-0.5 text-forest/70 hover:bg-lime-soft hover:text-forest">
-              Masquer
-            </button>
-          </div>
-        )}
 
         {hero ? (
           <div className="rounded-3xl border border-forest/15 bg-white p-4 shadow-card transition focus-within:border-forest/40 sm:p-5">
@@ -420,7 +356,7 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
               value={value}
               disabled={disabled}
               maxLength={MAX_CHARS + 200}
-              onChange={(e) => { setValue(e.target.value); setVoiceReady(false); }}
+              onChange={(e) => { setValue(e.target.value); }}
               onKeyDown={onKeyDown}
               placeholder={transcribing ? "Transcription en cours…" : listening ? "Parlez votre requête…" : "Comment puis-je vous aider aujourd'hui ?"}
               className={cn(
@@ -428,6 +364,11 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
                 disabled && "opacity-60",
               )}
             />
+            {listening && (
+              <div className="mt-2 h-10 w-full">
+                <VoiceWaveform levels={audioLevels} active />
+              </div>
+            )}
             <div className="mt-2 flex items-center justify-between gap-2">
               <div className="flex items-center gap-0.5">
                 {emojiButton}
@@ -452,7 +393,7 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
                 value={value}
                 disabled={disabled}
                 maxLength={MAX_CHARS + 200}
-                onChange={(e) => { setValue(e.target.value); setVoiceReady(false); }}
+                onChange={(e) => { setValue(e.target.value); }}
                 onKeyDown={onKeyDown}
                 placeholder={transcribing ? "Transcription en cours…" : listening ? "Parlez votre requête…" : "Message"}
                 className={cn(
@@ -460,6 +401,11 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
                   disabled && "opacity-60",
                 )}
               />
+              {listening && (
+                <div className="mt-1 h-10 w-full">
+                  <VoiceWaveform levels={audioLevels} active />
+                </div>
+              )}
               {micButton}
             </div>
             {actionButton}
