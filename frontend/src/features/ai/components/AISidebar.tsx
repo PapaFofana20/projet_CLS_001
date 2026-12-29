@@ -126,7 +126,7 @@ export function AISidebar({
             {search ? "Aucune discussion trouvée." : "Vos discussions apparaîtront ici."}
           </p>
         ) : groups.map(([label, items]) => (
-          <div key={label} className="min-w-0">
+          <div key={label} className="min-w-0 border-b border-neutral-200/40 [&:last-child]:border-0 pb-2">
             <p className="px-4 pb-1 pt-3 text-[11px] font-medium text-forest">{label}</p>
             <ul className="min-w-0">
               {items.map((c) => {
@@ -163,7 +163,7 @@ export function AISidebar({
                         <button type="button" onClick={() => setConfirmDeleteId(null)} className="rounded-full px-2 py-1 text-neutral-500 hover:bg-lime-soft">Non</button>
                       </div>
                     ) : (
-                      <div className={cn("flex items-center gap-3 px-4 py-2.5 transition", active ? "bg-lime-soft" : "hover:bg-lime-pale/60")}>
+                      <div className={cn("flex items-center gap-3 px-4 py-2.5 transition", active ? "bg-lime-soft" : "hover:bg-lime/20")}>
                         <button
                           type="button"
                           onClick={() => { onSelect(c.id); onCloseDrawer(); }}
