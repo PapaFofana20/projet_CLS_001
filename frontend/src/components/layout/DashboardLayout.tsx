@@ -31,7 +31,7 @@ function Shell() {
       </button>
       {/* Deux colonnes dans le flux : la sidebar pousse le contenu, elle ne le recouvre jamais. */}
       <div className="mx-auto flex w-full max-w-[1920px] items-start">
-        <Sidebar user={user} drawerOpen={drawer} onClose={() => setDrawer(false)} />
+        <Sidebar user={user} drawerOpen={drawer} onClose={() => setDrawer(false)} chatPage={isChatPage} />
         <div
           ref={registerContent}
           className={`@container min-w-0 flex-1 overflow-x-clip ${isChatPage ? "px-0 pb-0 md:px-8 md:pb-3" : "px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pb-10"}`}
