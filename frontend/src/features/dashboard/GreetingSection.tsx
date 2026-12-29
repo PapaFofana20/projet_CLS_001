@@ -65,7 +65,7 @@ export function GreetingSection({ studentMatricule }: { studentMatricule?: strin
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-lime">
             Espace {ROLE_LABELS[user.role] ?? ""}
           </p>
-          <h2 className="mt-3 flex sm:flex-row items-baseline gap-2 text-[28px] font-extrabold leading-[1.06] tracking-[-0.035em] sm:text-[40px]">
+          <h2 className="mt-3 flex-col sm:flex-row items-baseline gap-2 text-[28px] font-extrabold leading-[1.06] tracking-[-0.035em] sm:text-[40px]">
             <span>{greetingOf(now.getHours())},</span>
             <span className="text-lime">{fullName}</span>
           </h2>
