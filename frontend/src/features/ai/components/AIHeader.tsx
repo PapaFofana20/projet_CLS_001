@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/utils/cn";
-import { AIAvatar, BackIcon, ChatIcon, CloseIcon, MoreIcon, NewChatIcon, SearchIcon, SpeakerIcon } from "./waIcons";
+import { BackIcon, ChatIcon, CloseIcon, MoreIcon, NewChatIcon, SearchIcon, SpeakerIcon } from "./waIcons";
 
 interface Props {
   onBack: () => void;
@@ -60,8 +60,6 @@ export function AIHeader({
         >
           <BackIcon />
         </button>
-
-        <AIAvatar className="size-10" />
 
         <div className="min-w-0 flex-1 pl-1">
           <img src="/images/classora-ia.webp" alt="Classora IA" width={668} height={104} className="h-[22px] w-auto object-contain" />

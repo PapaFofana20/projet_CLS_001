@@ -171,7 +171,6 @@ export function AISidebar({
                           aria-current={active ? "page" : undefined}
                           className="flex min-w-0 flex-1 items-center gap-3 text-left"
                         >
-                          <AIAvatar className="size-11" />
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center justify-between gap-2">
                               <span className={cn("truncate text-[14.5px] font-semibold", active ? "text-forest" : "text-ink")}>{c.title}</span>
