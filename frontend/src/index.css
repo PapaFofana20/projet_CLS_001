@@ -402,3 +402,63 @@ button:active, a:active, [role="button"]:active {
 }
 /* Bloc rendu uniquement à l'impression (reçus, pièces justificatives). */
 .print-only { display: none; }
+
+/* ==========================================================================
+   CLASSORA AI — CONVERSATION STYLE WHATSAPP
+   Palette WhatsApp Web clair : fond texturé, bulles vertes / blanches,
+   barre d'en-tête et compositeur gris clair, coches bleues.
+   ========================================================================== */
+.wa-chat-bg {
+  background-color: #efeae2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cg fill='none' stroke='%23c5b8a8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' opacity='0.42'%3E%3Cpath d='M26 38c0-7 6-12 13-12h22c7 0 13 5 13 12v14c0 7-6 12-13 12H45l-11 9v-9c-5-2-8-7-8-12z'/%3E%3Ccircle cx='240' cy='48' r='14'/%3E%3Cpath d='M240 38v10l7 4'/%3E%3Cpath d='M120 128l8-16 8 16-8 16z'/%3E%3Cpath d='M264 180c8 0 14 6 14 14s-6 14-14 14-14-6-14-14 6-14 14-14z'/%3E%3Cpath d='M44 220h26v22H44zM50 226h14M50 232h10'/%3E%3Cpath d='M160 250c0-6 5-11 11-11h18c6 0 11 5 11 11v10c0 6-5 11-11 11h-8l-9 7v-7c-7-1-12-6-12-12z'/%3E%3Cpath d='M210 120c5-6 13-6 18 0M210 130c5-6 13-6 18 0'/%3E%3Cpath d='M92 62l10 10M102 62l-10 10'/%3E%3Cpath d='M288 272l6 6M294 272l-6 6'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+.wa-bubble {
+  box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+}
+
+/* Champs de saisie WhatsApp : pas de contour vert global au focus. */
+.wa-input:focus-visible { outline: none; }
+
+/* Markdown rendu dans une bulle WhatsApp : texte sombre, liens bleus. */
+.wa-markdown > :first-child { margin-top: 0; }
+.wa-markdown > :last-child { margin-bottom: 0; }
+.wa-markdown p,
+.wa-markdown li,
+.wa-markdown blockquote {
+  color: #111b21;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.wa-markdown p { margin: 0.35rem 0; }
+.wa-markdown ul,
+.wa-markdown ol { margin: 0.35rem 0; padding-left: 1.25rem; }
+.wa-markdown strong { color: #111b21; }
+.wa-markdown h2,
+.wa-markdown h3,
+.wa-markdown h4,
+.wa-markdown h5 { color: #111b21; font-size: 15px; margin: 0.5rem 0 0.25rem; }
+.wa-markdown a { color: #027eb5; text-decoration-color: #027eb5; }
+.wa-markdown code {
+  background: rgba(11, 20, 26, 0.07);
+  color: #111b21;
+}
+.wa-markdown pre { background: #111b21; color: #f5f5f5; }
+.wa-markdown pre code { background: transparent; color: inherit; }
+.wa-markdown blockquote { border-left-color: #00a884; color: #54656f; }
+.wa-markdown hr { border-color: rgba(11, 20, 26, 0.12); }
+.wa-markdown table { font-size: 13px; }
+.wa-markdown thead { background: rgba(0, 168, 132, 0.1); }
+.wa-markdown thead th,
+.wa-markdown tbody td { color: #111b21; }
+.wa-markdown tbody { border-color: rgba(11, 20, 26, 0.1); }
+
+/* Points de saisie « écrit… » dans la bulle. */
+@keyframes wa-typing {
+  0%, 60%, 100% { opacity: 0.35; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+.wa-typing-dot { animation: wa-typing 1.2s infinite ease-in-out; }
+.wa-typing-dot:nth-child(2) { animation-delay: 0.18s; }
+.wa-typing-dot:nth-child(3) { animation-delay: 0.36s; }

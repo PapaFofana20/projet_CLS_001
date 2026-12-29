@@ -1,12 +1,13 @@
-// Compositeur Classora AI : zone de saisie arrondie, pièces jointes,
-// dictée vocale et lecture des réponses. Toutes les fonctionnalités
-// existantes sont conservées, seule l'apparence est modernisée (blanc, épuré).
+// Compositeur de conversation style WhatsApp : barre gris clair, champ blanc
+// arrondi, emoji / pièce jointe / micro et bouton d'envoi vert circulaire.
+// Toutes les fonctionnalités existantes sont conservées.
 
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/utils/cn";
-import { transcribeAudio } from "../services/aiService";
+import { useVoiceDictation } from "../hooks/useVoiceDictation";
 import type { AIAttachmentInput } from "../types/ai.types";
+import { CloseIcon, EmojiIcon, MicIcon, PaperclipIcon, SendIcon, StopIcon } from "./waIcons";
 // Worker PDF bundlé par Vite, chargé seulement si un PDF est joint.
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
@@ -24,8 +25,6 @@ interface Props {
   streaming: boolean;
   disabled?: boolean;
   error?: string | null;
-  speakOn?: boolean;
-  onToggleSpeak?: () => void;
   onSend: (text: string, attachments: AIAttachmentInput[]) => void;
   onStop: () => void;
   onDismissError?: () => void;
@@ -79,68 +78,66 @@ async function toAttachment(file: File): Promise<AIAttachmentInput> {
   throw new Error(`« ${name} » : format non pris en charge (images, PDF, Word .docx, fichiers texte).`);
 }
 
-/* Icônes inline (la police de glyphes du projet est un sous-ensemble figé). */
-const PaperclipIcon = (
-  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-  </svg>
-);
-const MicIcon = (
-  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="9" y="2" width="6" height="12" rx="3" />
-    <path d="M5 10a7 7 0 0 0 14 0M12 19v3" />
-  </svg>
-);
-const SpeakerIcon = (
-  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" stroke="none" />
-    <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
-  </svg>
-);
+const EMOJIS = ["😊", "👍", "🙏", "👏", "🎉", "📚", "✍️", "💡", "✅", "❌", "📝", "🔍", "📊", "📅", "💬", "❤️", "🙌", "🤔", "✨", "📌", "🎓", "🧠", "⏰", "🙂"];
 
-function isMicRecordingSupported(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof navigator !== "undefined" &&
-    Boolean(navigator.mediaDevices?.getUserMedia) &&
-    typeof MediaRecorder !== "undefined"
-  );
-}
-
-export function AIInput({ streaming, disabled, error, speakOn = false, onToggleSpeak, onSend, onStop, onDismissError }: Props) {
+export function AIInput({ streaming, disabled, error, onSend, onStop, onDismissError }: Props) {
   const [value, setValue] = useState("");
   const [attachments, setAttachments] = useState<AIAttachmentInput[]>([]);
   const [fileError, setFileError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
-  const [listening, setListening] = useState(false);
-  const [transcribing, setTranscribing] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [emojiOpen, setEmojiOpen] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const mediaRef = useRef<{ recorder: MediaRecorder; stream: MediaStream } | null>(null);
-  const wantListeningRef = useRef(false);
-  const discardAudioRef = useRef(false);
-  const micSupported = isMicRecordingSupported();
+  const emojiRef = useRef<HTMLDivElement>(null);
+
+  const voice = useVoiceDictation({
+    onTranscript: (text) => setValue(text),
+    onComplete: (text) => {
+      setValue("");
+      onSend(text, []);
+      ref.current?.focus();
+    },
+    onError: (message) => setVoiceError(message),
+  });
+  const voiceRef = useRef(voice);
+  voiceRef.current = voice;
+  const listening = voice.listening;
+  const transcribing = voice.transcribing;
 
   useEffect(() => {
     const el = ref.current;
     if (!el || listening) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, 150)}px`;
   }, [value, listening]);
 
-  useEffect(() => () => {
-    wantListeningRef.current = false;
-    discardAudioRef.current = true;
-    const media = mediaRef.current;
-    mediaRef.current = null;
-    if (media && media.recorder.state !== "inactive") media.recorder.stop();
-    media?.stream.getTracks().forEach((t) => t.stop());
-  }, []);
+  useEffect(() => {
+    if (!emojiOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!emojiRef.current?.contains(e.target as Node)) setEmojiOpen(false);
+    };
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") setEmojiOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [emojiOpen]);
+
+  useEffect(() => {
+    if (streaming && (voiceRef.current.listening || voiceRef.current.transcribing)) {
+      voiceRef.current.cancel();
+    }
+  }, [streaming]);
 
   const submit = () => {
     const text = value.trim();
     if ((!text && !attachments.length) || streaming || disabled || text.length > MAX_CHARS) return;
+    if (voiceRef.current.listening || voiceRef.current.transcribing) voiceRef.current.cancel();
     setValue("");
     const joined = attachments;
     setAttachments([]);
@@ -180,120 +177,45 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
 
   const removeAttachment = (index: number) => setAttachments((prev) => prev.filter((_, i) => i !== index));
 
-  const stopVoice = (discardAudio = true) => {
-    wantListeningRef.current = false;
-    discardAudioRef.current = discardAudio;
-    setListening(false);
-    const media = mediaRef.current;
-    if (media && media.recorder.state !== "inactive") media.recorder.stop();
-  };
-
-  useEffect(() => { if (streaming) stopVoice(true); }, [streaming]);
-
-  const startRecorder = async () => {
-    setVoiceError(null);
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      if (!wantListeningRef.current) {
-        stream.getTracks().forEach((t) => t.stop());
-        return;
-      }
-      const mimeCandidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
-      const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m));
-      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-      const chunks: Blob[] = [];
-      recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-      recorder.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
-        mediaRef.current = null;
-        setListening(false);
-        if (discardAudioRef.current) return;
-        const mime = (recorder.mimeType || "audio/webm").split(";")[0] || "audio/webm";
-        const blob = new Blob(chunks, { type: mime });
-        if (!blob.size) return;
-        setTranscribing(true);
-        try {
-          const dataUrl = await readAsDataUrl(blob);
-          const text = await transcribeAudio(dataUrl);
-          if (text) {
-            setValue((prev) => `${prev.trim() ? `${prev.trim()} ` : ""}${text.trim()} `.slice(0, MAX_CHARS + 200));
-          }
-        } catch (e) {
-          setVoiceError(e instanceof Error ? e.message : "Transcription vocale impossible.");
-        } finally {
-          setTranscribing(false);
-        }
-      };
-      mediaRef.current = { recorder, stream };
-      recorder.start();
-      setListening(true);
-    } catch (e) {
-      wantListeningRef.current = false;
-      setListening(false);
-      if (e instanceof DOMException && (e.name === "NotAllowedError" || e.name === "SecurityError")) {
-        setVoiceError("Micro inaccessible : autorisez l'accès au microphone dans votre navigateur, puis réessayez.");
-      } else {
-        setVoiceError("Impossible de démarrer l'enregistrement vocal. Vérifiez votre microphone puis réessayez.");
-      }
-    }
-  };
-
   const toggleListening = () => {
-    if (listening || wantListeningRef.current) {
-      stopVoice(false);
+    if (listening || transcribing) {
+      voice.stop();
       return;
     }
-    if (transcribing) return;
+    if (disabled || streaming) return;
     setVoiceError(null);
-    discardAudioRef.current = false;
-    wantListeningRef.current = true;
-    setListening(true);
-    void startRecorder();
+    void voice.start(value);
   };
 
   const tooLong = value.length > MAX_CHARS;
   const canSend = (Boolean(value.trim()) || attachments.length > 0) && !tooLong && !disabled && !streaming && !reading;
 
   return (
-    <div className="mx-auto w-full max-w-[760px]">
-      {error && (
-        <div role="alert" className="mb-2 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
-          <Icon name="error" className="shrink-0 text-[16px]" />
-          <span className="flex-1">{error}</span>
-          {onDismissError && (
-            <button type="button" onClick={onDismissError} aria-label="Fermer l'erreur" className="rounded-full p-1 hover:bg-red-100">
-              <Icon name="close" className="text-[15px]" />
+    <div className="shrink-0 border-t border-black/5 bg-[#f0f2f5] px-2 py-2 sm:px-4 sm:py-2.5">
+      <div className="mx-auto w-full max-w-[1000px]">
+        {(error || fileError || voiceError) && (
+          <div role="alert" className="mx-auto mb-2 flex max-w-[560px] items-center gap-2 rounded-lg bg-[#feeceb] px-3 py-2 text-xs font-medium text-[#b42318] shadow-sm">
+            <Icon name="error" className="shrink-0 text-[16px]" />
+            <span className="flex-1">{error ?? fileError ?? voiceError}</span>
+            <button
+              type="button"
+              onClick={() => { setFileError(null); setVoiceError(null); onDismissError?.(); }}
+              aria-label="Fermer l'alerte"
+              className="grid size-6 shrink-0 place-items-center rounded-full hover:bg-black/5"
+            >
+              <CloseIcon className="size-4" />
             </button>
-          )}
-        </div>
-      )}
-      {fileError && (
-        <div role="alert" className="mb-2 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
-          <Icon name="error" className="shrink-0 text-[16px]" />
-          <span className="flex-1">{fileError}</span>
-          <button type="button" onClick={() => setFileError(null)} aria-label="Fermer" className="rounded-full p-1 hover:bg-red-100">
-            <Icon name="close" className="text-[15px]" />
-          </button>
-        </div>
-      )}
-      {voiceError && (
-        <div role="alert" className="mb-2 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
-          <Icon name="error" className="shrink-0 text-[16px]" />
-          <span className="flex-1">{voiceError}</span>
-          <button type="button" onClick={() => setVoiceError(null)} aria-label="Fermer" className="rounded-full p-1 hover:bg-red-100">
-            <Icon name="close" className="text-[15px]" />
-          </button>
-        </div>
-      )}
-      <div className="space-y-3">
+          </div>
+        )}
+
         {attachments.length > 0 && (
           <ul className="mb-2 flex flex-wrap gap-2 px-1.5" aria-label="Pièces jointes">
             {attachments.map((a, i) => (
-              <li key={`${a.name}-${i}`} className="inline-flex max-w-[260px] items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-2 py-1 text-xs font-medium text-neutral-600">
+              <li key={`${a.name}-${i}`} className="inline-flex max-w-[260px] items-center gap-2 rounded-lg bg-white px-2 py-1 text-xs font-medium text-[#111b21] shadow-sm">
                 {isImageAttachment(a) ? (
-                  <img src={a.dataUrl} alt="" className="size-8 shrink-0 rounded-xl object-cover" />
+                  <img src={a.dataUrl} alt="" className="size-8 shrink-0 rounded-md object-cover" />
                 ) : (
-                  <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-lime-soft text-[10px] font-bold uppercase text-forest">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-md bg-[#d9fdd3] text-[10px] font-bold uppercase text-[#008069]">
                     {a.name.split(".").pop()?.slice(0, 4) ?? "txt"}
                   </span>
                 )}
@@ -302,128 +224,160 @@ export function AIInput({ streaming, disabled, error, speakOn = false, onToggleS
                   type="button"
                   onClick={() => removeAttachment(i)}
                   aria-label={`Retirer ${a.name}`}
-                  className="grid size-6 shrink-0 place-items-center rounded-full text-neutral-400 transition hover:bg-neutral-100 hover:text-ink"
+                  className="grid size-6 shrink-0 place-items-center rounded-full text-[#667781] transition hover:bg-black/5"
                 >
-                  <Icon name="close" className="text-[14px]" />
+                  <CloseIcon className="size-3.5" />
                 </button>
               </li>
             ))}
           </ul>
         )}
-        <label htmlFor="classora-ai-input" className="sr-only">Votre message à Classora AI</label>
-        <textarea
-          id="classora-ai-input"
-          ref={ref}
-          rows={1}
-          value={value}
-          disabled={disabled}
-          maxLength={MAX_CHARS + 200}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder={transcribing ? "Transcription en cours…" : listening ? "Enregistrement en cours… parlez maintenant" : "Message à Classora AI…"}
-          className={cn(
-            "rounded-2xl border border-neutral-200 bg-white px-4 py-3 transition focus-within:border-forest/40 resize-none w-full min-h-[52px] max-h-[200px] text-[15px] leading-relaxed text-ink placeholder:text-neutral-400 outline-none",
-            disabled && "opacity-60",
-          )}
-        />
-        <div className="flex items-center gap-1 px-1.5">
-          <input
-            ref={fileRef}
-            type="file"
-            multiple
-            accept="image/*,.pdf,.docx,.txt,.md,.csv,.json,.log"
-            className="hidden"
-            onChange={onFiles}
-            aria-label="Joindre des fichiers"
-          />
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            disabled={disabled || reading || attachments.length >= MAX_FILES}
-            aria-label="Joindre une image ou un fichier"
-            title="Joindre une image ou un fichier (PDF, Word, texte)"
-            className={cn(
-              "rounded-full px-3 py-1.5 transition",
-              "bg-neutral-100 text-neutral-500 hover:bg-lime hover:text-forest disabled:cursor-not-allowed disabled:opacity-40",
-            )}
-          >
-            {PaperclipIcon}
-          </button>
-          <button
-            type="button"
-            onClick={toggleListening}
-            disabled={disabled || !micSupported || streaming || transcribing}
-            aria-label={listening ? "Arrêter l'enregistrement vocal" : "Enregistrer un message vocal"}
-            title={
-              !micSupported
-                ? "Enregistrement vocal non pris en charge par ce navigateur"
-                : listening
-                  ? "Arrêter l'enregistrement"
-                  : transcribing
-                    ? "Transcription en cours…"
-                    : "Cliquez pour enregistrer un message vocal"
-            }
-            aria-pressed={listening}
-            className={cn(
-              "rounded-full px-3 py-1.5 transition",
-              "bg-neutral-100",
-              listening ? "animate-pulse text-red-600" : "text-neutral-500 hover:bg-lime hover:text-forest",
-            )}
-          >
-            {MicIcon}
-          </button>
-          {onToggleSpeak && (
+
+        {(listening || transcribing) && (
+          <div className="mb-2 flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-xs shadow-sm ring-1 ring-black/5" role="status" aria-live="polite">
+            <span className={cn("size-2 shrink-0 rounded-full", transcribing ? "animate-pulse bg-[#00a884]" : "animate-pulse bg-[#d92d20]")} />
+            <span className="shrink-0 font-semibold text-[#111b21]">
+              {transcribing ? "Transcription…" : "Écoute…"}
+            </span>
+            <span className="min-w-0 flex-1 truncate text-[#667781]">
+              {transcribing
+                ? "Conversion de votre message vocal en texte"
+                : voice.liveText.trim()
+                  ? `« ${voice.liveText.trim()} » · touchez le micro pour envoyer`
+                  : "Parlez votre requête · touchez le micro pour envoyer"}
+            </span>
             <button
               type="button"
-              onClick={onToggleSpeak}
-              aria-label={speakOn ? "Désactiver la lecture vocale des réponses" : "Lire les réponses à voix haute"}
-              title={speakOn ? "Lecture vocale activée" : "Lire les réponses à voix haute"}
-              aria-pressed={speakOn}
-              className={cn(
-                "rounded-full px-3 py-1.5 transition",
-                "bg-neutral-100",
-                speakOn ? "bg-forest text-white hover:bg-forest-600" : "text-neutral-500 hover:bg-neutral-200 hover:text-forest",
-              )}
+              onClick={voice.cancel}
+              className="shrink-0 rounded-full px-2 py-0.5 font-medium text-[#667781] transition hover:bg-[#f0f2f5] hover:text-[#111b21]"
             >
-              {SpeakerIcon}
+              Annuler
             </button>
-          )}
-          {reading && <span className="ml-1 text-[11px] font-medium text-neutral-400">Lecture du fichier…</span>}
-          {transcribing && <span className="ml-1 text-[11px] font-medium text-neutral-400">Transcription…</span>}
-          {tooLong && <span className="ml-1 text-[11px] font-medium text-red-600">{value.length} / {MAX_CHARS}</span>}
-          <span className="flex-1" />
+          </div>
+        )}
+
+        <div className="flex items-end gap-2">
+          <div className="relative flex min-h-[46px] flex-1 items-end gap-0.5 rounded-2xl bg-white px-1.5 py-1 shadow-[0_1px_2px_rgba(11,20,26,0.12)]">
+            <div ref={emojiRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setEmojiOpen((v) => !v)}
+                disabled={disabled}
+                aria-label="Ajouter un emoji"
+                aria-expanded={emojiOpen}
+                title="Emoji"
+                className="grid size-9 shrink-0 place-items-center rounded-full text-[#54656f] transition hover:bg-[#f0f2f5] disabled:opacity-40"
+              >
+                <EmojiIcon />
+              </button>
+              {emojiOpen && (
+                <div className="popover-enter absolute bottom-11 left-0 z-30 w-64 rounded-xl bg-white p-2 shadow-[0_4px_20px_rgba(11,20,26,0.18)] ring-1 ring-black/5">
+                  <div className="grid grid-cols-8 gap-0.5">
+                    {EMOJIS.map((emoji) => (
+                      <button
+                        key={emoji}
+                        type="button"
+                        onClick={() => { setValue((prev) => `${prev}${emoji}`.slice(0, MAX_CHARS + 200)); setEmojiOpen(false); ref.current?.focus(); }}
+                        className="grid size-7 place-items-center rounded-md text-[18px] transition hover:bg-[#f0f2f5]"
+                      >
+                        {emoji}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <input
+              ref={fileRef}
+              type="file"
+              multiple
+              accept="image/*,.pdf,.docx,.txt,.md,.csv,.json,.log"
+              className="hidden"
+              onChange={onFiles}
+              aria-label="Joindre des fichiers"
+            />
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={disabled || reading || attachments.length >= MAX_FILES}
+              aria-label="Joindre une image ou un fichier"
+              title="Joindre une image ou un fichier (PDF, Word, texte)"
+              className="grid size-9 shrink-0 place-items-center rounded-full text-[#54656f] transition hover:bg-[#f0f2f5] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <PaperclipIcon />
+            </button>
+
+            <label htmlFor="classora-ai-input" className="sr-only">Votre message à Classora IA</label>
+            <textarea
+              id="classora-ai-input"
+              ref={ref}
+              rows={1}
+              value={value}
+              disabled={disabled}
+              maxLength={MAX_CHARS + 200}
+              onChange={(e) => setValue(e.target.value)}
+              onKeyDown={onKeyDown}
+              placeholder={transcribing ? "Transcription en cours…" : listening ? "Parlez votre requête…" : "Message"}
+              className={cn(
+                "wa-input min-h-[34px] max-h-[150px] w-full flex-1 resize-none self-center bg-transparent px-1 py-1.5 text-[15px] leading-[1.4] text-[#111b21] placeholder:text-[#667781] focus:outline-none",
+                disabled && "opacity-60",
+              )}
+            />
+
+            {((!value.trim() && !attachments.length) || listening || transcribing) && (
+              <button
+                type="button"
+                onClick={toggleListening}
+                disabled={disabled || streaming}
+                aria-label={listening ? "Arrêter et envoyer la requête vocale" : transcribing ? "Transcription en cours" : "Dicter votre requête"}
+                title={
+                  listening
+                    ? "Arrêter l'écoute et envoyer votre requête"
+                    : transcribing
+                      ? "Transcription en cours…"
+                      : "Dicter votre requête à voix haute"
+                }
+                aria-pressed={listening}
+                className={cn(
+                  "grid size-9 shrink-0 place-items-center rounded-full transition",
+                  listening ? "animate-pulse text-[#d92d20]" : transcribing ? "text-[#00a884]" : "text-[#54656f] hover:bg-[#f0f2f5]",
+                )}
+              >
+                <MicIcon />
+              </button>
+            )}
+          </div>
+
           {streaming ? (
             <button
               type="button"
               onClick={onStop}
               aria-label="Arrêter la génération"
               title="Arrêter la génération"
-              className="rounded-full border border-neutral-300 bg-white text-ink px-3 py-1.5 transition hover:bg-neutral-100"
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-[#00a884] text-white shadow-sm transition hover:bg-[#008f6f]"
             >
-              <svg viewBox="0 0 24 24" className="size-3.5" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor" /></svg>
+              <StopIcon />
             </button>
-          ) : (
+          ) : canSend ? (
             <button
               type="button"
               onClick={submit}
-              disabled={!canSend}
               aria-label="Envoyer le message"
               title="Envoyer"
-              className={cn(
-                "rounded-full px-3.5 py-1.5 transition",
-                "bg-forest text-white hover:bg-forest-600",
-                canSend ? "" : "cursor-not-allowed bg-neutral-200 text-neutral-300",
-              )}
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-[#00a884] text-white shadow-sm transition hover:bg-[#008f6f]"
             >
-              <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 19V5M5 12l7-7 7 7" />
-              </svg>
+              <SendIcon className="ml-0.5" />
             </button>
-          )}
+          ) : null}
         </div>
-        <p className="mt-2 text-center text-[11px] text-neutral-400">
-          Classora AI peut se tromper · vérifiez les informations importantes.
-        </p>
+
+        {(reading || tooLong) && (
+          <p className="mt-1 px-2 text-right text-[11px] text-[#667781]">
+            {reading && "Lecture du fichier…"}
+            {tooLong && <span className="font-semibold text-[#d92d20]">{value.length} / {MAX_CHARS}</span>}
+          </p>
+        )}
       </div>
     </div>
   );

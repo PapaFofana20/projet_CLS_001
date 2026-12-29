@@ -1,17 +1,20 @@
-// Écran d'accueil Classora AI : symbole, salutation personnalisée par prénom
-// et heure (Bonjour / Bonsoir), texte d'aide en grand. Fond blanc, épuré.
+// Écran d'accueil de la conversation : présentation sobre de Classora IA
+// sur le fond WhatsApp, avec pastilles de suggestions pour démarrer.
 
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useCurrentUser } from "@/context/AuthContext";
 import { greetingOf } from "@/features/dashboard/GreetingSection";
+import { AISuggestions } from "./AISuggestions";
+import { AIAvatar } from "./waIcons";
 import type { AICapabilities } from "../types/ai.types";
 
 interface AIWelcomeProps {
   capabilities: AICapabilities | null;
+  onSelect?: (prompt: string) => void;
 }
 
-export function AIWelcome({ capabilities }: AIWelcomeProps) {
+export function AIWelcome({ capabilities, onSelect }: AIWelcomeProps) {
   const user = useCurrentUser();
   const [now, setNow] = useState(() => new Date());
 
@@ -23,31 +26,28 @@ export function AIWelcome({ capabilities }: AIWelcomeProps) {
   const fullName = `${user.firstName} ${user.lastName}`.trim() || "bienvenue";
 
   return (
-    <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
-      <div className="mx-auto w-full max-w-3xl">
-        <div className="text-center space-y-3">
-          {/* Symbole Classora */}
-          <div className="inline-flex items-center justify-center rounded-full bg-forest p-2">
-            <img src="/images/logo-mark-lime.svg" alt="Classora IA" className="size-12" />
-          </div>
+    <div className="flex flex-1 flex-col items-center justify-center px-4 pb-14 pt-4 text-center">
+      <AIAvatar className="size-24 shadow-[0_2px_8px_rgba(11,20,26,0.15)]" />
+      <h1 className="mt-4 text-[22px] font-bold tracking-tight text-[#111b21]">Classora IA</h1>
+      <p className="text-[13px] text-[#00a884]">en ligne</p>
 
-          <h1 className="text-[40px] font-extrabold tracking-tight sm:text-[52px]">
-            <span className="text-forest">{greetingOf(now.getHours())}</span>
-            <span className="text-lime">,</span>{" "}
-            <span className="text-forest">{fullName}</span>
-          </h1>
-          <p className="mt-1 mx-auto max-w-md text-[24px] leading-relaxed text-forest sm:text-[32px]">
-            Comment puis-je vous aider aujourd’hui ?
-          </p>
-
-          {capabilities && !capabilities.configured ? (
-            <div className="mt-6 inline-flex items-center gap-2 rounded-xl bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-600">
-              <Icon name="error" className="text-[18px]" />
-              <span>Service IA non configuré côté serveur.</span>
-            </div>
-          ) : null}
-        </div>
+      <div className="mt-8 max-w-md space-y-1">
+        <p className="text-[20px] font-semibold text-[#111b21]">
+          {greetingOf(now.getHours())}, {fullName}
+        </p>
+        <p className="text-[14px] text-[#54656f]">Comment puis-je vous aider aujourd’hui ?</p>
       </div>
+
+      {capabilities && !capabilities.configured ? (
+        <div className="mt-6 inline-flex items-center gap-2 rounded-lg bg-red-50 px-3.5 py-2 text-xs font-semibold text-[#d92d20] shadow-sm">
+          <Icon name="error" className="text-[18px]" />
+          <span>Service IA non configuré côté serveur.</span>
+        </div>
+      ) : null}
+
+      {capabilities?.suggestions?.length && onSelect ? (
+        <AISuggestions suggestions={capabilities.suggestions} onSelect={onSelect} />
+      ) : null}
     </div>
   );
 }

@@ -1,11 +1,10 @@
-// Sidebar latérale Classora AI, façon ChatGPT premium : fond blanc,
-// bouton « Nouvelle conversation », recherche, historique groupé par date.
-// Rétractable sur desktop, tiroir coulissant sur mobile.
+// Liste des discussions façon WhatsApp : colonne d'icônes rétractable sur
+// ordinateur, panneau blanc de conversations, recherche et actions par ligne.
+// Sur mobile, la liste s'ouvre en tiroir depuis la gauche.
 
 import { useMemo, useState } from "react";
-import { LogoMark } from "@/components/ui/Brand";
-import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/utils/cn";
+import { AIAvatar, ChatIcon, ChevronLeftIcon, CloseIcon, DeleteIcon, EditIcon, NewChatIcon, SearchIcon } from "./waIcons";
 import type { AIConversation } from "../types/ai.types";
 
 interface Props {
@@ -21,14 +20,26 @@ interface Props {
   onDelete: (id: string) => void;
 }
 
+function formatConversationDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const today = new Date();
+  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === today.toDateString()) return time;
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  if (d.toDateString() === yesterday.toDateString()) return "Hier";
+  return d.toLocaleDateString([], { day: "numeric", month: "short" });
+}
+
 function groupLabel(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "Récents";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "Récents";
   const today = new Date();
   const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
-  if (date.getTime() >= startOfDay) return "Aujourd'hui";
+  if (d.getTime() >= startOfDay) return "Aujourd'hui";
   const weekAgo = startOfDay - 6 * 86_400_000;
-  if (date.getTime() >= weekAgo) return "Cette semaine";
+  if (d.getTime() >= weekAgo) return "Cette semaine";
   return "Plus anciens";
 }
 
@@ -57,149 +68,153 @@ export function AISidebar({
 
   const compact = collapsed && !drawerOpen;
 
-  const content = (
-    <div className="flex h-full flex-col text-ink">
-      {/* Barre supérieure : logo + repliage / fermeture */}
-      <div className={cn("flex h-12 shrink-0 items-center", compact ? "justify-center px-2" : "px-3")}>
-        {compact ? (
-          <button type="button" onClick={onToggleCollapse} aria-label="Déployer l'historique" className="grid size-10 place-items-center rounded-full transition hover:bg-neutral-100">
-            <LogoMark className="size-7" />
-          </button>
-        ) : (
-          <>
-            <img src="/images/classora-ia.webp" alt="Classora IA" width={668} height={104} className="h-5 w-auto" />
-            <button
-              type="button"
-              onClick={drawerOpen ? onCloseDrawer : onToggleCollapse}
-              aria-label={drawerOpen ? "Fermer l'historique" : "Replier l'historique"}
-              className="ml-auto grid size-8 place-items-center rounded-full text-neutral-500 transition hover:bg-neutral-100 hover:text-ink"
-            >
-              <Icon name={drawerOpen ? "close" : "chevron_left"} className="text-[20px]" />
-            </button>
-          </>
-        )}
+  const rail = (
+    <div className="flex h-full w-full flex-col items-center gap-2 bg-[#f0f2f5] py-3">
+      <button type="button" onClick={onToggleCollapse} aria-label="Afficher les discussions" title="Discussions" className="grid size-11 place-items-center rounded-full text-[#00a884] transition hover:bg-black/5">
+        <ChatIcon className="size-6" />
+      </button>
+      <button type="button" onClick={() => { onNew(); onCloseDrawer(); }} aria-label="Nouvelle conversation" title="Nouvelle conversation" className="grid size-11 place-items-center rounded-full bg-[#00a884] text-white shadow-sm transition hover:bg-[#008f6f]">
+        <NewChatIcon className="size-5" />
+      </button>
+      <div className="mt-auto">
+        <AIAvatar className="size-9" />
       </div>
+    </div>
+  );
 
-      {/* Nouvelle conversation */}
-      <div className={cn("shrink-0", compact ? "px-2" : "px-3")}>
+  const content = (
+    <div className="flex h-full flex-col bg-[#f0f2f5]">
+      <div className="flex h-[58px] shrink-0 items-center gap-2 px-4">
+        <h2 className="min-w-0 flex-1 truncate text-[20px] font-bold text-[#111b21]">Discussions</h2>
         <button
           type="button"
           onClick={() => { onNew(); onCloseDrawer(); }}
           aria-label="Nouvelle conversation"
           title="Nouvelle conversation"
-          className={cn(
-            "flex min-h-10 items-center justify-center gap-2 rounded-full bg-forest text-sm font-semibold text-white transition hover:bg-forest-600",
-            compact ? "w-full px-0" : "w-full px-4",
-          )}
+          className="grid size-9 place-items-center rounded-full bg-[#00a884] text-white shadow-sm transition hover:bg-[#008f6f]"
         >
-          <Icon name="add" className="text-[20px]" />
-          {!compact && "Nouvelle conversation"}
+          <NewChatIcon />
+        </button>
+        <button
+          type="button"
+          onClick={drawerOpen ? onCloseDrawer : onToggleCollapse}
+          aria-label={drawerOpen ? "Fermer les discussions" : "Replier les discussions"}
+          className="grid size-9 place-items-center rounded-full text-[#54656f] transition hover:bg-black/5"
+        >
+          {drawerOpen ? <CloseIcon /> : <ChevronLeftIcon />}
         </button>
       </div>
 
-      {/* Recherche */}
-      {!compact && (
-        <div className="shrink-0 px-3 pt-3">
-          <div className="flex min-h-9 items-center gap-2 rounded-full border border-neutral-200 bg-white px-3">
-            <Icon name="search" className="shrink-0 text-[17px] text-neutral-400" />
-            <label htmlFor="ai-history-search" className="sr-only">Rechercher une conversation</label>
-            <input
-              id="ai-history-search"
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Rechercher des conversations"
-              className="w-full min-w-0 bg-transparent py-1.5 text-[13px] text-ink placeholder:text-neutral-400 focus:outline-none"
-            />
-          </div>
+      <div className="shrink-0 px-3 pb-2.5">
+        <div className="flex h-9 items-center gap-2 rounded-lg bg-white px-3 shadow-[0_1px_1px_rgba(11,20,26,0.08)]">
+          <SearchIcon className="size-4 shrink-0 text-[#667781]" />
+          <label htmlFor="ai-history-search" className="sr-only">Rechercher une conversation</label>
+          <input
+            id="ai-history-search"
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Rechercher une discussion"
+            className="wa-input w-full min-w-0 bg-transparent text-[13px] text-[#111b21] placeholder:text-[#667781] focus:outline-none"
+          />
         </div>
-      )}
+      </div>
 
-      {/* Historique groupé */}
-      {!compact && (
-        <nav aria-label="Historique des conversations" className="no-scrollbar mt-2 min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 pb-3">
-          {groups.length === 0 ? (
-            <p className="px-3 py-6 text-center text-[13px] text-neutral-400">{search ? "Aucun résultat." : "Vos conversations apparaîtront ici."}</p>
-          ) : groups.map(([label, items]) => (
-            <div key={label} className="mb-3">
-              <p className="px-3 pb-1 pt-2 text-[11px] font-medium text-neutral-400">{label}</p>
-              <ul className="space-y-0.5">
-                {items.map((c) => {
-                  const active = activeId === c.id;
-                  if (editingId === c.id) {
-                    return (
-                      <li key={c.id} className="px-1">
-                        <form
-                          onSubmit={(e) => { e.preventDefault(); onRename(c.id, editValue); setEditingId(null); }}
-                          className="flex items-center gap-1 rounded-lg bg-white p-1 shadow-sm border border-neutral-200"
-                        >
-                          <input
-                            autoFocus
-                            value={editValue}
-                            maxLength={100}
-                            onChange={(e) => setEditValue(e.target.value)}
-                            aria-label="Renommer la conversation"
-                            className="min-w-0 flex-1 rounded-md bg-transparent px-2 py-1 text-[13px] text-ink focus:outline-none"
-                          />
-                          <button type="submit" aria-label="Enregistrer" className="grid size-7 shrink-0 place-items-center rounded-md bg-forest text-white"><Icon name="check" className="text-[16px]" /></button>
-                          <button type="button" onClick={() => setEditingId(null)} aria-label="Annuler" className="grid size-7 shrink-0 place-items-center rounded-md text-neutral-500 hover:bg-neutral-100"><Icon name="close" className="text-[16px]" /></button>
-                        </form>
-                      </li>
-                    );
-                  }
+      <nav aria-label="Historique des conversations" className="no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-white">
+        {groups.length === 0 ? (
+          <p className="px-4 py-8 text-center text-[13px] text-[#667781]">
+            {search ? "Aucune discussion trouvée." : "Vos discussions apparaîtront ici."}
+          </p>
+        ) : groups.map(([label, items]) => (
+          <div key={label}>
+            <p className="px-4 pb-1 pt-3 text-[11px] font-medium text-[#00a884]">{label}</p>
+            <ul>
+              {items.map((c) => {
+                const active = activeId === c.id;
+                if (editingId === c.id) {
                   return (
-                    <li key={c.id} className="group relative">
-                      {confirmDeleteId === c.id ? (
-                        <div className="flex items-center gap-1 rounded-lg bg-red-50 px-2 py-1.5 text-[12px] text-neutral-600">
-                          <span className="min-w-0 flex-1 truncate">Supprimer ?</span>
-                          <button type="button" onClick={() => { onDelete(c.id); setConfirmDeleteId(null); }} className="rounded-md bg-red-600 px-2 py-1 font-semibold text-white">Oui</button>
-                          <button type="button" onClick={() => setConfirmDeleteId(null)} className="rounded-md px-2 py-1 text-neutral-500 hover:bg-neutral-100">Non</button>
-                        </div>
-                      ) : (
-                        <div className={cn("flex items-center rounded-lg transition", active ? "bg-white shadow-sm border border-forest/20" : "hover:bg-neutral-100")}>
-                          <button
-                            type="button"
-                            onClick={() => { onSelect(c.id); onCloseDrawer(); }}
-                            title={c.title}
-                            aria-current={active ? "page" : undefined}
-                            className={cn("min-w-0 flex-1 truncate px-3 py-2 text-left text-[13px]", active ? "font-medium text-forest" : "text-neutral-600")}
-                          >
-                            {c.title}
-                          </button>
-                          <div className="flex shrink-0 items-center pr-1 transition lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100">
-                            <button type="button" onClick={() => { setEditingId(c.id); setEditValue(c.title); }} aria-label={`Renommer ${c.title}`} className="grid size-7 place-items-center rounded-md text-neutral-400 hover:bg-neutral-100 hover:text-ink">
-                              <Icon name="edit" className="text-[15px]" />
-                            </button>
-                            <button type="button" onClick={() => setConfirmDeleteId(c.id)} aria-label={`Supprimer ${c.title}`} className="grid size-7 place-items-center rounded-md text-neutral-400 hover:bg-red-50 hover:text-red-600">
-                              <Icon name="delete" className="text-[15px]" />
-                            </button>
-                          </div>
-                        </div>
-                      )}
+                    <li key={c.id} className="px-2 py-1">
+                      <form
+                        onSubmit={(e) => { e.preventDefault(); onRename(c.id, editValue); setEditingId(null); }}
+                        className="flex items-center gap-1 rounded-lg bg-[#f0f2f5] px-2 py-1.5"
+                      >
+                        <input
+                          autoFocus
+                          value={editValue}
+                          maxLength={100}
+                          onChange={(e) => setEditValue(e.target.value)}
+                          aria-label="Renommer la conversation"
+                          className="min-w-0 flex-1 bg-transparent text-[13px] text-[#111b21] focus:outline-none"
+                        />
+                        <button type="submit" aria-label="Enregistrer" className="rounded-full bg-[#00a884] px-2 py-1 text-xs font-semibold text-white">OK</button>
+                        <button type="button" onClick={() => setEditingId(null)} aria-label="Annuler" className="grid size-7 place-items-center rounded-full text-[#667781] hover:bg-black/5">
+                          <CloseIcon className="size-4" />
+                        </button>
+                      </form>
                     </li>
                   );
-                })}
-              </ul>
-            </div>
-          ))}
-        </nav>
-      )}
+                }
+                return (
+                  <li key={c.id} className="group relative">
+                    {confirmDeleteId === c.id ? (
+                      <div className="flex items-center gap-2 px-4 py-3 text-[12px] text-[#111b21]">
+                        <span className="min-w-0 flex-1 truncate">Supprimer cette discussion ?</span>
+                        <button type="button" onClick={() => { onDelete(c.id); setConfirmDeleteId(null); }} className="rounded-full bg-[#d92d20] px-2.5 py-1 font-semibold text-white">Oui</button>
+                        <button type="button" onClick={() => setConfirmDeleteId(null)} className="rounded-full px-2 py-1 text-[#667781] hover:bg-black/5">Non</button>
+                      </div>
+                    ) : (
+                      <div className={cn("flex items-center gap-3 px-4 py-2.5 transition", active ? "bg-[#f0f2f5]" : "hover:bg-[#f8f8f8]")}>
+                        <button
+                          type="button"
+                          onClick={() => { onSelect(c.id); onCloseDrawer(); }}
+                          title={c.title}
+                          aria-current={active ? "page" : undefined}
+                          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                        >
+                          <AIAvatar className="size-11" />
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="truncate text-[14.5px] font-semibold text-[#111b21]">{c.title}</span>
+                              <span className="shrink-0 text-[10.5px] text-[#667781]">{formatConversationDate(c.updated_at)}</span>
+                            </span>
+                            <span className="mt-0.5 flex items-center justify-between gap-2">
+                              <span className="truncate text-[12.5px] text-[#667781]">Discussion avec Classora IA</span>
+                            </span>
+                          </span>
+                        </button>
+                        <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
+                          <button type="button" onClick={() => { setEditingId(c.id); setEditValue(c.title); }} aria-label={`Renommer ${c.title}`} className="grid size-7 place-items-center rounded-full text-[#667781] hover:bg-black/5">
+                            <EditIcon className="size-4" />
+                          </button>
+                          <button type="button" onClick={() => setConfirmDeleteId(c.id)} aria-label={`Supprimer ${c.title}`} className="grid size-7 place-items-center rounded-full text-[#667781] hover:bg-red-50 hover:text-[#d92d20]">
+                            <DeleteIcon className="size-4" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
     </div>
   );
 
   return (
     <>
       <aside
-        className={cn("no-print hidden h-full shrink-0 flex-col overflow-hidden border-r border-neutral-200 transition-[width] duration-200 lg:flex", collapsed ? "w-[72px]" : "w-[260px]")}
+        className={cn("no-print hidden h-full shrink-0 overflow-hidden border-r border-[#e4e6eb] transition-[width] duration-200 lg:flex", collapsed ? "w-[72px]" : "w-[320px]")}
         onMouseEnter={() => { if (collapsed) onToggleCollapse(); }}
         onMouseLeave={() => { if (!collapsed) onToggleCollapse(); }}
       >
-        {content}
+        {compact ? rail : content}
       </aside>
       {drawerOpen && (
         <div className="no-print fixed inset-0 z-overlay lg:hidden">
-          <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onCloseDrawer} aria-hidden="true" />
-          <aside role="dialog" aria-modal="true" aria-label="Historique Classora AI" className="drawer-enter absolute inset-y-0 left-0 w-[19rem] max-w-[88vw] overflow-hidden bg-white pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-soft">
+          <div className="absolute inset-0 bg-black/40" onClick={onCloseDrawer} aria-hidden="true" />
+          <aside role="dialog" aria-modal="true" aria-label="Discussions Classora AI" className="drawer-enter absolute inset-y-0 left-0 w-[19rem] max-w-[88vw] overflow-hidden bg-[#f0f2f5] pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-soft">
             {content}
           </aside>
         </div>

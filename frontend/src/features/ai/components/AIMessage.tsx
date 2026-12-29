@@ -1,13 +1,23 @@
-// Message conversationnel style WhatsApp : bulles alignées,
-// utilisateur à droite (vert forêt), assistant Léa à gauche (blanc).
-// Coins arrondis spécifiques, timestamps et statuts de lecture.
+// Message conversationnel style WhatsApp : même bulle à queue et même
+// géométrie pour les deux camps, vert clair pour l'utilisateur, blanc pour
+// Classora AI. Heure et coches bleues intégrées dans la bulle.
 
 import { useState } from "react";
-import { LogoMark } from "@/components/ui/Brand";
-import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/utils/cn";
 import { AIMarkdown } from "./AIMarkdown";
 import { AIToolActivity } from "./AIToolActivity";
+import {
+  AIAvatar,
+  BubbleTail,
+  CopyIcon,
+  DocumentIcon,
+  DoubleCheckIcon,
+  RefreshIcon,
+  SingleCheckIcon,
+  ThumbDownIcon,
+  ThumbUpIcon,
+  UserAvatar,
+} from "./waIcons";
 import type { AIMessage as Message } from "../types/ai.types";
 
 interface Props {
@@ -16,7 +26,15 @@ interface Props {
   isLastAssistant?: boolean;
   canRegenerate?: boolean;
   onRegenerate?: () => void;
-  isDark: boolean;
+  /** Conservé pour compatibilité de l'appelant (le thème n'affecte pas la bulle WhatsApp). */
+  isDark?: boolean;
+  /** Afficher l'avatar uniquement sur le premier message d'un groupe consécutif. */
+  showAvatar?: boolean;
+  /** Message utilisateur en attente de réponse : une seule coche grise. */
+  pending?: boolean;
+  /** Surlignage lors d'une recherche dans la conversation. */
+  highlight?: boolean;
+  userName?: string;
 }
 
 function formatTime(dateStr?: string): string {
@@ -28,12 +46,23 @@ function formatTime(dateStr?: string): string {
   }
 }
 
-export function AIMessage({ message, streaming, isLastAssistant, canRegenerate, onRegenerate, isDark }: Props) {
+export function AIMessage({
+  message,
+  streaming,
+  isLastAssistant,
+  canRegenerate,
+  onRegenerate,
+  showAvatar = true,
+  pending = false,
+  highlight = false,
+  userName = "",
+}: Props) {
   const [copied, setCopied] = useState(false);
   const [rated, setRated] = useState<"up" | "down" | null>(null);
 
   const time = formatTime(message.createdAt ?? message.created_at);
   const isUser = message.role === "user";
+  const showActions = Boolean(message.content) && !streaming && !message.stopped && !isUser;
 
   const copy = async () => {
     try {
@@ -45,123 +74,140 @@ export function AIMessage({ message, streaming, isLastAssistant, canRegenerate, 
     }
   };
 
-  const rate = (value: "up" | "down") => {
-    setRated(value);
-  };
-
-  const showActions = Boolean(message.content) && !streaming && isLastAssistant && !message.stopped;
-
-  if (isUser) {
-    return (
-      <div className="flex flex-col items-end gap-1 px-2">
-        {!!message.attachments?.length && (
-          <ul className="flex max-w-[80%] flex-wrap gap-2 sm:max-w-[72%]" aria-label="Pièces jointes">
-            {message.attachments.map((a, i) => (
-              <li key={`${a.name}-${i}`} className="inline-flex max-w-[200px] items-center gap-1.5 rounded-full border border-white/60 bg-white px-3 py-1 text-xs font-medium text-neutral-600" style={{ borderColor: isDark ? "#333333" : "rgba(255,255,255,0.6)" }}>
-                <span className="size-1.5 shrink-0 rounded-full bg-forest" aria-hidden="true" />
-                <span className="truncate">{a.name}</span>
-              </li>
-            ))}
-          </ul>
+  const actions = showActions ? (
+    <div
+      className={cn(
+        "absolute -top-9 right-0 z-10 flex items-center gap-0.5 rounded-full bg-white p-1 shadow-[0_2px_8px_rgba(11,20,26,0.18)] ring-1 ring-black/5 transition-opacity duration-150 max-sm:top-full max-sm:mt-1.5",
+        isLastAssistant ? "opacity-100" : "pointer-events-none opacity-0 group-hover/msg:pointer-events-auto group-hover/msg:opacity-100 group-focus-within/msg:pointer-events-auto group-focus-within/msg:opacity-100",
+      )}
+    >
+      <button
+        type="button"
+        onClick={copy}
+        aria-label={copied ? "Réponse copiée" : "Copier la réponse"}
+        title={copied ? "Copié" : "Copier"}
+        className="grid size-8 place-items-center rounded-full text-[#54656f] transition hover:bg-[#f0f2f5] hover:text-[#00a884]"
+      >
+        <CopyIcon className={copied ? "text-[#00a884]" : undefined} />
+      </button>
+      {canRegenerate && onRegenerate && (
+        <button
+          type="button"
+          onClick={onRegenerate}
+          aria-label="Régénérer la réponse"
+          title="Régénérer"
+          className="grid size-8 place-items-center rounded-full text-[#54656f] transition hover:bg-[#f0f2f5] hover:text-[#00a884]"
+        >
+          <RefreshIcon />
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={() => setRated(rated === "up" ? null : "up")}
+        aria-label="Évaluer positivement"
+        aria-pressed={rated === "up"}
+        title="Utile"
+        className={cn(
+          "grid size-8 place-items-center rounded-full transition hover:bg-[#f0f2f5]",
+          rated === "up" ? "text-[#00a884]" : "text-[#54656f]",
         )}
-        {message.content && (
-          <div className="max-w-[80%] rounded-2xl rounded-tr-none bg-forest px-4 py-3 sm:max-w-[72%] shadow-sm">
-            <p className="whitespace-pre-wrap overflow-wrap-anywhere text-[15px] leading-relaxed text-white">{message.content}</p>
-          </div>
+      >
+        <ThumbUpIcon />
+      </button>
+      <button
+        type="button"
+        onClick={() => setRated(rated === "down" ? null : "down")}
+        aria-label="Évaluer négativement"
+        aria-pressed={rated === "down"}
+        title="Pas utile"
+        className={cn(
+          "grid size-8 place-items-center rounded-full transition hover:bg-[#f0f2f5]",
+          rated === "down" ? "text-[#d92d20]" : "text-[#54656f]",
         )}
-        <div className="flex items-end gap-1 text-[11px] text-white/70">
-          <span>{time}</span>
-          <span>✓✓</span>
-        </div>
-      </div>
-    );
-  }
+      >
+        <ThumbDownIcon />
+      </button>
+    </div>
+  ) : null;
 
   return (
-    <div className="flex flex-col items-start gap-1 px-2">
-      <AIToolActivity activities={message.tools ?? []} />
-      <div className="flex items-center gap-2">
-        <div className="shrink-0">
-          <LogoMark className="size-4" alt="Classora AI" />
-        </div>
-        <span className="text-[11px] font-medium text-forest">Classora AI</span>
-      </div>
-      <div className="min-w-0 flex-1 space-y-1">
-        {message.content ? (
-          <div className={cn(
-            "max-w-[80%] rounded-2xl rounded-tl-none bg-lime px-4 py-3 sm:max-w-[72%] shadow-sm border border-white/60 transition-colors duration-300",
-            isDark ? "border-white/10" : undefined,
-          )}>
-            {streaming ? (
-              <div className="flex items-center gap-2 py-2">
-                <span className="size-2 animate-pulse rounded-full bg-forest/50" />
-                <span className="size-2 animate-pulse rounded-full bg-forest/50 [animation-delay:150ms]" />
-                <span className="size-2 animate-pulse rounded-full bg-forest/50 [animation-delay:300ms]" />
-              </div>
+    <div className={cn("group/msg flex w-full items-end gap-1.5 px-2 sm:px-6 lg:px-10", isUser ? "justify-end" : "justify-start", rated && "mb-2")}>
+      {!isUser && showAvatar && <AIAvatar className="mb-0.5 size-7" />}
+
+      <div className={cn("relative flex min-w-0 max-w-[86%] flex-col sm:max-w-[72%] lg:max-w-[62%]", isUser ? "items-end" : "items-start")}>
+        {!isUser && <AIToolActivity activities={message.tools ?? []} />}
+        {actions}
+
+        <div
+          className={cn(
+            "wa-bubble relative min-w-0 max-w-full rounded-lg px-2.5 py-1.5 text-[#111b21]",
+            isUser ? "rounded-tr-none bg-[#d9fdd3]" : "rounded-tl-none bg-white",
+            highlight && "ring-2 ring-[#f2c744]",
+          )}
+        >
+          <BubbleTail side={isUser ? "right" : "left"} className={isUser ? "text-[#d9fdd3]" : "text-white"} />
+
+          {!!message.attachments?.length && (
+            <div className="mb-1.5 flex flex-col gap-1.5" aria-label="Pièces jointes">
+              {message.attachments.map((a, i) => {
+                const dataUrl = (a as { dataUrl?: string }).dataUrl;
+                return a.kind === "image" && dataUrl ? (
+                  <a key={`${a.name}-${i}`} href={dataUrl} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-md">
+                    <img src={dataUrl} alt={a.name} className="max-h-56 w-full max-w-[260px] object-cover" />
+                  </a>
+                ) : (
+                  <div key={`${a.name}-${i}`} className="flex min-w-[170px] max-w-[260px] items-center gap-2.5 rounded-md bg-black/[0.05] px-2.5 py-2">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#00a884]/15 text-[#008069]">
+                      <DocumentIcon />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-medium text-[#111b21]">{a.name}</span>
+                      <span className="block text-[11px] text-[#667781]">Document</span>
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {streaming && !message.content ? (
+            <div className="flex items-center gap-1 px-1 py-1.5" role="status" aria-label="Classora AI écrit">
+              <span className="wa-typing-dot size-2 rounded-full bg-[#667781]" />
+              <span className="wa-typing-dot size-2 rounded-full bg-[#667781]" />
+              <span className="wa-typing-dot size-2 rounded-full bg-[#667781]" />
+            </div>
+          ) : message.content ? (
+            isUser ? (
+              <p className="whitespace-pre-wrap break-words text-[14.5px] leading-[1.45]">{message.content}</p>
             ) : (
-              <AIMarkdown content={message.content} />
-            )}
-          </div>
-        ) : streaming && !(message.tools?.length) ? (
-          <div className="flex items-center gap-2 py-2">
-            <span className="size-2 animate-pulse rounded-full bg-forest/50" />
-            <span className="size-2 animate-pulse rounded-full bg-forest/50 [animation-delay:150ms]" />
-            <span className="size-2 animate-pulse rounded-full bg-forest/50 [animation-delay:300ms]" />
-          </div>
-        ) : null}
-        {message.stopped && (
-          <p className="text-[11px] font-medium text-neutral-400 dark:text-a3a3a3">Génération arrêtée · réponse non enregistrée.</p>
-        )}
-        <div className="text-[11px] text-neutral-400 dark:text-a3a3a3">{time}</div>
-        {showActions && (
-          <div className="flex items-center gap-1.5 text-sm">
-            <button
-              type="button"
-              onClick={copy}
-              aria-label={copied ? "Réponse copiée" : "Copier la réponse"}
-              title={copied ? "Copié" : "Copier"}
-              className="rounded-full bg-neutral-100 dark:bg-white/10 px-2.5 py-1.5 text-neutral-500 dark:text-a3a3a3 transition hover:bg-neutral-200 dark:hover:bg-white/20 hover:text-ink dark:hover:text-f5f5f5"
-            >
-              <Icon name={copied ? "check" : "content_copy"} className="text-[15px]" />
-            </button>
-            {canRegenerate && onRegenerate && (
-              <button
-                type="button"
-                onClick={onRegenerate}
-                aria-label="Régénérer la réponse"
-                title="Régénérer"
-                className="rounded-full bg-neutral-100 dark:bg-white/10 px-2.5 py-1.5 text-neutral-500 dark:text-a3a3a3 transition hover:bg-neutral-200 dark:hover:bg-white/20 hover:text-ink dark:hover:text-f5f5f5"
-              >
-                <Icon name="refresh" className="text-[15px]" />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => rate("up")}
-              aria-label="Évaluer positivement"
-              title={rated === "up" ? "Utile" : "Utile"}
-              className={cn(
-                "rounded-full px-2.5 py-1.5 text-neutral-500 transition hover:text-forest",
-                rated === "up" ? "text-forest bg-forest/10" : "hover:bg-neutral-100 dark:hover:bg-white/10",
-              )}
-            >
-              <Icon name="thumb_up" className="text-[15px]" />
-            </button>
-            <button
-              type="button"
-              onClick={() => rate("down")}
-              aria-label="Évaluer négativement"
-              title={rated === "down" ? "Pas utile" : "Pas utile"}
-              className={cn(
-                "rounded-full px-2.5 py-1.5 text-neutral-500 transition hover:text-red-600",
-                rated === "down" ? "text-red-600 bg-red-50" : "hover:bg-neutral-100 dark:hover:bg-white/10",
-              )}
-            >
-              <Icon name="thumb_down" className="text-[15px]" />
-            </button>
-          </div>
+              <div className={cn("wa-markdown", streaming && "opacity-90")}>
+                <AIMarkdown content={message.content} />
+              </div>
+            )
+          ) : null}
+
+          {!!time && !streaming && (
+            <span className="float-right ml-2 mt-1 inline-flex items-center gap-1 text-[10px] leading-none text-[#667781] tabular-nums">
+              <span>{time}</span>
+              {isUser &&
+                (pending ? (
+                  <SingleCheckIcon className="text-[#667781]" />
+                ) : (
+                  <DoubleCheckIcon className="text-[#53bdeb]" />
+                ))}
+            </span>
+          )}
+          <span className="block clear-both" />
+        </div>
+
+        {rated && (
+          <span className="absolute -bottom-2.5 right-1 rounded-full bg-white px-1.5 py-0.5 text-[11px] leading-none shadow-[0_1px_4px_rgba(11,20,26,0.2)] ring-1 ring-black/5" title={rated === "up" ? "Utile" : "Pas utile"}>
+            {rated === "up" ? "👍" : "👎"}
+          </span>
         )}
       </div>
+
+      {isUser && showAvatar && <UserAvatar name={userName} className="mb-0.5 size-7" />}
     </div>
   );
 }
