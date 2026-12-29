@@ -27,7 +27,7 @@ const ROLE_HINTS: Record<string, string> = {
 const capitalize = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 /** Carte d'accueil du tableau de bord. */
-export function GreetingSection() {
+export function GreetingSection({ studentMatricule }: { studentMatricule?: string } = {}) {
   const user = useCurrentUser();
   const { schoolName, settings, school } = useSchool();
   const [now, setNow] = useState(() => new Date());
@@ -43,6 +43,8 @@ export function GreetingSection() {
   );
   const timeLabel = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(now);
   const hint = ROLE_HINTS[user.role] ?? "Bienvenue sur votre espace.";
+
+  const showSchoolMatricule = Boolean(school?.matricule) && !studentMatricule;
 
   return (
     <section
@@ -66,9 +68,14 @@ export function GreetingSection() {
           <h2 className="mt-3 text-[28px] font-extrabold leading-[1.06] tracking-[-0.035em] sm:text-[40px]">
             <span>{greetingOf(now.getHours())},</span>
             <span className="mt-0.5 block text-lime">{fullName}</span>
-            {school?.matricule && (
-              <span className="mt-0.5 block text-[11px] font-semibold tracking-wider text-forest-500">
-                Matricule : {school.matricule}
+            {showSchoolMatricule && school?.matricule && (
+              <span className="mt-0.5 block text-sm font-bold tracking-wider text-lime">
+                Matricule de l'école : {school.matricule}
+              </span>
+            )}
+            {studentMatricule && (
+              <span className="mt-0.5 block text-sm font-bold tracking-wider text-lime">
+                Matricule : {studentMatricule}
               </span>
             )}
           </h2>

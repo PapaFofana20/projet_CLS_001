@@ -1,6 +1,7 @@
 // Espace eleve : scolarite, notes et prochaines echeances.
 // Design aligné sur la console admin : bandeau forêt (HeroCard), tuiles KPI
 // colorées (KpiTile), en-têtes de panneau (PanelHeading).
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -58,6 +59,13 @@ export function StudentHome() {
   const periodLabel = settings ? getPeriods(settings.periodType).find((p) => p.id === settings.currentPeriod)?.label : null;
   const state = useAsync(() => (user.studentId ? getStudentDetail(user, user.studentId) : Promise.resolve(null)), [user.studentId]);
   const history = useAsync(() => (user.studentId ? getStudentGradeHistory(user, user.studentId) : Promise.resolve([])), [user.studentId]);
+  const [studentMatricule, setStudentMatricule] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (state.data?.row?.matricule) {
+      setStudentMatricule(state.data.row.matricule);
+    }
+  }, [state.data]);
 
   if (!user.studentId)
     return (
@@ -74,7 +82,7 @@ export function StudentHome() {
         subtitle={`${school.schoolName}${settings?.schoolYear ? ` · année scolaire ${settings.schoolYear}` : ""}`}
         actions={<LinkButton to="/app/bulletins">Mon bulletin</LinkButton>}
       />
-      <GreetingSection />
+      <GreetingSection studentMatricule={studentMatricule ?? undefined} />
       <AsyncView state={state} skeleton={<Skeleton className="h-72 w-full" />}>
         {(d) =>
           !d ? null : (
