@@ -78,9 +78,14 @@ export function useVoiceDictation({ onTranscript, onComplete, onError }: VoiceDi
   const [transcribing, setTranscribing] = useState(false);
   const [liveText, setLiveText] = useState("");
   const [mode, setMode] = useState<"browser" | "server" | null>(null);
+  /** Niveaux audio normalisés (0-1) pour le visualiseur de forme d'onde. */
+  const [audioLevels, setAudioLevels] = useState<number[]>(new Array(20).fill(0));
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const mediaRef = useRef<{ recorder: MediaRecorder; stream: MediaStream; timer: number } | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const animationRef = useRef<number | null>(null);
   const baseRef = useRef("");
   const finalRef = useRef("");
   const interimRef = useRef("");
@@ -102,6 +107,20 @@ export function useVoiceDictation({ onTranscript, onComplete, onError }: VoiceDi
       window.clearTimeout(restartingRef.current);
       restartingRef.current = null;
     }
+    if (animationRef.current !== null) {
+      window.cancelAnimationFrame(animationRef.current);
+      animationRef.current = null;
+    }
+    const analyser = analyserRef.current;
+    analyserRef.current = null;
+    if (analyser) {
+      try { analyser.disconnect(); } catch { /* déjà déconnecté */ }
+    }
+    const audioCtx = audioCtxRef.current;
+    audioCtxRef.current = null;
+    if (audioCtx && audioCtx.state !== "closed") {
+      try { audioCtx.close(); } catch { /* déjà fermé */ }
+    }
     const rec = recognitionRef.current;
     recognitionRef.current = null;
     if (rec) {
@@ -119,6 +138,7 @@ export function useVoiceDictation({ onTranscript, onComplete, onError }: VoiceDi
       }
       media.stream.getTracks().forEach((t) => t.stop());
     }
+    setAudioLevels(new Array(20).fill(0));
   }, []);
 
   const finalize = useCallback(() => {
@@ -228,6 +248,46 @@ export function useVoiceDictation({ onTranscript, onComplete, onError }: VoiceDi
         fail(message);
       }
     };
+    // Visualiseur de forme d'onde : analyser les niveaux audio du MediaStream.
+    const win = window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
+    const AudioContextCtor = win.AudioContext ?? win.webkitAudioContext;
+    if (AudioContextCtor) {
+      try {
+        const audioCtx = new AudioContextCtor();
+        audioCtxRef.current = audioCtx;
+        const source = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.7;
+        source.connect(analyser);
+        analyserRef.current = analyser;
+
+        const binCount = analyser.frequencyBinCount;
+        const barCount = 20;
+        const blockSize = Math.max(1, Math.floor(binCount / barCount));
+
+        const tick = () => {
+          if (!analyserRef.current || !shouldListenRef.current) return;
+          const data = new Uint8Array(binCount);
+          analyserRef.current.getByteFrequencyData(data);
+          const levels: number[] = [];
+          for (let i = 0; i < barCount; i++) {
+            const block = data.slice(i * blockSize, (i + 1) * blockSize);
+            let max = 0;
+            for (let j = 0; j < block.length; j++) {
+              if (block[j] > max) max = block[j];
+            }
+            levels.push(max / 255);
+          }
+          setAudioLevels(levels);
+          animationRef.current = window.requestAnimationFrame(tick);
+        };
+        animationRef.current = window.requestAnimationFrame(tick);
+      } catch {
+        // L'analyse audio est optionnelle : si elle échoue, on enregistre quand même.
+      }
+    }
+
     recorder.start();
     setListening(true);
     setMode("server");
@@ -351,5 +411,5 @@ export function useVoiceDictation({ onTranscript, onComplete, onError }: VoiceDi
     finalizedRef.current = true;
   }, [cleanup]);
 
-  return { listening, transcribing, liveText, mode, start, stop, cancel };
+  return { listening, transcribing, liveText, mode, audioLevels, start, stop, cancel };
 }

@@ -8,6 +8,7 @@ import { cn } from "@/utils/cn";
 import { useVoiceDictation } from "../hooks/useVoiceDictation";
 import type { AIAttachmentInput } from "../types/ai.types";
 import { CloseIcon, EmojiIcon, MicIcon, PaperclipIcon, SendIcon, StopIcon } from "./waIcons";
+import { VoiceWaveform } from "./VoiceWaveform";
 // Worker PDF bundlé par Vite, chargé seulement si un PDF est joint.
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
@@ -111,6 +112,7 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
   voiceRef.current = voice;
   const listening = voice.listening;
   const transcribing = voice.transcribing;
+  const audioLevels = voice.audioLevels;
 
   useEffect(() => {
     const el = ref.current;
@@ -260,21 +262,26 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
       type="button"
       onClick={toggleListening}
       disabled={disabled || streaming}
-      aria-label={listening ? "Terminer la dictée" : transcribing ? "Transcription en cours" : "Dicter votre requête"}
+      aria-label={listening ? "Terminer l'enregistrement" : transcribing ? "Transcription en cours" : "Enregistrer un vocal"}
       title={
         listening
-          ? "Terminer la dictée et vérifier la transcription"
+          ? "Terminer l'enregistrement vocal et vérifier la transcription"
           : transcribing
             ? "Transcription en cours…"
-            : "Dicter votre requête à voix haute"
+            : "Maintenez pour enregistrer votre requête à voix haute"
       }
       aria-pressed={listening}
       className={cn(
-        "grid size-10 shrink-0 place-items-center rounded-full transition",
-        listening ? "animate-pulse text-danger" : transcribing ? "text-forest" : "text-neutral-500 hover:bg-lime-soft hover:text-forest",
+        "size-10 shrink-0 place-items-center rounded-none transition-all duration-200",
+        "bg-forest text-lime hover:bg-forest-600",
+        listening
+          ? "bg-danger text-white animate-pulse shadow-[0_0_0_4px_rgba(239,68,68,0.4)]"
+          : transcribing
+            ? "bg-forest text-white opacity-80"
+            : "",
       )}
     >
-      <MicIcon />
+      {listening ? <StopIcon className="size-5" /> : <MicIcon className="size-5" />}
     </button>
   );
 
@@ -373,6 +380,14 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
                 Annuler
               </button>
             </div>
+            {listening && (
+              <div className="mt-3 mb-2">
+                <p className="text-[10px] uppercase tracking-wider text-forest/60 mb-1.5">
+                  Niveau audio
+                </p>
+                <VoiceWaveform levels={audioLevels} active={listening} />
+              </div>
+            )}
             <p className="mt-2 max-h-32 min-h-[24px] overflow-y-auto whitespace-pre-wrap text-[15px] leading-relaxed text-ink">
               {voice.liveText.trim() ||
                 (transcribing
