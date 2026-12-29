@@ -24,15 +24,16 @@ export function AIWelcome({ capabilities }: AIWelcomeProps) {
   const fullName = `${user.firstName} ${user.lastName}`.trim() || "bienvenue";
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-4 pb-14 pt-4 text-center">
+    <div className="flex flex-1 flex-col items-center justify-center px-4 pb-10 pt-4 text-center">
       <AIAvatar className="size-24 shadow-[0_2px_8px_rgba(15,61,30,0.15)]" />
-      <h1 className="mt-4 text-[22px] font-bold tracking-tight text-forest">Classora IA</h1>
 
-      <div className="mt-8 max-w-md space-y-1">
-        <p className="text-[20px] font-semibold text-ink">
+      <div className="mt-5 max-w-lg">
+        <p className="text-[30px] font-bold leading-tight tracking-tight text-forest sm:text-[38px]">
           {greetingOf(now.getHours())}, {fullName}
         </p>
-        <p className="text-[14px] text-neutral-500">Comment puis-je vous aider aujourd’hui ?</p>
+        <p className="mt-1 text-[18px] font-medium leading-snug text-forest/80 sm:text-[22px]">
+          Comment puis-je vous aider aujourd’hui ?
+        </p>
       </div>
 
       {capabilities && !capabilities.configured ? (

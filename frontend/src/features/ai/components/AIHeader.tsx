@@ -64,7 +64,7 @@ export function AIHeader({
         <AIAvatar className="size-10" />
 
         <div className="min-w-0 flex-1 pl-1">
-          <p className="truncate text-[16px] font-semibold leading-tight text-forest">Classora IA</p>
+          <img src="/images/classora-ia.webp" alt="Classora IA" width={668} height={104} className="h-[22px] w-auto object-contain" />
         </div>
 
         <div className="flex items-center gap-0.5 text-neutral-600">
