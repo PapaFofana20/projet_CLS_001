@@ -1,6 +1,6 @@
-// Écran d'entrée de Classora IA : logo, message de bienvenue, mascotte et
-// icônes de l'interface en couronne sur fond vert lime, affiché avant l'espace
-// conversationnel Classora IA.
+// Écran de splash « Classora IA » — design immersif, élégant et éducatif.
+// Affiché avant l'espace conversationnel Classora IA : fond vert lime, icônes
+// de l'interface en orbite, mascotte, logo et animations soignées.
 import { useEffect, useLayoutEffect, useState } from "react";
 import "./AISplash.css";
 import {
@@ -22,8 +22,11 @@ interface Props {
   onDone: () => void;
 }
 
-/** Durée totale du splash avant fermeture automatique (ms). */
-const HOLD_DURATION = 2600;
+/** Durée totale avant fermeture automatique (ms). */
+const HOLD_DURATION = 2800;
+
+/** Délai d'apparition séquentielle des éléments du centre (ms). */
+const CENTER_STAGGER = 140;
 
 type Placement = {
   key: string;
@@ -43,214 +46,218 @@ type Placement = {
 };
 
 /**
- * Icônes de l'interface scolaire disposées en couronne autour de la zone
- * centrale (logo + mascotte + texte). Aucune ne recouvre le centre.
+ * Icônes de l'interface scolaire en orbite autour de la zone centrale.
+ * Aucune ne recouvre le centre : elles forment une couronne aérée.
  */
 const PLACEMENTS: ReadonlyArray<Placement> = [
   // Premier plan : plus gros, lumineux
   {
-    key: "cap-near-top",
+    key: "cap-orbit-top",
     x: "30%",
-    y: "12%",
-    w: 130,
+    y: "10%",
+    w: 128,
     r: -5,
-    d: 0.1,
-    motion: "ai-float--tilt-slow",
-    fd: -1.5,
+    d: 0.06,
+    motion: "ai-orbit--tilt",
+    fd: -1.2,
     mx: "48%",
-    my: "10%",
-    ms: 0.6,
+    my: "9%",
+    ms: 0.62,
     art: <GraduationCapDoodle className="ai-doodle" />,
   },
   {
-    key: "globe-near-right",
-    x: "93%",
+    key: "globe-orbit-right",
+    x: "94%",
     y: "46%",
-    w: 120,
-    d: 0.06,
-    motion: "ai-float--tilt-slow",
-    fd: -2.5,
-    mx: "84%",
+    w: 122,
+    d: 0.04,
+    motion: "ai-orbit--tilt-slow",
+    fd: -2,
+    mx: "85%",
     my: "18%",
-    ms: 0.55,
+    ms: 0.58,
     art: <GlobeDoodle className="ai-doodle" />,
   },
   {
-    key: "openbook-near-bottom",
+    key: "openbook-orbit-bottom",
     x: "50%",
-    y: "88%",
-    w: 136,
+    y: "90%",
+    w: 140,
     r: -3,
-    d: 0.16,
-    motion: "ai-float--book",
-    fd: -1,
+    d: 0.14,
+    motion: "ai-orbit--book",
+    fd: -0.8,
     mx: "50%",
-    my: "90%",
-    ms: 0.62,
+    my: "92%",
+    ms: 0.64,
     art: <OpenBookDoodle className="ai-doodle" />,
   },
   {
-    key: "books-near-bl",
+    key: "books-orbit-bl",
     x: "10%",
     y: "80%",
-    w: 130,
+    w: 132,
     r: 6,
-    d: 0.26,
-    motion: "ai-float--book",
-    fd: -4,
+    d: 0.22,
+    motion: "ai-orbit--book",
+    fd: -3.2,
     mx: "12%",
     my: "66%",
-    ms: 0.6,
+    ms: 0.62,
     art: <StackedBooksDoodle className="ai-doodle" />,
   },
   {
-    key: "bag-near-tl",
-    x: "12%",
-    y: "18%",
+    key: "bag-orbit-tl",
+    x: "13%",
+    y: "17%",
     w: 120,
     r: -8,
-    d: 0.04,
-    motion: "ai-float--bob",
-    fd: -0.5,
-    mx: "16%",
+    d: 0.02,
+    motion: "ai-orbit--bob",
+    fd: -0.4,
+    mx: "17%",
     my: "12%",
-    ms: 0.65,
+    ms: 0.66,
     art: <BackpackDoodle className="ai-doodle" />,
   },
 
   // Plan intermédiaire
   {
-    key: "notebook-mid-left",
+    key: "notebook-orbit-left",
     x: "7%",
     y: "44%",
-    w: 88,
+    w: 90,
     r: 6,
-    o: 0.9,
-    d: 0.12,
-    motion: "ai-float--bob",
-    fd: -2,
+    o: 0.92,
+    d: 0.1,
+    motion: "ai-orbit--bob",
+    fd: -1.8,
     mx: "10%",
     my: "40%",
-    ms: 0.5,
+    ms: 0.52,
     art: <NotebookDoodle className="ai-doodle" />,
   },
   {
-    key: "pencil-mid-bl",
-    x: "16%",
-    y: "90%",
-    w: 66,
+    key: "pencil-orbit-bl",
+    x: "15%",
+    y: "91%",
+    w: 68,
     r: 24,
-    o: 0.92,
-    d: 0.22,
-    motion: "ai-float--tilt",
-    fd: -0.5,
+    o: 0.94,
+    d: 0.18,
+    motion: "ai-orbit--tilt",
+    fd: -0.6,
     hideOnMobile: true,
     art: <PencilDoodle className="ai-doodle" />,
   },
   {
-    key: "pencil-mid-tr",
-    x: "84%",
-    y: "26%",
-    w: 66,
+    key: "pencil-orbit-tr",
+    x: "85%",
+    y: "25%",
+    w: 68,
     r: -22,
-    o: 0.92,
-    d: 0.2,
-    motion: "ai-float--tilt",
-    fd: -3.5,
-    mx: "86%",
+    o: 0.94,
+    d: 0.16,
+    motion: "ai-orbit--tilt",
+    fd: -3,
+    mx: "87%",
     my: "42%",
-    ms: 0.5,
+    ms: 0.52,
     art: <PencilDoodle className="ai-doodle" />,
   },
   {
-    key: "bulb-mid-left",
+    key: "bulb-orbit-left",
     x: "20%",
-    y: "62%",
-    w: 66,
+    y: "63%",
+    w: 68,
     r: -8,
-    o: 0.88,
-    d: 0.34,
-    motion: "ai-float--bulb",
-    fd: -2.5,
-    mx: "82%",
+    o: 0.9,
+    d: 0.3,
+    motion: "ai-orbit--bulb",
+    fd: -2,
+    mx: "83%",
     my: "64%",
-    ms: 0.5,
+    ms: 0.52,
     art: <BulbDoodle className="ai-doodle" />,
   },
   {
-    key: "atom-mid-right",
-    x: "78%",
+    key: "atom-orbit-right",
+    x: "79%",
     y: "58%",
-    w: 60,
-    o: 0.58,
-    d: 0.44,
-    motion: "ai-float--twinkle",
+    w: 62,
+    o: 0.6,
+    d: 0.4,
+    motion: "ai-orbit--twinkle",
     fd: -1,
-    mx: "72%",
+    mx: "73%",
     my: "30%",
-    ms: 0.55,
+    ms: 0.58,
     art: <AtomDoodle className="ai-doodle" />,
   },
 
-  // Arrière-plan : petits motifs translucides
+  // Arrière-plan : motifs translucides
   {
-    key: "pi-far-top",
+    key: "pi-bg-top",
     x: "40%",
     y: "7%",
-    w: 48,
-    o: 0.6,
-    d: 0.52,
-    motion: "ai-float--twinkle",
-    fd: -2,
+    w: 50,
+    o: 0.62,
+    d: 0.48,
+    motion: "ai-orbit--twinkle",
+    fd: -1.8,
     mx: "30%",
     my: "80%",
-    ms: 0.6,
+    ms: 0.62,
     art: <MathSymbolDoodle symbol="pi" className="ai-doodle" />,
   },
   {
-    key: "star-far-tl",
-    x: "28%",
+    key: "star-bg-tl",
+    x: "27%",
     y: "36%",
-    w: 32,
-    o: 0.6,
-    d: 0.58,
-    motion: "ai-float--twinkle",
-    fd: -0.5,
-    mx: "32%",
+    w: 34,
+    o: 0.62,
+    d: 0.54,
+    motion: "ai-orbit--twinkle",
+    fd: -0.4,
+    mx: "31%",
     my: "24%",
-    ms: 0.7,
+    ms: 0.72,
     art: <SketchDoodle kind="star" className="ai-doodle" />,
   },
   {
-    key: "star-far-br",
-    x: "74%",
-    y: "64%",
-    w: 30,
-    o: 0.55,
-    d: 0.64,
-    motion: "ai-float--twinkle",
-    fd: -3,
+    key: "star-bg-br",
+    x: "75%",
+    y: "65%",
+    w: 32,
+    o: 0.58,
+    d: 0.6,
+    motion: "ai-orbit--twinkle",
+    fd: -2.8,
     hideOnMobile: true,
     art: <SketchDoodle kind="star" className="ai-doodle" />,
   },
   {
-    key: "squiggle-far-left",
-    x: "12%",
+    key: "squiggle-bg-left",
+    x: "11%",
     y: "55%",
-    w: 50,
-    o: 0.45,
-    d: 0.68,
-    motion: "ai-float--drift",
-    fd: -14,
-    mx: "8%",
+    w: 52,
+    o: 0.48,
+    d: 0.64,
+    motion: "ai-orbit--drift",
+    fd: -13,
+    mx: "7%",
     my: "28%",
-    ms: 0.55,
+    ms: 0.58,
     art: <SketchDoodle kind="squiggle" className="ai-doodle" />,
   },
 ];
 
+/** Mots du titre pour l'apparition séquentielle. */
+const TITLE_WORDS = ["Bienvenue", "sur", "Classora", "IA"];
+
 export function AISplash({ onDone }: Props) {
   const [visible, setVisible] = useState(true);
+  const [revealed, setRevealed] = useState(false);
 
   // Teinte le chrome mobile en lime pendant le splash.
   useLayoutEffect(() => {
@@ -284,7 +291,14 @@ export function AISplash({ onDone }: Props) {
     return () => window.clearTimeout(t);
   }, [onDone]);
 
-  const handleClick = () => {
+  // Apparition séquentielle des mots du titre après le montage.
+  useEffect(() => {
+    if (!visible) return;
+    const t = window.setTimeout(() => setRevealed(true), CENTER_STAGGER);
+    return () => window.clearTimeout(t);
+  }, [visible]);
+
+  const handleClose = () => {
     setVisible(false);
     window.setTimeout(onDone, 500);
   };
@@ -304,20 +318,24 @@ export function AISplash({ onDone }: Props) {
       role="status"
       aria-live="polite"
       aria-label="Chargement de Classora IA"
-      onClick={handleClick}
+      onClick={handleClose}
       onKeyDown={handleKeyDown}
       tabIndex={0}
+      data-revealed={revealed ? "true" : "false"}
     >
       <span className="sr-only">Chargement de Classora IA…</span>
 
-      {/* Fond vert lime avec auras de profondeur */}
+      {/* Fond : dégradés concentriques + cercles décoratifs animés */}
       <div className="ai-backdrop" aria-hidden="true">
+        <span className="ai-ring ai-ring--1" />
+        <span className="ai-ring ai-ring--2" />
+        <span className="ai-ring ai-ring--3" />
         <span className="ai-aura ai-aura--a" />
         <span className="ai-aura ai-aura--b" />
         <span className="ai-texture" />
       </div>
 
-      {/* Icônes de l'interface en couronne autour du centre */}
+      {/* Icônes de l'interface en orbite autour du centre */}
       {PLACEMENTS.map((item) => (
         <div
           key={item.key}
@@ -344,9 +362,10 @@ export function AISplash({ onDone }: Props) {
         </div>
       ))}
 
-      {/* Centre : logo, mascotte et texte d'accueil */}
+      {/* Centre : logo, mascotte, texte et invitation */}
       <div className="ai-stage">
-        <div className="ai-logo">
+        <div className="ai-logo-stage">
+          <span className="ai-logo-glow" aria-hidden="true" />
           <img
             src="/images/classora-ia.webp"
             alt="Classora IA"
@@ -355,6 +374,7 @@ export function AISplash({ onDone }: Props) {
         </div>
 
         <div className="ai-mascot-stage" aria-hidden="true">
+          <span className="ai-mascot-glow" aria-hidden="true" />
           <img
             src="/images/classora-ai-mascot.png"
             alt="Mascotte Classora IA"
@@ -363,15 +383,32 @@ export function AISplash({ onDone }: Props) {
         </div>
 
         <div className="ai-text">
-          <h2 className="ai-title">Bienvenue sur <span className="ai-title-em">Classora IA</span></h2>
+          <h2 className="ai-title">
+            {TITLE_WORDS.map((word, i) => (
+              <span
+                key={i}
+                className={`ai-title-word ${revealed ? "in" : ""}`}
+                style={{ transitionDelay: `${i * 120}ms` }}
+              >
+                {word}
+              </span>
+            ))}
+          </h2>
           <p className="ai-subtitle">
-            Votre assistant intelligent pour l'école. Posez vos questions,
+            Votre assistant intelligent pour l’école. Posez vos questions,
             obtenez des réponses et gagnez du temps.
           </p>
         </div>
 
-        <p className="ai-hint" onClick={handleClick} onKeyDown={handleKeyDown} tabIndex={0} role="button" aria-label="Poursuivre vers Classora IA">
-          Touchez pour continuer
+        <p
+          className="ai-hint"
+          onClick={handleClose}
+          onKeyDown={handleKeyDown}
+          tabIndex={0}
+          role="button"
+          aria-label="Poursuivre vers Classora IA"
+        >
+          Entrez dans Classora IA
         </p>
       </div>
     </div>
