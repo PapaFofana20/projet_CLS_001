@@ -97,12 +97,12 @@ function SidebarContent({ user, pending, expanded, onNavigate, onLogoClick }: { 
   const sections = Array.from(new Set(items.map((i) => i.section)));
 
   return (
-    <div className="flex h-full flex-col text-ink">
+    <div className="flex h-full flex-col text-white">
       <div className={cn("flex h-[68px] shrink-0 items-center", expanded ? "px-6" : "justify-center px-4")}>
         {expanded ? (
           <Logo dark to="/" />
         ) : (
-          <button type="button" onClick={onLogoClick} aria-label={onLogoClick ? "Déplier le menu" : "Classora, retour à l'accueil"} className="grid size-11 place-items-center rounded-xl transition-colors hover:bg-white/20">
+          <button type="button" onClick={onLogoClick} aria-label={onLogoClick ? "Déplier le menu" : "Classora, retour à l'accueil"} className="grid size-11 place-items-center rounded-xl transition-colors hover:bg-white/10">
             <LogoMark className="h-9 w-9" />
           </button>
         )}
@@ -113,9 +113,9 @@ function SidebarContent({ user, pending, expanded, onNavigate, onLogoClick }: { 
           <div key={section} className="mb-3">
             <div className={cn("mb-2 flex items-center", expanded ? "px-3" : "justify-center")}>
               {expanded ? (
-                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-forest/60">{section}</span>
+                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/50">{section}</span>
               ) : (
-                <span aria-hidden="true" className="h-px w-8 bg-neutral-200" />
+                <span aria-hidden="true" className="h-px w-8 bg-white/15" />
               )}
             </div>
             <ul className="space-y-1">
@@ -169,7 +169,7 @@ export function Sidebar({ user, drawerOpen, onClose }: Props) {
         onBlurCapture={sidebar.handlers.onBlurCapture}
         style={{ width: expanded ? SIDEBAR_EXPANDED : SIDEBAR_COLLAPSED }}
         className={cn(
-          "sidebar-col no-print sticky top-3 hidden h-[calc(100svh-24px)] shrink-0 self-start overflow-hidden rounded-3xl bg-lime-pale shadow-card lg:m-3 lg:block",
+          "sidebar-col no-print sticky top-3 hidden h-[calc(100svh-24px)] shrink-0 self-start overflow-hidden rounded-3xl bg-forest shadow-card lg:m-3 lg:block",
           sidebar.animating && "will-change-width",
         )}
       >
@@ -184,9 +184,9 @@ export function Sidebar({ user, drawerOpen, onClose }: Props) {
               aria-modal="true"
               aria-label="Menu"
               tabIndex={-1}
-              className="absolute inset-y-0 left-0 w-[19rem] max-w-[88vw] overflow-hidden rounded-r-3xl bg-lime-pale pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-soft focus:outline-none drawer-enter"
+              className="absolute inset-y-0 left-0 w-[19rem] max-w-[88vw] overflow-hidden rounded-r-3xl bg-forest pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-soft focus:outline-none drawer-enter"
             >
-              <button type="button" onClick={onClose} aria-label="Fermer le menu" className="absolute right-3 top-[max(1rem,env(safe-area-inset-top))] z-10 grid size-11 place-items-center rounded-full bg-neutral-200 text-ink">
+              <button type="button" onClick={onClose} aria-label="Fermer le menu" className="absolute right-3 top-[max(1rem,env(safe-area-inset-top))] z-10 grid size-11 place-items-center rounded-full bg-white/10 text-white">
                 <Icon name="close" />
               </button>
             <SidebarContent user={active} pending={pending.data ?? 0} expanded onNavigate={onClose} />
