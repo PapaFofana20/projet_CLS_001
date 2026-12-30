@@ -348,27 +348,30 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
 
         {hero ? (
           <div className="rounded-3xl border border-forest/15 bg-white p-4 shadow-card transition focus-within:border-forest/40 sm:p-5">
-            <label htmlFor="classora-ai-input" className="sr-only">Votre première requête à Classora IA</label>
-            <textarea
-              id="classora-ai-input"
-              ref={ref}
-              rows={2}
-              value={value}
-              disabled={disabled}
-              maxLength={MAX_CHARS + 200}
-              onChange={(e) => { setValue(e.target.value); }}
-              onKeyDown={onKeyDown}
-              placeholder={transcribing ? "Transcription en cours…" : listening ? "Parlez votre requête…" : "Comment puis-je vous aider aujourd'hui ?"}
-              className={cn(
-                "wa-input w-full min-h-[84px] max-h-[220px] resize-none bg-transparent px-1 pt-1 text-[17px] leading-relaxed text-ink placeholder:text-neutral-400 focus:outline-none",
-                disabled && "opacity-60",
+            <div className="relative">
+              <label htmlFor="classora-ai-input" className="sr-only">Votre première requête à Classora IA</label>
+              <textarea
+                id="classora-ai-input"
+                ref={ref}
+                rows={2}
+                value={value}
+                disabled={disabled}
+                maxLength={MAX_CHARS + 200}
+                onChange={(e) => { setValue(e.target.value); }}
+                onKeyDown={onKeyDown}
+                placeholder={transcribing ? "Transcription en cours…" : listening ? "Parlez votre requête…" : "Comment puis-je vous aider aujourd'hui ?"}
+                className={cn(
+                  "wa-input w-full min-h-[84px] max-h-[220px] resize-none bg-transparent px-1 pt-1 text-[17px] leading-relaxed text-ink placeholder:text-neutral-400 focus:outline-none",
+                  disabled && "opacity-60",
+                  listening && "pointer-events-none text-transparent caret-transparent placeholder:text-transparent",
+                )}
+              />
+              {listening && (
+                <div className="pointer-events-none absolute inset-0 flex items-center px-1">
+                  <VoiceWaveform levels={audioLevels} active className="h-14" />
+                </div>
               )}
-            />
-            {listening && (
-              <div className="mt-2 h-10 w-full">
-                <VoiceWaveform levels={audioLevels} active />
-              </div>
-            )}
+            </div>
             <div className="mt-2 flex items-center justify-between gap-2">
               <div className="flex items-center gap-0.5">
                 {emojiButton}
@@ -385,27 +388,30 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
             <div className="relative flex min-h-[46px] flex-1 items-end gap-0.5 rounded-2xl border border-neutral-200 bg-mist px-1.5 py-1 shadow-[0_1px_2px_rgba(15,61,30,0.06)]">
               {emojiButton}
               {paperclipButton}
-              <label htmlFor="classora-ai-input" className="sr-only">Votre message à Classora IA</label>
-              <textarea
-                id="classora-ai-input"
-                ref={ref}
-                rows={1}
-                value={value}
-                disabled={disabled}
-                maxLength={MAX_CHARS + 200}
-                onChange={(e) => { setValue(e.target.value); }}
-                onKeyDown={onKeyDown}
-                placeholder={transcribing ? "Transcription en cours…" : listening ? "Parlez votre requête…" : "Message"}
-                className={cn(
-                  "wa-input min-h-[34px] max-h-[150px] w-full flex-1 resize-none self-center bg-transparent px-1 py-1.5 text-[15px] leading-[1.4] text-ink placeholder:text-neutral-400 focus:outline-none",
-                  disabled && "opacity-60",
+              <div className="relative min-w-0 flex-1 self-center">
+                <label htmlFor="classora-ai-input" className="sr-only">Votre message à Classora IA</label>
+                <textarea
+                  id="classora-ai-input"
+                  ref={ref}
+                  rows={1}
+                  value={value}
+                  disabled={disabled}
+                  maxLength={MAX_CHARS + 200}
+                  onChange={(e) => { setValue(e.target.value); }}
+                  onKeyDown={onKeyDown}
+                  placeholder={transcribing ? "Transcription en cours…" : listening ? "Parlez votre requête…" : "Message"}
+                  className={cn(
+                    "wa-input min-h-[34px] max-h-[150px] w-full resize-none bg-transparent px-1 py-1.5 text-[15px] leading-[1.4] text-ink placeholder:text-neutral-400 focus:outline-none",
+                    disabled && "opacity-60",
+                    listening && "pointer-events-none text-transparent caret-transparent placeholder:text-transparent",
+                  )}
+                />
+                {listening && (
+                  <div className="pointer-events-none absolute inset-0 flex items-center">
+                    <VoiceWaveform levels={audioLevels} active className="h-7" />
+                  </div>
                 )}
-              />
-              {listening && (
-                <div className="mt-1 h-10 w-full">
-                  <VoiceWaveform levels={audioLevels} active />
-                </div>
-              )}
+              </div>
               {micButton}
             </div>
             {actionButton}
