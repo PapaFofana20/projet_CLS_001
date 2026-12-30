@@ -1,168 +1,187 @@
-/**
- * Client Groq officiel (groq-sdk) — unique point de contact avec le fournisseur.
- *
- * Règles :
- * - la clé ne quitte jamais ce module ni les variables d'environnement serveur ;
- * - aucun message d'erreur brut du fournisseur n'est renvoyé au client ;
- * - pas de réponse fictive si Groq est indisponible (fail-closed) ;
- * - l'annulation côté client propage un AbortSignal jusqu'au SDK.
- */
+// Fournisseur CrowLLM — API compatible OpenAI.
+// Modèles NVIDIA Nemotron gratuits disponibles sur CrowLLM.
 
-import Groq, { APIConnectionTimeoutError, APIUserAbortError, AuthenticationError, RateLimitError, toFile } from "groq-sdk";
-import { AI_CONFIG, isAiConfigured } from "./aiConfig.js";
-import { logError } from "../http.js";
+import OpenAI from "openai";
+import { AiProviderError, AiUnavailableError, AiAbortedError, AiAuthenticationError, AiRateLimitError, AiModelNotFoundError, AiTimeoutError, ChatCompletionResult } from "./baseProvider.js";
 
-export class AiUnavailableError extends Error {
-  constructor(message = "Classora AI est momentanément indisponible. Réessayez dans un instant.") {
-    super(message);
-    this.name = "AiUnavailableError";
-    this.status = 503;
-  }
-}
+const CROWLLM_MODELS = Object.freeze({
+  // Modèle rapide principal - Nemotron 3.5 Lightning 30B A3B
+  default: "nemotron-3.5-lightning-30b-a3b:free",
+  // Modèle de raisonnement avancé - Nemotron 3 Ultra 550B A55B
+  reasoning: "nemotron-3-ultra-550b-a55b:free",
+  // Modèle vision - Nemotron 3.5 Super VL 120B A12B
+  vision: "nemotron-3.5-super-vl-120b-a12b:free",
+  // Modèle léger - Nemotron 3.5 Bolt E4B
+  light: "nemotron-3.5-bolt-e4b:free",
+});
 
-export class AiAbortedError extends Error {
-  constructor() {
-    super("Génération interrompue.");
-    this.name = "AiAbortedError";
-  }
-}
-
-let client = null;
-
-function getClient() {
-  if (!isAiConfigured()) throw new AiUnavailableError("Classora AI n'est pas configuré côté serveur.");
-  if (!client) {
-    client = new Groq({
-      apiKey: AI_CONFIG.apiKey,
-      timeout: AI_CONFIG.requestTimeoutMs,
+export class CrowllmProvider {
+  constructor(config) {
+    const mergedConfig = {
+      name: "crowllm",
+      baseUrl: "https://crowllm.com/v1",
+      defaultModel: CROWLLM_MODELS.default,
+      reasoningModel: CROWLLM_MODELS.reasoning,
+      visionModel: CROWLLM_MODELS.vision,
+      lightModel: CROWLLM_MODELS.light,
+      temperature: 0.5,
+      topP: 0.95,
+      maxTokens: 2048,
+      requestTimeoutMs: 45000,
       maxRetries: 1,
-      dangerouslyAllowBrowser: false,
-    });
-  }
-  return client;
-}
-
-/** Traduit une erreur Groq en message sûr pour l'utilisateur, sans fuite de secret.
- * Le message détaillé (type, code et message du fournisseur) reste consigné
- * côté serveur dans les logs — jamais transmis au client. */
-function toSafeError(error) {
-  if (error instanceof AiAbortedError || error instanceof APIUserAbortError) return new AiAbortedError();
-  if (error instanceof AuthenticationError) {
-    logError("ai:groq", new Error("Authentification Groq refusée (vérifier GROQ_API_KEY)"));
-    return new AiUnavailableError("Classora AI n'est pas configuré correctement côté serveur.");
-  }
-  if (error instanceof RateLimitError) {
-    return new AiUnavailableError("Le fournisseur IA est temporairement saturé. Réessayez dans quelques instants.");
-  }
-  if (error instanceof APIConnectionTimeoutError) {
-    return new AiUnavailableError("Classora AI met trop de temps à répondre. Réessayez.");
-  }
-  const status = error?.status ?? "?";
-  const detail = error?.error?.code ?? error?.error?.type ?? "";
-  const detailMsg =
-    typeof error?.error?.message === "string" ? error.error.message : error?.message ?? String(error ?? "");
-  // Diagnostic côté serveur uniquement : le fournisseur ne fuit jamais la clé dans ses erreurs.
-  logError("ai:groq", new Error(`${error?.constructor?.name ?? "Erreur"} (status=${status}${detail ? ` code=${detail}` : ""}) : ${detailMsg}`));
-  if (status === 404) {
-    return new AiUnavailableError("Le modèle IA configuré n'est pas disponible. Vérifiez GROQ_MODEL sur le serveur.");
-  }
-  if (status === 400) {
-    return new AiUnavailableError("La requête IA a été refusée par le fournisseur. Vérifiez la configuration du modèle.");
-  }
-  return new AiUnavailableError();
-}
-
-/**
- * Transcription audio (Whisper) pour la dictée vocale du chat.
- * Utilisée en repli quand la reconnaissance vocale du navigateur est
- * indisponible ou échoue : l'audio n'est jamais conservé après l'appel.
- * @returns {Promise<string>} texte transcrit (français forcé par l'appelant)
- */
-export async function transcribeAudio({ buffer, filename, mimeType }) {
-  try {
-    const file = await toFile(buffer, filename, { type: mimeType });
-    const result = await getClient().audio.transcriptions.create({
-      file,
-      model: "whisper-large-v3-turbo",
-      language: "fr",
-      response_format: "json",
-    });
-    return typeof result?.text === "string" ? result.text.trim() : "";
-  } catch (error) {
-    if (error instanceof AiUnavailableError) throw error;
-    throw toSafeError(error);
-  }
-}
-
-/**
- * Diffusion d'une complétion Groq.
- * @param {object} params
- * @param {Array} params.messages - messages au format Chat Completions
- * @param {Array} [params.tools] - définitions d'outils (function calling)
- * @param {AbortSignal} [params.signal] - annulation client / timeout serveur
- * @param {(event: object) => void} [params.onDelta] - texte progressif
- * @returns {Promise<{content: string, toolCalls: Array, finishReason: string|null}>}
- */
-export async function streamChatCompletion({ messages, tools, signal, onDelta, model }) {
-  let stream;
-  try {
-    stream = await getClient().chat.completions.create(
-      {
-        model: model || AI_CONFIG.model,
-        messages,
-        ...(tools?.length ? { tools, tool_choice: "auto" } : {}),
-        temperature: AI_CONFIG.temperature,
-        top_p: AI_CONFIG.topP,
-        max_completion_tokens: AI_CONFIG.maxTokens,
-        ...((model || AI_CONFIG.model).includes("gpt-oss")
-          ? { reasoning_effort: AI_CONFIG.reasoningEffort, include_reasoning: false }
-          : {}),
-        stream: true,
-        stream_options: { include_usage: false },
-      },
-      { signal, maxRetries: 1 },
-    );
-  } catch (error) {
-    if (error instanceof AiUnavailableError) throw error; // configuration absente : message explicite
-    throw toSafeError(error);
+      ...config,
+    };
+    // Appel au constructeur de base (simplifié - adapter selon baseProvider.js existant)
+    this.config = mergedConfig;
+    this.name = "crowllm";
   }
 
-  let content = "";
-  const toolCallsByIndex = new Map();
-  let finishReason = null;
-
-  try {
-    for await (const chunk of stream) {
-      if (signal?.aborted) throw new AiAbortedError();
-      const choice = chunk?.choices?.[0];
-      if (!choice) continue;
-      const delta = choice.delta ?? {};
-
-      // Les modèles gpt-oss émettent aussi un champ `reasoning` : volontairement
-      // ignoré (jamais transmis au client ni persisted).
-      if (typeof delta.content === "string" && delta.content) {
-        content += delta.content;
-        onDelta?.(delta.content);
-      }
-      for (const call of delta.tool_calls ?? []) {
-        const index = call.index ?? 0;
-        const acc = toolCallsByIndex.get(index) ?? { id: "", type: "function", function: { name: "", arguments: "" } };
-        if (call.id) acc.id += call.id;
-        if (call.function?.name) acc.function.name += call.function.name;
-        if (call.function?.arguments) acc.function.arguments += call.function.arguments;
-        toolCallsByIndex.set(index, acc);
-      }
-      if (choice.finish_reason) finishReason = choice.finish_reason;
+  getClient() {
+    if (!this.config.apiKey) {
+      throw new AiUnavailableError("Clé API CrowLLM non configurée.", this.name);
     }
-  } catch (error) {
-    throw toSafeError(error);
+    if (!this.client) {
+      this.client = new OpenAI({
+        apiKey: this.config.apiKey,
+        baseURL: this.config.baseUrl,
+        timeout: this.config.requestTimeoutMs,
+        maxRetries: this.config.maxRetries,
+        dangerouslyAllowBrowser: false,
+      });
+    }
+    return this.client;
   }
 
-  return {
-    content,
-    toolCalls: Array.from(toolCallsByIndex.entries())
-      .sort((a, b) => a[0] - b[0])
-      .map(([, call]) => call),
-    finishReason,
-  };
+  async streamChatCompletion({ messages, tools, signal, onDelta, model }) {
+    const client = this.getClient();
+    const targetModel = model || this.config.defaultModel;
+
+    let stream;
+    try {
+      stream = await client.chat.completions.create(
+        {
+          model: targetModel,
+          messages,
+          ...(tools?.length ? { tools, tool_choice: "auto" } : {}),
+          temperature: this.config.temperature,
+          top_p: this.config.topP,
+          max_completion_tokens: this.config.maxTokens,
+          stream: true,
+          stream_options: { include_usage: false },
+        },
+        { signal, maxRetries: this.config.maxRetries }
+      );
+    } catch (error) {
+      throw this.toProviderError(error);
+    }
+
+    let content = "";
+    const toolCallsByIndex = new Map();
+    let finishReason = null;
+
+    try {
+      for await (const chunk of stream) {
+        if (signal?.aborted) throw new AiAbortedError();
+        const choice = chunk?.choices?.[0];
+        if (!choice) continue;
+        const delta = choice.delta ?? {};
+
+        if (typeof delta.content === "string" && delta.content) {
+          content += delta.content;
+          onDelta?.(delta.content);
+        }
+        for (const call of delta.tool_calls ?? []) {
+          const index = call.index ?? 0;
+          const acc = toolCallsByIndex.get(index) ?? { id: "", type: "function", function: { name: "", arguments: "" } };
+          if (call.id) acc.id += call.id;
+          if (call.function?.name) acc.function.name += call.function.name;
+          if (call.function?.arguments) acc.function.arguments += call.function.arguments;
+          toolCallsByIndex.set(index, acc);
+        }
+        if (choice.finish_reason) finishReason = choice.finish_reason;
+      }
+    } catch (error) {
+      if (error instanceof AiAbortedError) throw error;
+      throw this.toProviderError(error);
+    }
+
+    return new ChatCompletionResult(
+      content,
+      Array.from(toolCallsByIndex.entries())
+        .sort((a, b) => a[0] - b[0])
+        .map(([, call]) => call),
+      finishReason
+    );
+  }
+
+  async transcribeAudio({ buffer, filename, mimeType }) {
+    const client = this.getClient();
+    try {
+      const file = new File([buffer], filename, { type: mimeType });
+      const result = await client.audio.transcriptions.create({
+        file,
+        model: "whisper-large-v3-turbo",
+        language: "fr",
+        response_format: "json",
+      });
+      return typeof result?.text === "string" ? result.text.trim() : "";
+    } catch (error) {
+      throw this.toProviderError(error);
+    }
+  }
+
+  toProviderError(error) {
+    // Erreurs OpenAI SDK
+    if (error?.name === "APIConnectionTimeoutError" || error?.code === "ETIMEDOUT" || error?.message?.includes("timeout")) {
+      return new AiTimeoutError("CrowLLM met trop de temps à répondre.", this.name);
+    }
+    if (error?.name === "APIUserAbortError" || error?.code === "ECONNABORTED") {
+      return new AiAbortedError();
+    }
+    if (error?.status === 401 || error?.name === "AuthenticationError" || error?.code === "invalid_api_key") {
+      return new AiAuthenticationError("Authentification CrowLLM refusée (vérifier CROWLLM_API_KEY).", this.name);
+    }
+    if (error?.status === 429 || error?.name === "RateLimitError" || error?.code === "rate_limit_exceeded") {
+      return new AiRateLimitError("CrowLLM temporairement saturé.", this.name);
+    }
+    if (error?.status === 404 || error?.code === "model_not_found") {
+      return new AiModelNotFoundError("Modèle CrowLLM non disponible.", this.name);
+    }
+    if (error?.status >= 500 && error?.status <= 504) {
+      return new AiUnavailableError("CrowLLM indisponible (erreur serveur).", this.name);
+    }
+    if (error?.status === 400) {
+      return new AiProviderError("Requête invalide pour CrowLLM.", { status: 400, code: "BAD_REQUEST", retryable: false, provider: this.name });
+    }
+
+    const status = error?.status ?? "?";
+    const detail = error?.error?.code ?? error?.code ?? "";
+    // Sanitize error message: don't log full error which might contain request fragments
+    const detailMsg = error?.error?.message ?? error?.message ?? String(error ?? "");
+    const sanitizedMsg = detailMsg.slice(0, 200); // Truncate to avoid log flooding
+
+    // Log côté serveur uniquement (message tronqué, sans données sensibles)
+    console.error(`[ai:crowllm] ${error?.constructor?.name ?? "Erreur"} (status=${status}${detail ? ` code=${detail}` : ""}) : ${sanitizedMsg}`);
+
+    return new AiUnavailableError("CrowLLM momentanément indisponible.", this.name);
+  }
+}
+
+/**
+ * Fabrique pour créer une instance CrowLLM
+ */
+export function createCrowllmProvider(envConfig = {}) {
+  return new CrowllmProvider({
+    apiKey: envConfig.CROWLLM_API_KEY,
+    baseUrl: envConfig.CROWLLM_BASE_URL,
+    defaultModel: envConfig.CROWLLM_MODEL_DEFAULT,
+    reasoningModel: envConfig.CROWLLM_MODEL_REASONING,
+    visionModel: envConfig.CROWLLM_MODEL_VISION,
+    lightModel: envConfig.CROWLLM_MODEL_LIGHT,
+    temperature: envConfig.AI_TEMPERATURE,
+    topP: envConfig.AI_TOP_P,
+    maxTokens: envConfig.AI_MAX_TOKENS,
+    requestTimeoutMs: envConfig.AI_TIMEOUT_MS,
+    maxRetries: envConfig.AI_MAX_RETRIES,
+  });
 }
