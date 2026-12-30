@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Container } from "@/components/layout/Container";
 import { ArrowButton } from "@/components/ui/ArrowButton";
+import { useSplashDone } from "@/context/SplashContext";
 import { cn } from "@/utils/cn";
 
 import { heroSlides } from "@/data/landing";
@@ -26,13 +27,17 @@ export function Hero() {
   // Index unique : il pilote à la fois l'image visible, le titre et l'indicateur.
   // Le modulo garantit une boucle infinie, sans jamais s'arrêter.
   const [active, setActive] = useState(0);
+  // Sur l'accueil, le splash recouvre le héros : on attend qu'il disparaisse
+  // pour démarrer la rotation, sinon la première diapositive défile cachée.
+  const splashDone = useSplashDone();
 
   useEffect(() => {
+    if (!splashDone) return;
     const id = window.setTimeout(() => {
       setActive((current) => (current + 1) % heroSlides.length);
     }, SLIDE_DURATION);
     return () => window.clearTimeout(id);
-  }, [active]);
+  }, [active, splashDone]);
 
   // Toutes les images ont leur source dès le départ : aucune ne peut manquer
   // au moment où son titre s'affiche. Préchauffage du cache en arrière-plan

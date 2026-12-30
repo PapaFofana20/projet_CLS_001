@@ -1,7 +1,9 @@
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Footer } from "./Footer";
 import { Navbar } from "./Navbar";
 import { SplashScreen } from "@/components/SplashScreen";
+import { SplashDoneContext } from "@/context/SplashContext";
 import { SuspenseOutlet } from "@/components/ui/PageSuspense";
 
 /**
@@ -19,20 +21,28 @@ export function PublicLayout({ hideHeaderFooter }: { hideHeaderFooter?: boolean 
   const isHome = pathname === "/";
   const shouldHide = hideHeaderFooter || pathname === "/maintenance";
 
+  // Le carrousel du héros ne démarre qu'une fois le splash de l'accueil terminé.
+  const [splashDone, setSplashDone] = useState(!isHome);
+  useEffect(() => {
+    setSplashDone(!isHome);
+  }, [isHome]);
+
   return (
     // `relative` : ancre la sentinelle de la navbar sur le haut de page.
     // `flow-root` : la marge du hero ne remonte plus sur <body> (décalage au chargement).
     // `overflow-x-clip` : aucun défilement horizontal, sans conteneur de défilement.
     <div className="page-bg relative min-h-svh flow-root overflow-x-clip bg-white">
-      {isHome && <SplashScreen forceShow />}
-      {!shouldHide && <Navbar />}
-      {/* Pas de key={pathname} : il remontait toute la page à chaque clic
-          (perte d'état, skeletons et refetch systématiques). Le défilement
-          en haut de page est déjà géré par ScrollToTop dans App.tsx. */}
-      <main>
-        <SuspenseOutlet />
-      </main>
-      {!shouldHide && <Footer />}
+      <SplashDoneContext.Provider value={splashDone}>
+        {isHome && <SplashScreen forceShow onDone={() => setSplashDone(true)} />}
+        {!shouldHide && <Navbar />}
+        {/* Pas de key={pathname} : il remontait toute la page à chaque clic
+            (perte d'état, skeletons et refetch systématiques). Le défilement
+            en haut de page est déjà géré par ScrollToTop dans App.tsx. */}
+        <main>
+          <SuspenseOutlet />
+        </main>
+        {!shouldHide && <Footer />}
+      </SplashDoneContext.Provider>
     </div>
   );
 }

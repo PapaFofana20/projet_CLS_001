@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./SplashScreen.css";
 import {
   AtomDoodle,
@@ -37,6 +37,8 @@ interface SplashScreenProps {
   holdDuration?: number;
   /** Durée du fondu de sortie (ms). */
   exitDuration?: number;
+  /** Appelé quand le splash a terminé son animation de sortie (ou n'est pas affiché). */
+  onDone?: () => void;
 }
 
 /** Durées par défaut : ~4,8 s, dont un fondu de sortie lent et progressif (1,8 s). */
@@ -673,11 +675,17 @@ export function SplashScreen({
   enterDuration = DEFAULT_ENTER_DURATION,
   holdDuration = DEFAULT_HOLD_DURATION,
   exitDuration = DEFAULT_EXIT_DURATION,
+  onDone,
 }: SplashScreenProps) {
   // Initialisation paresseuse : si le splash a déjà été vu, il n'est jamais
   // rendu, même une frame (l'ancien useEffect laissait apparaître un flash).
   const [visible, setVisible] = useState(() => forceShow || !hasSeenSplash(storageKey));
   const [phase, setPhase] = useState<"enter" | "hold" | "exit">("enter");
+
+  // Ref pour ne jamais redémarrer les minuteurs si le parent repasse une
+  // nouvelle fonction à chaque rendu.
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
 
   const totalDuration = enterDuration + holdDuration + exitDuration;
 
@@ -737,6 +745,12 @@ export function SplashScreen({
       document.body.style.paddingRight = bodyPaddingRight;
     };
   }, [visible, forceShow, storageKey, enterDuration, holdDuration, totalDuration]);
+
+  // Signale la fin du splash au parent : après l'animation de sortie, ou
+  // immédiatement s'il n'est pas affiché (déjà vu sans forceShow).
+  useEffect(() => {
+    if (!visible) onDoneRef.current?.();
+  }, [visible]);
 
   if (!visible) return null;
 
