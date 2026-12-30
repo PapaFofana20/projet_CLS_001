@@ -42,7 +42,7 @@ export const heroSlides: HeroSlide[] = [
     src: hero1Img,
     alt: "Tout ce qu'il faut pour piloter votre école",
     title: "Gérez votre école avec sérénité, du CI à la Terminale.",
-    highlights: ["sérénité", "Terminale"],
+    highlights: ["sérénité"],
   },
   {
     src: hero2Img,
