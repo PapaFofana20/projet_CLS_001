@@ -2,7 +2,7 @@
 // Rail / liste des discussions + en-tête + zone de messages + compositeur.
 // Toute la logique métier (API, historique, streaming, rôles) reste dans useClassoraAI.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useClassoraAI } from "../hooks/useClassoraAI";
 import { AISidebar } from "./AISidebar";
 import { AIHeader } from "./AIHeader";
@@ -12,56 +12,17 @@ import { useNavigate } from "react-router-dom";
 import { useTheme } from "@/context/ThemeContext";
 import { useCurrentUser } from "@/context/AuthContext";
 
-/** Retire la syntaxe Markdown pour une lecture vocale naturelle. */
-function speechText(markdown: string): string {
-  return markdown
-    .replace(/```[\s\S]*?```/g, " bloc de code ")
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/^\s{0,3}#{1,4}\s+/gm, "")
-    .replace(/^\s*>\s?/gm, "")
-    .replace(/^\s*[-*]\s+/gm, "")
-    .replace(/^\s*\d+[.)]\s+/gm, "")
-    .replace(/[*_`~]+/g, "")
-    .replace(/\|/g, ", ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 1500);
-}
-
 export function AIWorkspace() {
   const ai = useClassoraAI();
   const navigate = useNavigate();
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
   const user = useCurrentUser();
   const [collapsed, setCollapsed] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [speakOn, setSpeakOn] = useState(false);
-  const lastSpokenRef = useRef<string | null>(null);
 
   const userName = `${user.firstName} ${user.lastName}`.trim();
-
-  // Lecture vocale des réponses terminées (Web Speech API), si activée.
-  useEffect(() => {
-    if (!speakOn) {
-      window.speechSynthesis?.cancel();
-      return;
-    }
-    if (ai.streaming) return;
-    const last = [...ai.messages].reverse().find((m) => m.role === "assistant" && m.content);
-    if (!last || lastSpokenRef.current === last.id || !("speechSynthesis" in window)) return;
-    lastSpokenRef.current = last.id;
-    const utterance = new SpeechSynthesisUtterance(speechText(last.content));
-    utterance.lang = "fr-FR";
-    const french = window.speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("fr"));
-    if (french) utterance.voice = french;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
-  }, [ai.messages, ai.streaming, speakOn]);
-
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
   const closeSearch = () => {
     setSearchOpen(false);
@@ -104,10 +65,6 @@ export function AIWorkspace() {
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onCloseSearch={closeSearch}
-          speakOn={speakOn}
-          onToggleSpeak={() => setSpeakOn((v) => !v)}
-          isDark={theme === "dark"}
-          onToggleTheme={toggleTheme}
         />
 
         <AIChat

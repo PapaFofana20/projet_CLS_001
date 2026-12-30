@@ -1,9 +1,9 @@
 // En-tête de conversation : avatar et nom Classora IA, retour au tableau de
-// bord sur mobile, accès aux discussions, recherche et menu d'actions.
+// bord sur mobile, accès aux discussions et recherche.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { cn } from "@/utils/cn";
-import { BackIcon, ChatIcon, CloseIcon, MoreIcon, NewChatIcon, SearchIcon, SpeakerIcon } from "./waIcons";
+import { BackIcon, ChatIcon, CloseIcon, NewChatIcon, SearchIcon } from "./waIcons";
 
 interface Props {
   onBack: () => void;
@@ -14,39 +14,16 @@ interface Props {
   searchQuery: string;
   onSearchChange: (value: string) => void;
   onCloseSearch: () => void;
-  speakOn: boolean;
-  onToggleSpeak: () => void;
-  isDark: boolean;
-  onToggleTheme: () => void;
 }
 
 export function AIHeader({
-  onBack, onMenu, onNew, searchOpen, onSearchOpen, searchQuery, onSearchChange,
-  onCloseSearch, speakOn, onToggleSpeak, isDark, onToggleTheme,
+  onBack, onMenu, onNew, searchOpen, onSearchOpen, searchQuery, onSearchChange, onCloseSearch,
 }: Props) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (searchOpen) searchRef.current?.focus();
   }, [searchOpen]);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onDown = (e: MouseEvent) => {
-      if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [menuOpen]);
 
   return (
     <header className="shrink-0 border-b border-neutral-200 bg-white pt-[env(safe-area-inset-top)] md:pt-0">
@@ -93,52 +70,6 @@ export function AIHeader({
           >
             <NewChatIcon />
           </button>
-
-          <div ref={menuRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-label="Plus d'options"
-              aria-expanded={menuOpen}
-              title="Menu"
-              className="grid size-9 place-items-center rounded-full transition hover:bg-lime-soft hover:text-forest"
-            >
-              <MoreIcon />
-            </button>
-            {menuOpen && (
-              <div role="menu" className="popover-enter absolute right-0 top-11 z-30 w-64 overflow-hidden rounded-xl bg-white py-1.5 shadow-soft ring-1 ring-forest/10">
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => { onNew(); setMenuOpen(false); }}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] text-ink hover:bg-lime-pale"
-                >
-                  <NewChatIcon className="size-4 text-neutral-500" />
-                  Nouvelle conversation
-                </button>
-                <button
-                  type="button"
-                  role="menuitemcheckbox"
-                  aria-checked={speakOn}
-                  onClick={() => { onToggleSpeak(); setMenuOpen(false); }}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] text-ink hover:bg-lime-pale"
-                >
-                  <SpeakerIcon className={cn("size-4", speakOn ? "text-forest" : "text-neutral-500")} />
-                  <span className="flex-1">Lire les réponses à voix haute</span>
-                  {speakOn && <span className="text-[12px] font-semibold text-forest">Activé</span>}
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => { onToggleTheme(); setMenuOpen(false); }}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] text-ink hover:bg-lime-pale"
-                >
-                  <span aria-hidden="true" className="grid size-4 place-items-center text-[14px]">{isDark ? "☀" : "☾"}</span>
-                  {isDark ? "Thème clair" : "Thème sombre"}
-                </button>
-              </div>
-            )}
-          </div>
         </div>
       </div>
 
