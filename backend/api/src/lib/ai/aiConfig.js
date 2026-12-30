@@ -1,5 +1,5 @@
-// Configuration centralisée de Classora IA avec support uniques fournisseur CrowLLM.
-// Modèles NVIDIA Nemotron gratuits disponibles sur CrowLLM.
+// Configuration centralisée de Classora IA avec un seul fournisseur : CrowLLM.
+// Modèles NVIDIA Nemotron gratuits disponibles sur https://crowllm.com.
 
 /** Modèles NVIDIA Nemotron par défaut sur CrowLLM */
 export const DEFAULT_CROWLLM_MODELS = Object.freeze({
@@ -29,8 +29,8 @@ export const PRIMARY_PROVIDER_CONFIG = Object.freeze({
 export const AI_CONFIG = Object.freeze({
   /** Fournisseur principal */
   primaryProvider: PRIMARY_PROVIDER_CONFIG.name,
-  /** Fallback activé (désactivé par défaut, car on n'utilise qu'un seul fournisseur) */
-  fallbackEnabled: AI_FALLBACK_ENABLED !== "false",
+  /** Fallback activé (désactivé par défaut car un seul fournisseur) */
+  fallbackEnabled: false,
   /** Pièces jointes par message, tailles maximales */
   attachments: Object.freeze({
     maxFiles: 4,
@@ -61,28 +61,26 @@ export const AI_CONFIG = Object.freeze({
   allowedRoles: Object.freeze(["directeur", "professeur", "instituteur", "eleve"]),
   /** Configuration fallback */
   fallback: Object.freeze({
-    enabled: AI_FALLBACK_ENABLED !== "false",
+    enabled: false,
     maxAttemptsPerProvider: 1,
     fallbackMessage: "Classora IA rencontre momentanément une forte demande. Veuillez réessayer dans quelques instants.",
   }),
 });
-
-/** Vrai si au moins un fournisseur est configuré */
-export function isAiConfigured() {
-  return Boolean(PRIMARY_PROVIDER_CONFIG.apiKey);
-}
 
 /** Vrai si le fournisseur principal est configuré */
 export function isPrimaryConfigured() {
   return Boolean(PRIMARY_PROVIDER_CONFIG.apiKey);
 }
 
+/** Vrai si au moins un fournisseur est configuré (pour compatibilité ascendante) */
+export function isAiConfigured() {
+  return Boolean(PRIMARY_PROVIDER_CONFIG.apiKey);
+}
+
 /** Obtient la configuration d'un fournisseur par nom */
 export function getProviderConfig(name) {
-  switch (name) {
-    case "crowllm":
-      return PRIMARY_PROVIDER_CONFIG;
-    default:
-      return null;
+  if (name === "crowllm") {
+    return PRIMARY_PROVIDER_CONFIG;
   }
+  return null;
 }
