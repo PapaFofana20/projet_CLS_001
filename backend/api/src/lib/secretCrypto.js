@@ -1,23 +1,21 @@
-/**
- * Chiffrement au repos des secrets TOTP admin (AES-256-GCM).
- *
- * La clé TOTP_ENCRYPTION_KEY est OBLIGATOIRE : le serveur ne démarre pas
- * sans elle. Isoler la clé de chiffrement de SUPABASE_SERVICE_ROLE_KEY
- * garantit que la compromission de la clé de service n'expose pas les secrets
- * TOTP en repos.
- *
- * Format : "enc:v1:<iv_b64>:<tag_b64>:<cipher_b64>".
- *
- * Rotation : changer TOTP_ENCRYPTION_KEY rend les secrets existants
- * illisibles (déchiffrement en échec) — migrer les valeurs avec l'ancienne
- * clé avant de la remplacer en production.
- *
- * Compatibilité : une valeur sans le préfixe "enc:v1:" est traitée comme un
- * secret historique en clair (migration progressive) et renvoyée telle quelle.
- * Cette compatibilité est fournie pour les anciens dépôts qui n'avaient pas
- * encore TOTP_ENCRYPTION_KEY ; elle doit être supprimée une fois la migration
- * effectuée.
- */
+// Chiffrement au repos des secrets TOTP admin (AES-256-GCM).
+
+// La clé TOTP_ENCRYPTION_KEY est OBLIGATOIRE : le serveur ne démarre pas
+// sans elle. Isoler la clé de chiffrement de SUPABASE_SERVICE_ROLE_KEY
+// garantit que la compromission de la clé de service n'expose pas les secrets
+// TOTP en repos.
+
+// Format : "enc:v1:<iv_b64>:<tag_b64>:<cipher_b64>".
+
+// Rotation : changer TOTP_ENCRYPTION_KEY rend les secrets existants
+// illisibles (déchiffrement en échec) — migrer les valeurs avec l'ancienne
+// clé avant de la remplacer en production.
+
+// Compatibilité : une valeur sans le préfixe "enc:v1:" est traitée comme un
+// secret historique en clair (migration progressive) et renvoyée telle telle.
+// Cette compatibilité est fournie pour les anciens dépôts qui n'avaient pas
+// encore TOTP_ENCRYPTION_KEY ; elle doit être supprimée une fois la migration
+// effectuée.
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { TOTP_ENCRYPTION_KEY } from "../config.js";
 
@@ -28,14 +26,14 @@ function deriveKey() {
   if (!TOTP_ENCRYPTION_KEY) {
     throw new Error(
       "Configuration serveur incomplète : TOTP_ENCRYPTION_KEY est requis. " +
-      "Définissez-le dans les environnements du serveur (Render > Environment) ".
+      "Définissez-le dans les environnements du serveur (Render > Environment) " +
       "sans quoi le serveur refusera de démarrer."
     );
   }
   return createHash("sha256").update(TOTP_ENCRYPTION_KEY).digest();
 }
 
-/** Chiffre un secret TOTP. Retourne la valeur à stocker en base. */
+// Chiffre un secret TOTP. Retourne la valeur à stocker en base.
 export function encryptTOTPSecret(plain) {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", deriveKey(), iv);
@@ -44,7 +42,7 @@ export function encryptTOTPSecret(plain) {
   return `${PREFIX}${iv.toString("base64")}:${tag.toString("base64")}:${ciphertext.toString("base64")}`;
 }
 
-/** Déchiffre un secret TOTP stocké. Les secrets historiques en clair sont retournés tels quels. */
+// Déchiffre un secret TOTP stocké. Les secrets historiques en clair sont retournés tels quels.
 export function decryptTOTPSecret(stored) {
   if (stored == null) return null;
   if (typeof stored !== "string" || !stored.startsWith(PREFIX)) return stored;
