@@ -9,12 +9,14 @@ export function Footer() {
   return (
     <footer>
       <Container className="pb-footer-bottom">
-        <div className="rounded-3xl bg-forest p-8 text-white sm:p-12">
+        <div className="rounded-3xl bg-forest px-6 py-8 text-white sm:p-12">
           <div className="grid gap-10 lg:grid-cols-[1.4fr_2fr]">
           <div>
             <Logo dark className="h-10" />
           </div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
+          {/* En mobile, colonne droite (Entreprise / Légal) décalée vers la droite
+              pour équilibrer visuellement les deux colonnes. */}
+          <div className="grid grid-cols-[1.2fr_1fr] gap-x-5 gap-y-10 sm:grid-cols-2 sm:gap-x-4 xl:grid-cols-4">
             {footerColumns.map((col) => (
               <div key={col.title}>
                 <h3 className="mb-4 text-[13px] font-bold uppercase tracking-[0.14em] text-lime sm:text-xs">{col.title}</h3>

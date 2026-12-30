@@ -46,7 +46,7 @@ export const heroSlides: HeroSlide[] = [
   },
   {
     src: hero2Img,
-    alt: "Deux enseignants souriants devant un ordinateur portable dans une salle de classe",
+    alt: "Trois membres d'une équipe éducative souriants devant un ordinateur portable affichant un emploi du temps",
     title: "Une école mieux organisée, un avenir mieux préparé.",
     highlights: ["organisée", "préparé"],
   },
@@ -64,7 +64,7 @@ export const heroSlides: HeroSlide[] = [
   },
   {
     src: hero5Img,
-    alt: "L'équipe Classora serre la main d'un directeur d'école",
+    alt: "Trois membres de l'équipe Classora en polo vert dans une salle de classe",
     title: "Comprenez les résultats. Anticipez les progrès.",
     highlights: ["résultats", "progrès"],
   },
