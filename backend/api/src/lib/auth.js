@@ -70,7 +70,6 @@ export async function revokeUserSessions(svc, userId, maxRetries = 3) {
   }
   console.warn("[revoke-sessions]", lastError?.message ?? lastError);
   try { notifyAlert?.("revoke_sessions_failed", lastError?.message ?? String(lastError)); } catch {}
-  if (throwOnFailure) throw lastError;
 }
 
 /** Profil de l'appelant (JWT vérifié + ligne profiles). Entrée : svc, req. Sortie : profil normalisé ou null. */

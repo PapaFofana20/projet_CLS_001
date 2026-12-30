@@ -511,7 +511,14 @@ export function updateProfile(
     }
     if (Object.keys(payload).length) {
       const { error } = await supabase.from("profiles").update(payload).eq("id", actor.id);
-      if (error) throw new Error(/duplicate/i.test(error.message) ? "Un compte existe déjà avec cet e-mail." : error.message);
+      if (error) {
+        // Compensation : l'e-mail Auth a déjà été modifié — le rétablir pour
+        // éviter une divergence Auth / profiles en cas d'échec du profil.
+        if (payload.email !== undefined) {
+          await supabase.auth.updateUser({ email: actor.email });
+        }
+        throw new Error(/duplicate/i.test(error.message) ? "Un compte existe déjà avec cet e-mail." : error.message);
+      }
     }
     await hydrate("users");
     const account = db.users.find((u) => u.id === actor.id);

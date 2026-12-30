@@ -132,9 +132,16 @@ app.get("/healthz", (_req, res) => {
 });
 
 // Agrégats de monitoring (uniquement des compteurs, aucune donnée personnelle).
-// Endpoint séparé pour ne pas modifier le contrat de /healthz.
-app.get("/metrics", (_req, res) => {
-  res.json({ ok: true, service: "scolia-api", ...metricsSnapshot() });
+// Protégé par METRICS_TOKEN en production ; absent en production → 404.
+app.get("/metrics", (req, res) => {
+  const token = process.env.METRICS_TOKEN ?? "";
+  if (process.env.NODE_ENV === "production" && !token) {
+    return res.status(404).json({ error: "Not found" });
+  }
+  if (token && req.headers.authorization !== `Bearer ${token}`) {
+    return res.status(404).json({ error: "Not found" });
+  }
+  return res.json({ ok: true, service: "scolia-api", ...metricsSnapshot() });
 });
 
 // Routes 1-à-1 avec les anciennes Edge Functions (contrat inchangé). Les

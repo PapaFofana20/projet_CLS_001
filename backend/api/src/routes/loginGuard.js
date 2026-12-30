@@ -107,6 +107,28 @@ export default route(async (req, res) => {
       }, 403);
     }
 
+    // École suspendue par l'administration : bloquer même si le profil est ACTIF.
+    const { data: school, error: schoolError } = await svc
+      .from("schools")
+      .select("suspended")
+      .eq("id", profile.school_id)
+      .maybeSingle();
+    if (schoolError) throw new Error("Impossible de vérifier le statut de l'établissement.");
+    if (school?.suspended === true) {
+      await audit(svc, {
+        schoolId: profile.school_id,
+        actorId: profile.id,
+        actorRole: profile.role,
+        action: "login_blocked_school_suspended",
+        entity: "schools",
+        entityId: profile.school_id,
+      });
+      return ok(res, {
+        status: "SUSPENDUE",
+        error: "Cet établissement est suspendu. Contactez le support Classora.",
+      }, 403);
+    }
+
     await audit(svc, {
       schoolId: profile.school_id,
       actorId: profile.id,

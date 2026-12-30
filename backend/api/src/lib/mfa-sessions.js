@@ -2,8 +2,8 @@
  * Sessions pré-authentifiées MFA (après mot de passe, avant validation TOTP).
  *
  * Le jeton est STATELESS : payload { agentId, exp, nonce } encodé en base64url
- * et signé en HMAC-SHA256 avec MFA_PREAUTH_SECRET (ou SERVICE_KEY dérivé en
- * SHA-256 pour compatibilité). Il survit à un redémarrage et reste valide
+ * et signé en HMAC-SHA256 avec MFA_PREAUTH_SECRET (variable dédiée
+ * obligatoire). Il survit à un redémarrage et reste valide
  * derrière plusieurs instances.
  *
  * Le anti-replay n'est PLUS une Map locale : le nonce est consommé
@@ -58,7 +58,7 @@ function readSession(token) {
 
 /** Crée une session pré-authentifiée pour un agent. Retourne le token signé. */
 export function createPreAuthSession(agentId) {
-  if (!SIGNING_KEY) throw new Error("Configuration serveur incomplète (MFA_PREAUTH_SECRET ou service_role).");
+  if (!SIGNING_KEY) throw new Error("Configuration serveur incomplète (MFA_PREAUTH_SECRET obligatoire).");
   if (typeof agentId !== "string" || !agentId) return "";
   const payload = {
     agentId,

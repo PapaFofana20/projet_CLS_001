@@ -684,6 +684,8 @@ create policy "absences_insert_surveillant" on public.absences
 delete from public.admin_mfa_sessions;
 drop index if exists idx_admin_mfa_sessions_agent_id;
 alter table public.admin_mfa_sessions
+  drop constraint if exists admin_mfa_sessions_agent_unique;
+alter table public.admin_mfa_sessions
   add constraint admin_mfa_sessions_agent_unique unique (agent_id);
 create index if not exists idx_admin_mfa_sessions_expires_at
   on public.admin_mfa_sessions(expires_at);

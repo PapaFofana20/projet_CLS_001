@@ -10,8 +10,10 @@ const TOOL_LABEL: Record<string, string> = {
   get_my_classes: "Classes autorisées",
   get_class_results: "Résultats de classe",
   get_my_absences: "Absences consolidées",
-  get_student_information: "Fiche élève anonymisée",
-  get_teacher_information: "Fiche enseignant anonymisée",
+  list_students: "Liste des élèves",
+  list_teachers: "Liste des enseignants",
+  get_student_information: "Fiche élève",
+  get_teacher_information: "Fiche enseignant",
   generate_lesson: "Préparation du cours",
   generate_quiz: "Préparation du questionnaire",
   generate_exercises: "Préparation des exercices",
@@ -20,7 +22,7 @@ const TOOL_LABEL: Record<string, string> = {
   generate_correction: "Préparation de la correction",
   calculate_class_average: "Moyenne de classe",
   analyze_class_performance: "Analyse des résultats",
-  analyze_student_progress: "Suivi anonymisé",
+  analyze_student_progress: "Suivi de l'élève",
   analyze_attendance: "Analyse des absences",
 };
 

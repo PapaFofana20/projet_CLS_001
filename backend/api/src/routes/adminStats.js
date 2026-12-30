@@ -28,11 +28,11 @@ export default route(async (req, res) => {
     // et les compteurs (actives, MRR, expirations) deviennent faux sans signal.
     const today = new Date().toISOString().slice(0, 10);
     const monthStart = `${today.slice(0, 7)}-01`;
-    const { data: schoolRows } = await svc.from("schools").select("id, registration_open").limit(5000);
+    const { data: schoolRows } = await svc.from("schools").select("id, registration_open, suspended").limit(5000);
     const { data: subRows } = await svc.from("subscriptions").select("school_id, plan_id, ends_at").limit(5000);
     const subEndsBySchool = new Map((subRows ?? []).map((r) => [r.school_id, r.ends_at]));
     const activeSchools = (schoolRows ?? []).filter(
-      (s) => s.registration_open && (subEndsBySchool.get(s.id) ?? "") >= today,
+      (s) => !s.suspended && s.registration_open && (subEndsBySchool.get(s.id) ?? "") >= today,
     ).length;
 
     // Abonnements et revenus réels : formules, échéances, encaissements du mois.
@@ -95,7 +95,7 @@ export default route(async (req, res) => {
       schools: {
         total: totalSchools ?? 0,
         active: activeSchools ?? 0,
-        suspended: (totalSchools ?? 0) - (activeSchools ?? 0),
+        suspended: (schoolRows ?? []).filter((s) => s.suspended === true).length,
       },
       people: {
         totalStudents: totalStudents ?? 0,

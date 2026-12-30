@@ -42,7 +42,9 @@ function getClient() {
   return client;
 }
 
-/** Traduit une erreur Groq en message sûr pour l'utilisateur, sans fuite de secret. */
+/** Traduit une erreur Groq en message sûr pour l'utilisateur, sans fuite de secret.
+ * Le message détaillé (type, code et message du fournisseur) reste consigné
+ * côté serveur dans les logs — jamais transmis au client. */
 function toSafeError(error) {
   if (error instanceof AiAbortedError || error instanceof APIUserAbortError) return new AiAbortedError();
   if (error instanceof AuthenticationError) {
@@ -55,8 +57,18 @@ function toSafeError(error) {
   if (error instanceof APIConnectionTimeoutError) {
     return new AiUnavailableError("Classora AI met trop de temps à répondre. Réessayez.");
   }
-  // Ne journaliser que la classe et le statut HTTP, jamais le corps brut.
-  logError("ai:groq", new Error(`${error?.constructor?.name ?? "Erreur"} (status=${error?.status ?? "?"})`));
+  const status = error?.status ?? "?";
+  const detail = error?.error?.code ?? error?.error?.type ?? "";
+  const detailMsg =
+    typeof error?.error?.message === "string" ? error.error.message : error?.message ?? String(error ?? "");
+  // Diagnostic côté serveur uniquement : le fournisseur ne fuit jamais la clé dans ses erreurs.
+  logError("ai:groq", new Error(`${error?.constructor?.name ?? "Erreur"} (status=${status}${detail ? ` code=${detail}` : ""}) : ${detailMsg}`));
+  if (status === 404) {
+    return new AiUnavailableError("Le modèle IA configuré n'est pas disponible. Vérifiez GROQ_MODEL sur le serveur.");
+  }
+  if (status === 400) {
+    return new AiUnavailableError("La requête IA a été refusée par le fournisseur. Vérifiez la configuration du modèle.");
+  }
   return new AiUnavailableError();
 }
 

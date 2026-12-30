@@ -182,7 +182,7 @@ async function listSubscriptions(svc, res, req) {
 
   const schoolQuery = svc
     .from("schools")
-    .select("id, name, matricule, city, registration_open, created_at")
+    .select("id, name, matricule, city, registration_open, suspended, created_at")
     .order("name")
     .limit(5000);
 
@@ -258,7 +258,7 @@ async function listSubscriptions(svc, res, req) {
       paidAt: sub?.paid_at ?? null,
       studentLimit: sub?.student_limit ?? null,
       status: statusValue,
-      registrationOpen: school.registration_open === true,
+      registrationOpen: school.suspended ? false : school.registration_open === true,
       expiringSoon: statusValue === "ACTIF" && daysLeft !== null && daysLeft <= 30,
     };
   });

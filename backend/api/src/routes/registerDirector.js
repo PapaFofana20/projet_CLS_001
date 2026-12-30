@@ -78,6 +78,7 @@ export default route(async (req, res) => {
     }
 
     // 2. Écritures transactionnelles côté SQL.
+    let data = null;
     try {
       const args = {
         p_user_id: created.user.id,
@@ -90,11 +91,12 @@ export default route(async (req, res) => {
         p_address: address,
         p_cycles: cycles,
       };
-      let { data, error } = await withTimeout(
+      let error;
+      ({ data, error } = await withTimeout(
         svc.rpc("finish_director_registration", { ...args, p_plan_id: plan }),
         15_000,
         "finish_director_registration"
-      );
+      ));
       // Compatibilité descendante : avant la migration 00032, la fonction
       // n'exposait que 9 arguments et PostgREST renvoyait PGRST202/PGRST203
       // (« function not found »), ce qui faisait échouer toute inscription en

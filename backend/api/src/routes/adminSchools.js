@@ -59,20 +59,18 @@ export default route(async (req, res) => {
 
       let query = svc
         .from("schools")
-        .select("id, name, matricule, city, address, phone, email, logo_url, cycles, registration_open, auto_approve_students, created_at", { count: "exact" });
+        .select("id, name, matricule, city, address, phone, email, logo_url, cycles, registration_open, suspended, auto_approve_students, created_at", { count: "exact" });
 
       if (search) {
         query = query.ilike("name", `%${search}%`);
       }
 
-      // Filtre par statut : `registration_open` est la valeur que l'action
-      // setStatus modifie et que le badge « Actif / Suspendu » du front lit.
-      // (L'ancien code passait un builder Supabase à `.in()`, ce qui produisait
-      // un filtre PostgREST invalide et cassait le filtre.)
+      // Filtre par statut : colonne `suspended` (statut administratif réel),
+      // indépendante de la simple fermeture des inscriptions par le directeur.
       if (status === "ACTIF") {
-        query = query.eq("registration_open", true);
+        query = query.eq("suspended", false);
       } else if (status === "SUSPENDUE") {
-        query = query.eq("registration_open", false);
+        query = query.eq("suspended", true);
       }
 
       const { data: schools, error, count } = await query
@@ -92,7 +90,7 @@ export default route(async (req, res) => {
           email: s.email,
           logoUrl: s.logo_url,
           cycles: s.cycles ?? [],
-          registrationOpen: s.registration_open,
+          registrationOpen: s.suspended ? false : s.registration_open,
           autoApproveStudents: s.auto_approve_students,
           createdAt: s.created_at,
         })),
@@ -184,13 +182,15 @@ export default route(async (req, res) => {
         return badRequest(res, "Statut invalide.");
       }
 
-      // Met à jour le statut via registration_open (suspendue = inscriptions closes + école désactivée).
-      // `.select("id")` + contrôle du résultat : sans retour, une UUID
-      // inexistante produisait « activé avec succès » (0 ligne modifiée n'est
-      // pas une erreur PostgREST).
+      // Statut administratif réel : `suspended` bloque les accès et les
+      // écritures côté RLS (voir migration 00062) ; le directeur ne peut pas
+      // modifier cette colonne (aucun grant par colonne).
       const { data: updated, error: updateError } = await svc
         .from("schools")
-        .update({ registration_open: newStatus === "ACTIF" })
+        .update({
+          suspended: newStatus !== "ACTIF",
+          registration_open: newStatus === "ACTIF",
+        })
         .eq("id", schoolId)
         .select("id")
         .maybeSingle();
@@ -436,7 +436,7 @@ async function schoolProfile(svc, res, schoolId) {
       email: school.email,
       logoUrl: school.logo_url,
       cycles: school.cycles ?? [],
-      registrationOpen: school.registration_open,
+      registrationOpen: school.suspended ? false : school.registration_open,
       autoApproveStudents: school.auto_approve_students,
       createdAt: school.created_at,
     },

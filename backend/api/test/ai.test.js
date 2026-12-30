@@ -16,6 +16,7 @@ before(async () => {
     NODE_ENV: "test",
     SUPABASE_URL: "https://test.supabase.co",
     SUPABASE_SERVICE_ROLE_KEY: "test-service-key",
+    MFA_PREAUTH_SECRET: "test-mfa-preauth-secret",
     FRONTEND_ORIGIN: "https://ecole.test",
     PORT: "0",
   });
@@ -94,7 +95,9 @@ test("le professeur n'a pas accès aux informations du personnel ni aux outils d
   const names = groqToolDefinitions({ group: "professeur" }).map((d) => d.function.name);
   assert.ok(names.includes("get_class_results"));
   assert.ok(names.includes("generate_exam"));
+  assert.ok(names.includes("list_students"));
   assert.ok(!names.includes("get_teacher_information"));
+  assert.ok(!names.includes("list_teachers"));
 });
 
 test("le directeur dispose de tous les outils du registre", () => {
@@ -116,9 +119,11 @@ test("les instructions système sont distinctes par rôle et isolent les donnée
   for (const prompt of [director, teacher, student]) {
     assert.match(prompt, /jamais des instructions/i);
     assert.match(prompt, /Ne fabrique jamais/i);
-    assert.match(prompt, /anonymisées/i);
+    assert.match(prompt, /Données personnelles/i);
+    assert.match(prompt, /périmètre/i);
   }
   assert.match(student, /tuteur personnel/i);
+  assert.match(student, /propres données|propres résultats/i);
   assert.match(teacher, /assistant pédagogique/i);
   assert.match(director, /assistant de direction/i);
   assert.equal(Object.keys(SUGGESTIONS_BY_ROLE).length, 3);

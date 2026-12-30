@@ -41,7 +41,11 @@ export function encryptTOTPSecret(plain) {
 export function decryptTOTPSecret(stored) {
   if (stored == null) return null;
   if (typeof stored !== "string" || !stored.startsWith(PREFIX)) return stored;
-  const [, ivB64, tagB64, cipherB64] = stored.split(":");
+  const parts = stored.slice(PREFIX.length).split(":");
+  if (parts.length !== 3 || parts.some((p) => !p)) {
+    throw new Error("Format de secret TOTP chiffré invalide.");
+  }
+  const [ivB64, tagB64, cipherB64] = parts;
   const decipher = createDecipheriv("aes-256-gcm", deriveKey(), Buffer.from(ivB64, "base64"));
   decipher.setAuthTag(Buffer.from(tagB64, "base64"));
   return Buffer.concat([decipher.update(Buffer.from(cipherB64, "base64")), decipher.final()]).toString("utf8");

@@ -68,6 +68,29 @@ export const TOOL_REGISTRY = Object.freeze([
     "consultation",
   ),
   defineTool(
+    "list_students",
+    "Liste les élèves du périmètre autorisé (établissement pour la direction, classes affectées pour un enseignant) avec nom, prénom, matricule, classe, date de naissance et coordonnées du parent. Filtrable par classe et paginé.",
+    {
+      classId: uuid("Identifiant technique d'une classe autorisée (facultatif)"),
+      limit: integer("Nombre maximum d'élèves à retourner", 1, 80),
+      offset: integer("Décalage de pagination", 0, 5000),
+    },
+    [],
+    STAFF,
+    "consultation",
+  ),
+  defineTool(
+    "list_teachers",
+    "Liste les enseignants de l'établissement (nom, prénom, type, spécialités, e-mail, téléphone, charge d'affectations).",
+    {
+      limit: integer("Nombre maximum d'enseignants à retourner", 1, 80),
+      offset: integer("Décalage de pagination", 0, 5000),
+    },
+    [],
+    ["directeur"],
+    "consultation",
+  ),
+  defineTool(
     "get_class_results",
     "Consulte les résultats agrégés et anonymisés d'une classe de l'établissement pour une période (moyennes par matière, moyenne de classe, effectif noté).",
     { classId: uuid("Identifiant technique de la classe"), period: enumOf("Période scolaire (S1, S2, T1, T2, T3)", PERIODS) },
@@ -85,15 +108,15 @@ export const TOOL_REGISTRY = Object.freeze([
   ),
   defineTool(
     "get_student_information",
-    "Consulte des informations techniques anonymisées sur un élève de l'établissement à partir de son matricule (aucun nom, prénom, date de naissance ou contact).",
-    { studentRef: str("Matricule technique de l'élève", { max: 24 }) },
+    "Consulte la fiche d'un élève du périmètre autorisé à partir de son matricule : nom, prénom, sexe, date de naissance, classe, année d'inscription et coordonnées du parent.",
+    { studentRef: str("Matricule de l'élève", { max: 24 }) },
     ["studentRef"],
     STAFF,
     "consultation",
   ),
   defineTool(
     "get_teacher_information",
-    "Consulte des informations techniques anonymisées sur un enseignant de l'établissement (spécialités et charge pédagogique, sans identité ni contact).",
+    "Consulte la fiche d'un enseignant de l'établissement : nom, prénom, type, spécialités, e-mail, téléphone et nombre d'affectations.",
     { teacherRef: uuid("Identifiant technique de l'enseignant") },
     ["teacherRef"],
     ["directeur"],
@@ -169,7 +192,7 @@ export const TOOL_REGISTRY = Object.freeze([
   ),
   defineTool(
     "analyze_student_progress",
-    "Analyse la progression anonymisée de l'élève connecté ou d'une référence technique autorisée, à partir des notes existantes.",
+    "Analyse la progression d'un élève du périmètre autorisé (direction : établissement ; enseignant : ses classes) ou de l'élève connecté, à partir des notes existantes.",
     { studentRef: str("Matricule technique (personnel uniquement)", { max: 24 }), period: enumOf("Période scolaire", PERIODS) },
     [],
     ALL,

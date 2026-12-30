@@ -494,9 +494,9 @@ async function handleCapabilities(ctx, req, res) {
 }
 
 export default async function aiRoute(req, res) {
-  const ctx = await resolveAiContext(req, res, { unauthorized, forbidden });
-  if (!ctx) return;
   try {
+    const ctx = await resolveAiContext(req, res, { unauthorized, forbidden });
+    if (!ctx) return;
     // app.all ne retire pas le préfixe de montage : req.path vaut "/api/ai/chat".
     const path = req.path.replace(/^\/api\/ai/, "").replace(/\/+$/, "") || "/";
     if (path === "/chat") return await handleChat(ctx, req, res);

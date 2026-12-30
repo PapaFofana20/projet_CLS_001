@@ -54,7 +54,7 @@ export default route(async (req, res) => {
       { data: stats, error: statsError },
       monthlyCounts,
     ] = await Promise.all([
-      svc.from("schools").select("id, name, city, cycles, created_at, registration_open").limit(5000),
+      svc.from("schools").select("id, name, city, cycles, created_at, registration_open, suspended").limit(5000),
       svc.from("subscriptions").select("school_id, plan_id, ends_at").limit(5000),
       svc.from("plans").select("id, name, monthly_price, price_per_student, on_quote").order("sort_order"),
       svc.from("students").select("*", { count: "exact", head: true }),
@@ -96,7 +96,7 @@ export default route(async (req, res) => {
     const planById = new Map((plans ?? []).map((p) => [p.id, p]));
     const activeSchools = allSchools.filter((s) => {
       const sub = subBySchool.get(s.id);
-      return s.registration_open === true && sub?.ends_at && sub.ends_at >= today;
+      return !s.suspended && s.registration_open === true && sub?.ends_at && sub.ends_at >= today;
     });
     const payingSchools = allSchools.filter((s) => {
       const sub = subBySchool.get(s.id);

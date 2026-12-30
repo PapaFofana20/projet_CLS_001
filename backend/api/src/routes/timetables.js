@@ -27,6 +27,17 @@ import { enforceRateLimit, RATE_LIMIT_RE } from "../lib/rateLimit.js";
 
 const DAYS = new Set(["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]);
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
+/** Convertit HH:MM ou HH:MM:SS en secondes (comparaison fiable, formats mixtes). */
+function timeToSeconds(t) {
+  const parts = String(t).split(":").map(Number);
+  return (parts[0] ?? 0) * 3600 + (parts[1] ?? 0) * 60 + (parts[2] ?? 0);
+}
+/** Année scolaire par défaut (rentrée en septembre/octobre). */
+function defaultSchoolYear() {
+  const now = new Date();
+  const start = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
+  return `${start}-${start + 1}`;
+}
 const YEAR_RE = /^20\d{2}-20\d{2}$/;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -125,7 +136,7 @@ export default route(async (req, res) => {
           school_id: caller.schoolId, // jamais du client
           class_id: classId,
           name: name ?? "Emploi du temps",
-          school_year: schoolYear ?? "2026-2027",
+          school_year: schoolYear ?? defaultSchoolYear(),
           status: "draft",
           created_by: caller.id,
         })
@@ -279,7 +290,7 @@ export default route(async (req, res) => {
     if (!TIME_RE.test(startTime) || !TIME_RE.test(endTime)) {
       return badRequest(res, "Format d'heure attendu : 08:00.");
     }
-    if (endTime <= startTime) {
+    if (timeToSeconds(endTime) <= timeToSeconds(startTime)) {
       return badRequest(res, "L'heure de fin doit être postérieure à l'heure de début.");
     }
 
@@ -391,7 +402,7 @@ export default route(async (req, res) => {
     if (!TIME_RE.test(startTime) || !TIME_RE.test(endTime)) {
       return badRequest(res, "Format d'heure attendu : 08:00.");
     }
-    if (endTime <= startTime) {
+    if (timeToSeconds(endTime) <= timeToSeconds(startTime)) {
       return badRequest(res, "L'heure de fin doit être postérieure à l'heure de début.");
     }
 

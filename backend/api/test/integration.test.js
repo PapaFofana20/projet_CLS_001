@@ -23,6 +23,7 @@ before(async () => {
     NODE_ENV: "test",
     SUPABASE_URL: "https://test.supabase.co",
     SUPABASE_SERVICE_ROLE_KEY: "test-service-key",
+    MFA_PREAUTH_SECRET: "test-mfa-preauth-secret",
     FRONTEND_ORIGIN: "https://ecole.test",
     PORT: "0",
   });

@@ -82,6 +82,7 @@ before(async () => {
     NODE_ENV: "test",
     SUPABASE_URL: "https://test.supabase.co",
     SUPABASE_SERVICE_ROLE_KEY: "test-service-key",
+    MFA_PREAUTH_SECRET: "test-mfa-preauth-secret",
     FRONTEND_ORIGIN: "https://ecole.test",
     GROQ_API_KEY: "test-groq-key",
     PORT: "0",
@@ -126,6 +127,7 @@ before(async () => {
     exports: {
       AiUnavailableError,
       AiAbortedError,
+      transcribeAudio: async () => "transcription de test",
       streamChatCompletion: async ({ messages, onDelta, signal }) => {
         if (signal?.aborted) throw new AiAbortedError();
         if (failGroq) throw new AiUnavailableError("Classora AI est momentanément indisponible. Réessayez dans un instant.");

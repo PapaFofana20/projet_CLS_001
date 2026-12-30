@@ -48,15 +48,27 @@ export default route(async (req, res) => {
     if (pwError) return badRequest(res, pwError);
 
     // Résolution de l'école : uuid fourni OU matricule public.
-    let resolvedSchool = null;
+    let schoolRow = null;
     if (schoolId) {
-      const { data } = await svc.from("schools").select("id").eq("id", schoolId).maybeSingle();
-      resolvedSchool = data?.id ?? null;
+      const { data } = await svc
+        .from("schools")
+        .select("id, registration_open, suspended")
+        .eq("id", schoolId)
+        .maybeSingle();
+      schoolRow = data ?? null;
     } else if (matricule) {
-      const { data } = await svc.from("schools").select("id").eq("matricule", matricule).maybeSingle();
-      resolvedSchool = data?.id ?? null;
+      const { data } = await svc
+        .from("schools")
+        .select("id, registration_open, suspended")
+        .eq("matricule", matricule)
+        .maybeSingle();
+      schoolRow = data ?? null;
     }
-    if (!resolvedSchool) return badRequest(res, "École introuvable.");
+    if (!schoolRow) return badRequest(res, "École introuvable.");
+    if (!schoolRow.registration_open || schoolRow.suspended) {
+      return badRequest(res, "Les inscriptions sont fermées dans cette école.");
+    }
+    const resolvedSchool = schoolRow.id;
 
     // Garde d'abonnement fail-closed (la RPC est aussi vérifiée côté SQL).
     const { data: writable, error: writableError } = await svc.rpc("school_is_writable", { p_school_id: resolvedSchool });

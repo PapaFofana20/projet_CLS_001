@@ -15,6 +15,13 @@ export const SUPABASE_URL = process.env.SUPABASE_URL ?? "";
 export const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 
 /**
+ * Clé anon publique (optionnelle côté serveur) : utilisée comme `apikey` par
+ * les clients PostgREST portant le JWT utilisateur (IA) afin de ne pas
+ * transporter la clé service_role dans une requête scopée. Fallback : SERVICE_KEY.
+ */
+export const ANON_KEY = process.env.SUPABASE_ANON_KEY ?? "";
+
+/**
  * Clé dédiée au chiffrement AES-256-GCM des secrets TOTP au repos.
  * Fallback sur SERVICE_KEY (dérivé en SHA-256) pour compatibilité avec les
  * déploiements existants. Rotation : changer cette valeur rend les secrets
@@ -25,7 +32,9 @@ export const TOTP_ENCRYPTION_KEY = process.env.TOTP_ENCRYPTION_KEY ?? "";
 
 /**
  * Secret HMAC signant les jetons de pré-authentification MFA (après mot de
- * passe, avant code TOTP). Fallback : SERVICE_KEY dérivé en SHA-256.
+ * passe, avant code TOTP). OBLIGATOIRE : le serveur refuse de démarrer s'il
+ * est absent (aucune dérivation depuis SERVICE_KEY, pour ne pas lier le second
+ * facteur à une clé de périmètre plus large). Le fournir aussi aux tests.
  */
 export const MFA_PREAUTH_SECRET = process.env.MFA_PREAUTH_SECRET ?? "";
 

@@ -7,12 +7,13 @@
  *   un accès direct non scopé du modèle ;
  * - les calculs réutilisent les RPC métier existantes (class_report_cards,
  *   grade_subject_average, weighted_average via les bulletins) ;
- * - aucune donnée nominative d'élève ou d'enseignant n'est retournée au modèle ;
+ * - les données nominatives sont retournées uniquement dans le périmètre RLS du rôle
+ *   (direction : établissement ; enseignant : classes affectées ; élève : lui-même) ;
  * - aucune écriture sur les tables scolaires n'est possible depuis ces outils.
  */
 
 import { createClient } from "@supabase/supabase-js";
-import { SERVICE_KEY, SUPABASE_URL } from "../../config.js";
+import { ANON_KEY, SERVICE_KEY, SUPABASE_URL } from "../../config.js";
 import { audit } from "../auth.js";
 import { logError } from "../http.js";
 import { canUseTool } from "./permissions.js";
@@ -20,8 +21,8 @@ import { validateToolArguments } from "./toolRegistry.js";
 import { ROLE_LABELS } from "./systemPrompts.js";
 
 const SENSITIVE_TOOLS = new Set([
-  "get_class_results", "get_my_absences", "get_student_information",
-  "get_teacher_information", "calculate_class_average",
+  "get_class_results", "get_my_absences", "list_students", "list_teachers",
+  "get_student_information", "get_teacher_information", "calculate_class_average",
   "analyze_class_performance", "analyze_student_progress", "analyze_attendance",
 ]);
 
@@ -33,7 +34,7 @@ const SENSITIVE_TOOLS = new Set([
  */
 function userScopedClient(req) {
   const jwt = (req.headers.authorization ?? "").replace(/^Bearer\s+/i, "");
-  return createClient(SUPABASE_URL, SERVICE_KEY, {
+  return createClient(SUPABASE_URL, ANON_KEY || SERVICE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { headers: { Authorization: `Bearer ${jwt}` } },
   });
@@ -46,13 +47,24 @@ async function currentPeriod(userClient, requested) {
   return ["S1", "S2", "T1", "T2", "T3"].includes(value) ? value : "S1";
 }
 
-async function authorizedClasses(userClient) {
+async function authorizedClasses(ctx, userClient) {
   const { data, error } = await userClient
     .from("class_rooms")
     .select("id, name, cycle, level_id, series, capacity")
     .order("name");
   if (error) throw new Error("Impossible de consulter les classes autorisées.");
-  return data ?? [];
+  const all = data ?? [];
+  if (ctx.group !== "professeur" || !ctx.teacherId) return all;
+  // Un enseignant ne voit que ses classes affectées ou dont il est titulaire.
+  const [{ data: assignments }, { data: headed }] = await Promise.all([
+    userClient.from("teaching_assignments").select("class_id").eq("teacher_id", ctx.teacherId),
+    userClient.from("class_rooms").select("id").eq("head_teacher_id", ctx.teacherId),
+  ]);
+  const allowed = new Set([
+    ...(assignments ?? []).map((a) => a.class_id),
+    ...(headed ?? []).map((c) => c.id),
+  ]);
+  return all.filter((c) => allowed.has(c.id));
 }
 
 async function authorizedSubjects(userClient) {
@@ -157,16 +169,23 @@ async function getScopedAbsences(userClient, ctx, args) {
   };
 }
 
-async function studentOwnCard(userClient, ctx, studentId, label) {
-  const { data: student } = await userClient.from("students").select("id, class_id, matricule").eq("id", studentId).maybeSingle();
+async function studentOwnCard(userClient, ctx, studentId, label, requestedPeriod, includeIdentity = false) {
+  const { data: student } = await userClient
+    .from("students")
+    .select("id, class_id, matricule, first_name, last_name")
+    .eq("id", studentId)
+    .maybeSingle();
   if (!student) return { error: "Aucun dossier d'élève rattaché à votre compte." };
-  const period = await currentPeriod(userClient);
+  const period = await currentPeriod(userClient, requestedPeriod);
   const { data, error } = await userClient.rpc("class_report_cards", { p_class_id: student.class_id, p_period: period });
   if (error) throw new Error("Résultats indisponibles pour votre dossier.");
   const card = (Array.isArray(data) ? data : []).find((c) => c.student?.id === student.id);
   if (!card) return { studentRef: label, period, available: false, note: "Aucun bulletin calculé pour cette période." };
   return {
     studentRef: label,
+    ...(includeIdentity
+      ? { studentName: `${student.first_name ?? ""} ${student.last_name ?? ""}`.trim() || label }
+      : {}),
     period,
     generalAverage: card.generalAverage ?? null,
     rank: card.rank ?? null,
@@ -211,19 +230,34 @@ export async function executeTool(ctx, req, tool, rawArguments) {
 }
 
 async function runTool(ctx, userClient, name, args) {
-  const classes = await authorizedClasses(userClient);
+  const classes = await authorizedClasses(ctx, userClient);
   const subjects = await authorizedSubjects(userClient);
   const classIds = new Set(classes.map((c) => c.id));
 
   switch (name) {
-    case "get_my_profile":
+    case "get_my_profile": {
+      const { data: me } = await userClient
+        .from("profiles")
+        .select("first_name, last_name, email, phone")
+        .eq("id", ctx.userId)
+        .maybeSingle();
       return {
         role: ROLE_LABELS[ctx.role] ?? ctx.role,
+        identity: me
+          ? {
+              firstName: me.first_name ?? "",
+              lastName: me.last_name ?? "",
+              fullName: `${me.first_name ?? ""} ${me.last_name ?? ""}`.trim(),
+              email: me.email ?? "",
+              phone: me.phone ?? "",
+            }
+          : null,
         schoolName: ctx.schoolName,
-        perimetre: ctx.group === "directeur" ? "Établissement (statistiques agrégées)" : ctx.group === "professeur" ? "Mes classes et matières affectées" : "Mon dossier personnel",
+        perimetre: ctx.group === "directeur" ? "Établissement (données autorisées par la RLS)" : ctx.group === "professeur" ? "Mes classes et mes élèves" : "Mon dossier personnel",
         actionsPermises: ["consultation autorisée", "génération de contenus pédagogiques non publiés"],
         actionsInterdites: ["modification des notes officielles", "données d'autres élèves ou établissements", "publication administrative"],
       };
+    }
 
     case "get_my_classes": {
       let visible = classes;
@@ -285,30 +319,138 @@ async function runTool(ctx, userClient, name, args) {
     case "get_student_information": {
       const { data: student } = await userClient
         .from("students")
-        .select("matricule, class_id, gender, enrolled_at")
+        .select("id, matricule, first_name, last_name, class_id, gender, birth_date, enrolled_at, parent_id")
         .eq("school_id", ctx.schoolId)
         .eq("matricule", args.studentRef)
         .maybeSingle();
-      if (!student) return { error: "Référence d'élève introuvable dans votre périmètre autorisé." };
+      if (!student) return { error: "Élève introuvable dans votre périmètre autorisé." };
       const cls = classes.find((c) => c.id === student.class_id);
+      let parent = null;
+      if (student.parent_id) {
+        const { data: p } = await userClient
+          .from("parents")
+          .select("first_name, last_name, phone, email, address")
+          .eq("id", student.parent_id)
+          .maybeSingle();
+        if (p) {
+          parent = {
+            firstName: p.first_name ?? "",
+            lastName: p.last_name ?? "",
+            fullName: `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim(),
+            phone: p.phone ?? "",
+            email: p.email ?? "",
+            address: p.address ?? "",
+          };
+        }
+      }
       return {
         studentRef: student.matricule,
+        firstName: student.first_name ?? "",
+        lastName: student.last_name ?? "",
+        fullName: `${student.first_name ?? ""} ${student.last_name ?? ""}`.trim(),
         className: cls?.name ?? null,
         cycle: cls?.cycle ?? null,
         gender: student.gender,
+        birthDate: student.birth_date ?? null,
         enrolledYear: student.enrolled_at ? String(student.enrolled_at).slice(0, 4) : null,
-        confidentialite: "Données techniques anonymisées : aucun nom, prénom, naissance ou contact.",
+        parent,
+      };
+    }
+
+    case "list_students": {
+      const limit = args.limit ?? 30;
+      const offset = args.offset ?? 0;
+      let query = userClient
+        .from("students")
+        .select("id, matricule, first_name, last_name, class_id, gender, birth_date, enrolled_at, parent_id", { count: "exact" })
+        .eq("school_id", ctx.schoolId)
+        .order("last_name", { ascending: true });
+      if (args.classId) {
+        if (!classIds.has(args.classId)) return { error: "Classe non autorisée pour votre profil." };
+        query = query.eq("class_id", args.classId);
+      }
+      const { data, error, count } = await query.range(offset, offset + limit - 1);
+      if (error) throw new Error("Liste des élèves indisponible.");
+      const rows = data ?? [];
+      const parentIds = Array.from(new Set(rows.map((r) => r.parent_id).filter(Boolean)));
+      const parentById = new Map();
+      if (parentIds.length) {
+        const { data: parents } = await userClient
+          .from("parents")
+          .select("id, first_name, last_name, phone, email")
+          .in("id", parentIds);
+        for (const p of parents ?? []) parentById.set(p.id, p);
+      }
+      const total = typeof count === "number" ? count : rows.length;
+      return {
+        total,
+        returned: rows.length,
+        truncated: total > rows.length,
+        students: rows.map((s) => {
+          const cls = classes.find((c) => c.id === s.class_id);
+          const p = s.parent_id ? parentById.get(s.parent_id) : null;
+          return {
+            matricule: s.matricule,
+            firstName: s.first_name ?? "",
+            lastName: s.last_name ?? "",
+            fullName: `${s.first_name ?? ""} ${s.last_name ?? ""}`.trim(),
+            className: cls?.name ?? null,
+            gender: s.gender,
+            birthDate: s.birth_date ?? null,
+            parent: p
+              ? {
+                  fullName: `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim(),
+                  phone: p.phone ?? "",
+                  email: p.email ?? "",
+                }
+              : null,
+          };
+        }),
+        note:
+          total > rows.length
+            ? "Liste paginée : réappelez l'outil avec offset pour obtenir la suite (ou filtrez par classe)."
+            : "Liste complète du périmètre autorisé.",
+      };
+    }
+
+    case "list_teachers": {
+      const limit = args.limit ?? 30;
+      const offset = args.offset ?? 0;
+      const { data, error, count } = await userClient
+        .from("teachers")
+        .select("id, kind, first_name, last_name, email, phone, specialties", { count: "exact" })
+        .eq("school_id", ctx.schoolId)
+        .order("last_name", { ascending: true })
+        .range(offset, offset + limit - 1);
+      if (error) throw new Error("Liste des enseignants indisponible.");
+      const rows = data ?? [];
+      const total = typeof count === "number" ? count : rows.length;
+      return {
+        total,
+        returned: rows.length,
+        truncated: total > rows.length,
+        teachers: rows.map((t) => ({
+          teacherRef: t.id,
+          firstName: t.first_name ?? "",
+          lastName: t.last_name ?? "",
+          fullName: `${t.first_name ?? ""} ${t.last_name ?? ""}`.trim(),
+          kind: t.kind,
+          email: t.email ?? "",
+          phone: t.phone ?? "",
+          specialties: t.specialties ?? [],
+        })),
+        note: total > rows.length ? "Liste paginée : réappelez l'outil avec offset pour la suite." : "Liste complète.",
       };
     }
 
     case "get_teacher_information": {
       const { data: teacher } = await userClient
         .from("teachers")
-        .select("id, kind, specialties")
+        .select("id, kind, first_name, last_name, email, phone, specialties")
         .eq("school_id", ctx.schoolId)
         .eq("id", args.teacherRef)
         .maybeSingle();
-      if (!teacher) return { error: "Référence d'enseignant introuvable dans votre établissement." };
+      if (!teacher) return { error: "Enseignant introuvable dans votre établissement." };
       const { count: assignments } = await userClient
         .from("teaching_assignments")
         .select("id", { count: "exact", head: true })
@@ -316,17 +458,21 @@ async function runTool(ctx, userClient, name, args) {
         .eq("teacher_id", teacher.id);
       return {
         teacherRef: teacher.id,
+        firstName: teacher.first_name ?? "",
+        lastName: teacher.last_name ?? "",
+        fullName: `${teacher.first_name ?? ""} ${teacher.last_name ?? ""}`.trim(),
         kind: teacher.kind,
+        email: teacher.email ?? "",
+        phone: teacher.phone ?? "",
         specialties: teacher.specialties ?? [],
         assignmentCount: assignments ?? 0,
-        confidentialite: "Données techniques anonymisées : aucun nom ni coordonnée.",
       };
     }
 
     case "analyze_student_progress": {
       if (ctx.group === "eleve") {
         if (args.studentRef) return { error: "Vous ne pouvez consulter que votre propre progression." };
-        return studentOwnCard(userClient, ctx, ctx.studentId, "Mon dossier");
+        return studentOwnCard(userClient, ctx, ctx.studentId, "Mon dossier", args.period, false);
       }
       if (!args.studentRef) return { error: "Indiquez le matricule technique de l'élève à analyser." };
       const { data: student } = await userClient
@@ -336,7 +482,7 @@ async function runTool(ctx, userClient, name, args) {
         .eq("matricule", args.studentRef)
         .maybeSingle();
       if (!student || !classIds.has(student.class_id)) return { error: "Référence d'élève introuvable dans votre périmètre autorisé." };
-      return studentOwnCard(userClient, ctx, student.id, student.matricule);
+      return studentOwnCard(userClient, ctx, student.id, student.matricule, args.period, true);
     }
 
     /* Outils pédagogiques : cadrage vérifié, rédaction par le modèle. */

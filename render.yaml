@@ -99,6 +99,10 @@ services:
         sync: false
       - key: MFA_PREAUTH_SECRET
         sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: METRICS_TOKEN
+        sync: false
       # Optionnels (aucun service externe tant qu'ils sont absents) :
       # - ALERT_WEBHOOK_URL : notification best-effort des erreurs 5xx ;
       # - UPSTASH_REDIS_REST_URL / TOKEN : cache des agrégats admin.

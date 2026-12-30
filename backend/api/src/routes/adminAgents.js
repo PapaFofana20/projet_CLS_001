@@ -155,7 +155,7 @@ export default route(async (req, res) => {
 
       const { data: target, error: targetError } = await svc
         .from("admin_agents")
-        .select("id, role, status, auth_user_id")
+        .select("id, role, status, auth_user_id, email")
         .eq("id", agentId)
         .maybeSingle();
       if (targetError || !target) {
@@ -244,8 +244,16 @@ export default route(async (req, res) => {
         });
         if (authEmailError) {
           logError("admin-agents:auth-email", authEmailError);
-          // On ne fait pas échouer l'opération : la RPC a réussi, seul Auth
-          // diverge. L'admin sera alerté via le journal d'audit.
+          // Compensation : rétablir l'ancien e-mail dans admin_agents pour
+          // éviter une divergence Auth / profil (l'agent ne pourrait plus se
+          // connecter avec l'adresse affichée).
+          const { error: rollbackError } = await svc.rpc("admin_update_agent", {
+            p_agent_id: agentId,
+            p_patch: { email: target.email },
+            p_downgrades: false,
+          });
+          if (rollbackError) logError("admin-agents:auth-email-rollback", rollbackError);
+          return serverError(res);
         }
       }
 

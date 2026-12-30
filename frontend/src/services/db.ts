@@ -465,7 +465,7 @@ const TABLES: Partial<Record<keyof Database, string>> = {
  */
 const COLUMNS: Partial<Record<string, string>> = {
   schools: "id, name, matricule, city, address, phone, email, logo_url, cycles, registration_open, auto_approve_students, created_at",
-  subscriptions: "id, school_id, plan_id, starts_at, ends_at, student_limit, amount_paid, payment_ref, method, paid_at, created_at",
+  subscriptions: "id, school_id, plan_id, starts_at, ends_at, student_limit, created_at",
   registration_requests: "id, school_id, user_id, role, first_name, last_name, email, phone, gender, birth_date, class_id, child_code, created_at, status, decided_at, reason",
   profiles: "id, school_id, email, first_name, last_name, phone, role, status, must_change_password, teacher_id, parent_id, student_id, created_at",
   teachers: "id, school_id, first_name, last_name, kind, email, phone, specialties",

@@ -1,6 +1,7 @@
 /**
- * Tests de l'exécuteur d'outils Classora AI : anonymisation, périmètre RLS
- * appliqué via le JWT de l'appelant, et refus d'accès inter-classe / inter-rôle.
+ * Tests de l'exécuteur d'outils Classora AI : accès nominatif pour le staff
+ * dans le périmètre RLS, confidentialité de l'élève, et refus inter-classe /
+ * inter-rôle.
  */
 
 import { test, before } from "node:test";
@@ -22,8 +23,14 @@ const CLASS_ROOMS = [
 const SUBJECTS = [{ id: SUB_MATH, name: "Mathématiques", cycles: ["secondaire"] }];
 const LEVELS = [{ id: "terminale", label: "Terminale", cycle: "secondaire" }];
 const STUDENTS = [
-  { id: "std-1", school_id: "ecole-a", matricule: "EC260001", class_id: CLASS_A, gender: "F", enrolled_at: "2026-09-01", first_name: "Amina", last_name: "DIALLO", birth_date: "2008-03-14" },
-  { id: "std-2", school_id: "ecole-a", matricule: "EC260002", class_id: CLASS_A, gender: "M", enrolled_at: "2026-09-01", first_name: "Moussa", last_name: "NDIAYE", birth_date: "2008-01-20" },
+  { id: "std-1", school_id: "ecole-a", matricule: "EC260001", class_id: CLASS_A, gender: "F", enrolled_at: "2026-09-01", first_name: "Amina", last_name: "DIALLO", birth_date: "2008-03-14", parent_id: "par-1" },
+  { id: "std-2", school_id: "ecole-a", matricule: "EC260002", class_id: CLASS_A, gender: "M", enrolled_at: "2026-09-01", first_name: "Moussa", last_name: "NDIAYE", birth_date: "2008-01-20", parent_id: "par-1" },
+];
+const PARENTS = [
+  { id: "par-1", school_id: "ecole-a", first_name: "Alioune", last_name: "DIALLO", phone: "+221770000001", email: "alioune@example.sn", address: "Dakar" },
+];
+const TEACHING_ASSIGNMENTS = [
+  { id: "ta-1", school_id: "ecole-a", teacher_id: TEACH_1, class_id: CLASS_A, subject_id: SUB_MATH },
 ];
 const TEACHERS = [{ id: TEACH_1, school_id: "ecole-a", kind: "professeur", specialties: ["Mathématiques"], first_name: "Jean", last_name: "DUPONT", email: "jean@ecole.sn", phone: "+221771234567" }];
 const REPORT_CARDS = [
@@ -49,11 +56,14 @@ const REPORT_CARDS = [
 function fakeSupabaseClient() {
   const table = (name) => {
     let filters = {};
+    let range = null;
     const source = () => ({
       class_rooms: CLASS_ROOMS,
       subjects: SUBJECTS,
       levels: LEVELS,
       students: STUDENTS,
+      parents: PARENTS,
+      teaching_assignments: TEACHING_ASSIGNMENTS,
       teachers: TEACHERS,
       school_settings: [{ current_period: "S1" }],
       report_metas: [{ school_id: "ecole-a", student_id: "std-1", period: "S1", absences: 2 }],
@@ -71,13 +81,25 @@ function fakeSupabaseClient() {
       }
       return true;
     };
-    const matching = () => source().filter((r) => visible(r) && Object.entries(filters).every(([k, v]) => r[k] === v));
+    const matches = (r) =>
+      Object.entries(filters).every(([k, v]) => {
+        if (v && typeof v === "object" && Array.isArray(v.__in)) return v.__in.includes(r[k]);
+        return r[k] === v;
+      });
+    const matching = () => source().filter((r) => visible(r) && matches(r));
     const q = {
       select: () => q,
       eq: (k, v) => { filters[k] = v; return q; },
+      in: (k, v) => { filters[k] = { __in: v }; return q; },
       order: () => q,
+      limit: (n) => { range = [0, n - 1]; return q; },
+      range: (from, to) => { range = [from, to]; return q; },
       maybeSingle: async () => ({ data: matching()[0] ?? null, error: null }),
-      then: async (resolve) => resolve({ data: matching(), error: null, count: matching().length }),
+      then: async (resolve) => {
+        const rows = matching();
+        const data = range ? rows.slice(range[0], range[1] + 1) : rows;
+        resolve({ data, error: null, count: rows.length });
+      },
     };
     return q;
   };
@@ -133,18 +155,55 @@ test("un professeur ne peut pas lire une classe hors de son affectation", async 
   assert.match(out.error, /non autorisée/);
 });
 
-test("get_student_information et get_teacher_information ne transmettent aucune donnée personnelle", async () => {
+test("get_student_information et get_teacher_information transmettent les données nominatives au staff", async () => {
   currentUser = { role: "directeur", teacherId: null, studentId: null, schoolId: "ecole-a" };
   const student = await executeTool(makeCtx(), req, tool("get_student_information"), { studentRef: "EC260001" });
   assert.equal(student.ok, true);
   assert.equal(student.data.studentRef, "EC260001");
-  const s = JSON.stringify(student.data);
-  assert.ok(!s.includes("Amina") && !s.includes("DIALLO") && !s.includes("2008-03-14"));
+  assert.equal(student.data.firstName, "Amina");
+  assert.equal(student.data.lastName, "DIALLO");
+  assert.equal(student.data.birthDate, "2008-03-14");
+  assert.equal(student.data.parent?.fullName, "Alioune DIALLO");
+  assert.equal(student.data.parent?.phone, "+221770000001");
 
   const teacher = await executeTool(makeCtx(), req, tool("get_teacher_information"), { teacherRef: TEACH_1 });
   assert.equal(teacher.ok, true);
-  const t = JSON.stringify(teacher.data);
-  assert.ok(!t.includes("Jean") && !t.includes("DUPONT") && !t.includes("jean@ecole.sn") && !t.includes("+221"));
+  assert.equal(teacher.data.fullName, "Jean DUPONT");
+  assert.equal(teacher.data.email, "jean@ecole.sn");
+  assert.equal(teacher.data.phone, "+221771234567");
+});
+
+test("list_students renvoie noms et coordonnées au directeur, et seulement ses classes à un professeur", async () => {
+  currentUser = { role: "directeur", teacherId: null, studentId: null, schoolId: "ecole-a" };
+  const director = await executeTool(makeCtx(), req, tool("list_students"), {});
+  assert.equal(director.ok, true);
+  assert.equal(director.data.total, 2);
+  assert.equal(director.data.students[0].fullName, "Amina DIALLO");
+  assert.equal(director.data.students[0].parent?.phone, "+221770000001");
+
+  currentUser = { role: "professeur", teacherId: TEACH_1, studentId: null, schoolId: "ecole-a" };
+  const teacher = await executeTool(makeCtx({ role: "professeur", group: "professeur", teacherId: TEACH_1 }), req, tool("list_students"), { classId: CLASS_A });
+  assert.equal(teacher.ok, true);
+  assert.equal(teacher.data.total, 2);
+  assert.equal(teacher.data.students[0].lastName, "DIALLO");
+
+  const otherClass = await executeTool(makeCtx({ role: "professeur", group: "professeur", teacherId: TEACH_1 }), req, tool("list_students"), { classId: CLASS_B });
+  assert.equal(otherClass.ok, false);
+  assert.match(otherClass.error, /non autorisée/);
+
+  const studentCtx = makeCtx({ role: "eleve", group: "eleve", studentId: "std-1" });
+  const forbidden = await executeTool(studentCtx, req, tool("list_students"), {});
+  assert.equal(forbidden.ok, false);
+  assert.match(forbidden.error, /autorisé/);
+});
+
+test("list_teachers renvoie la liste nominative au staff", async () => {
+  currentUser = { role: "directeur", teacherId: null, studentId: null, schoolId: "ecole-a" };
+  const out = await executeTool(makeCtx(), req, tool("list_teachers"), {});
+  assert.equal(out.ok, true);
+  assert.equal(out.data.total, 1);
+  assert.equal(out.data.teachers[0].fullName, "Jean DUPONT");
+  assert.equal(out.data.teachers[0].email, "jean@ecole.sn");
 });
 
 test("l'élève ne reçoit que son propre suivi anonymisé et ses absences consolidées", async () => {
