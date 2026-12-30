@@ -80,7 +80,7 @@ export function AIWorkspace() {
   }, []);
 
   return (
-    <div className="flex flex-col h-[100svh] min-h-0 overflow-hidden bg-white sm:flex-row md:h-[100svh] md:min-h-[520px]">
+    <div className="fixed inset-0 z-0 flex min-h-0 flex-col overflow-hidden bg-white sm:flex-row lg:static lg:z-auto lg:h-[100dvh] lg:min-h-[520px]">
       <AISidebar
         conversations={ai.conversations}
         activeId={ai.activeId}
