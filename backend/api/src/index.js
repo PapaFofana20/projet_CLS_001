@@ -203,7 +203,7 @@ app.all("/admin/mfa/verify-setup", adminConfigGuard, adminMfa);
 app.all("/admin/mfa/verify", adminConfigGuard, adminMfa);
 app.all("/admin/mfa/disable", adminConfigGuard, adminMfa);
 
-// Classora AI : agent conversationnel (Groq côté serveur, JWT vérifié,
+// Classora AI : agent conversationnel (CrowLLM côté serveur, JWT vérifié,
 // isolation par établissement, historique dédié).
 app.all("/api/ai/chat", aiRoute);
 app.all("/api/ai/transcribe", aiRoute);

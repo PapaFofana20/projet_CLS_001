@@ -2,7 +2,7 @@
  * Tests d'intégration HTTP du module Classora AI (streaming NDJSON, outils,
  * conversations, isolation par utilisateur/établissement, régénération, erreurs).
  *
- * Les dépendances externes (Groq, Supabase, rate limit) sont substituées par des
+ * Les dépendances externes (CrowLLM, Supabase, rate limit) sont substituées par des
  * doubles en mémoire ; le routeur Express, le registre d'outils, les permissions
  * et le protocole de streaming exécutés sont ceux de la production.
  */
@@ -17,7 +17,7 @@ const conversations = new Map();
 const messages = new Map();
 let configured = true;
 let requestedTool = "get_my_profile";
-let failGroq = false;
+let failCrowllm = false;
 
 /** Doublure Supabase en mémoire, avec les mêmes filtres que les routes AI. */
 function makeQuery(table) {
@@ -84,7 +84,7 @@ before(async () => {
     SUPABASE_SERVICE_ROLE_KEY: "test-service-key",
     MFA_PREAUTH_SECRET: "test-mfa-preauth-secret",
     FRONTEND_ORIGIN: "https://ecole.test",
-    GROQ_API_KEY: "test-groq-key",
+    CROWLLM_API_KEY: "test-crowllm-key",
     PORT: "0",
   });
 
@@ -123,14 +123,14 @@ before(async () => {
 
   class AiUnavailableError extends Error {}
   class AiAbortedError extends Error {}
-  mock.module("../src/lib/ai/groq.js", {
+  mock.module("../src/lib/ai/crowllm-provider.js", {
     exports: {
       AiUnavailableError,
       AiAbortedError,
       transcribeAudio: async () => "transcription de test",
       streamChatCompletion: async ({ messages, onDelta, signal }) => {
         if (signal?.aborted) throw new AiAbortedError();
-        if (failGroq) throw new AiUnavailableError("Classora AI est momentanément indisponible. Réessayez dans un instant.");
+        if (failCrowllm) throw new AiUnavailableError("Classora AI est momentanément indisponible. Réessayez dans un instant.");
         const last = messages[messages.length - 1];
         // 1er tour : appel d'outil ; 2e tour : réponse textuelle progressive.
         if (last?.role !== "tool") {
@@ -182,7 +182,7 @@ async function streamChat(body, testHeaders = headers()) {
 test("POST /api/ai/chat diffuse tool_start, tool_result, delta et done puis persiste l'historique", async () => {
   conversations.clear(); messages.clear();
   requestedTool = "get_my_profile";
-  failGroq = false;
+  failCrowllm = false;
   const res = await streamChat({ message: "Analyse ma semaine" }, headers("dir-1", "directeur", "ecole-a"));
   assert.equal(res.status, 200);
   assert.ok(res.headers.get("content-type").includes("application/x-ndjson"));
@@ -245,9 +245,9 @@ test("la régénération remplace la dernière réponse sans dupliquer le messag
   assert.equal(rows.filter((m) => m.role === "assistant").length, 1);
 });
 
-test("une erreur Groq émet un événement error explicite et ne persiste pas de réponse fictive", async () => {
+test("une erreur CrowLLM émet un événement error explicite et ne persiste pas de réponse fictive", async () => {
   conversations.clear(); messages.clear();
-  failGroq = true;
+  failCrowllm = true;
   const res = await streamChat({ message: "Question" }, headers("dir-1", "directeur", "ecole-a"));
   assert.equal(res.status, 200);
   assert.ok(res.events.some((e) => e.type === "error"), JSON.stringify(res.events));
@@ -256,11 +256,11 @@ test("une erreur Groq émet un événement error explicite et ne persiste pas de
   assert.equal(Array.from(messages.values()).filter((m) => m.role === "assistant").length, 0);
 });
 
-test("sans GROQ_API_KEY, /api/ai/chat répond 503 (fail-closed)", async () => {
+test("sans CROWLLM_API_KEY, /api/ai/chat répond 503 (fail-closed)", async () => {
   configured = false;
   const res = await json("/api/ai/chat", { method: "POST", headers: headers(), body: JSON.stringify({ message: "Bonjour" }) });
   assert.equal(res.status, 503);
-  assert.match(res.body.error, /GROQ_API_KEY/);
+  assert.match(res.body.error, /CROWLLM_API_KEY/);
   configured = true;
 });
 

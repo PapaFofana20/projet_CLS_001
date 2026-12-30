@@ -1,6 +1,6 @@
 // CLASSORA IA V2 — Prompt système maître (version condensée).
 // Toutes les conditions du prompt maître sont conservées ; le format est
-// resserré pour respecter la limite de tokens du fournisseur (Groq free tier :
+// resserré pour respecter la limite de tokens du fournisseur (CrowLLM free tier :
 // 8 000 TPM pour gpt-oss-20b : système prompt + outils + historique inclus).
 
 export const CLASSORA_IA_V2_PROMPT = `

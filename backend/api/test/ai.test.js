@@ -1,6 +1,6 @@
 /**
  * Tests Classora AI : registre d'outils, permissions par rôle, instructions
- * système, fail-closed Groq et routes Express (sans réponse fictive).
+ * système, fail-closed CrowLLM et routes Express (sans réponse fictive).
  *
  * Exécution : node --test backend/api/test/ai.test.js
  */
@@ -20,7 +20,7 @@ before(async () => {
     FRONTEND_ORIGIN: "https://ecole.test",
     PORT: "0",
   });
-  delete process.env.GROQ_API_KEY;
+  delete process.env.CROWLLM_API_KEY;
   const { app } = await import("../src/index.js");
   await new Promise((resolve) => {
     server = app.listen(0, "127.0.0.1", resolve);
@@ -32,11 +32,11 @@ after(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
 });
 
-const { TOOL_REGISTRY, groqToolDefinitions, validateToolArguments } = await import("../src/lib/ai/toolRegistry.js");
+const { TOOL_REGISTRY, crowllmToolDefinitions, validateToolArguments } = await import("../src/lib/ai/toolRegistry.js");
 const { buildSystemPrompt, SUGGESTIONS_BY_ROLE } = await import("../src/lib/ai/systemPrompts.js");
 const { canUseTool } = await import("../src/lib/ai/permissions.js");
 const { executeTool } = await import("../src/lib/ai/toolExecutor.js");
-const { streamChatCompletion, AiUnavailableError } = await import("../src/lib/ai/groq.js");
+const { streamChatCompletion, AiUnavailableError } = await import("../src/lib/ai/crowllm-provider.js");
 const { AI_CONFIG } = await import("../src/lib/ai/aiConfig.js");
 
 const tool = (name) => TOOL_REGISTRY.find((t) => t.name === name);
@@ -78,7 +78,7 @@ test("chaque argument JSON invalide est rejeté avant exécution", () => {
 /* ------------------------------------------------------------------ */
 
 test("l'élève n'a accès à aucun outil administratif ni à get_class_results", () => {
-  const defs = groqToolDefinitions({ group: "eleve" });
+  const defs = crowllmToolDefinitions({ group: "eleve" });
   const names = defs.map((d) => d.function.name);
   assert.ok(names.includes("get_my_profile"));
   assert.ok(names.includes("generate_lesson"));
@@ -92,7 +92,7 @@ test("l'élève n'a accès à aucun outil administratif ni à get_class_results"
 });
 
 test("le professeur n'a pas accès aux informations du personnel ni aux outils direction", () => {
-  const names = groqToolDefinitions({ group: "professeur" }).map((d) => d.function.name);
+  const names = crowllmToolDefinitions({ group: "professeur" }).map((d) => d.function.name);
   assert.ok(names.includes("get_class_results"));
   assert.ok(names.includes("generate_exam"));
   assert.ok(names.includes("list_students"));
@@ -101,7 +101,7 @@ test("le professeur n'a pas accès aux informations du personnel ni aux outils d
 });
 
 test("le directeur dispose de tous les outils du registre", () => {
-  assert.equal(groqToolDefinitions({ group: "directeur" }).length, TOOL_REGISTRY.length);
+  assert.equal(crowllmToolDefinitions({ group: "directeur" }).length, TOOL_REGISTRY.length);
 });
 
 test("executeTool refuse un outil non autorisé sans aucun appel réseau", async () => {
@@ -136,10 +136,10 @@ test("la configuration du modèle est centralisée et unique", () => {
 });
 
 /* ------------------------------------------------------------------ */
-/* Fail-closed Groq + routes HTTP                                       */
+/* Fail-closed CrowLLM + routes HTTP                                    */
 /* ------------------------------------------------------------------ */
 
-test("sans GROQ_API_KEY, streamChatCompletion échoue explicitement (aucune réponse fictive)", async () => {
+test("sans CROWLLM_API_KEY, streamChatCompletion échoue explicitement (aucune réponse fictive)", async () => {
   await assert.rejects(
     () => streamChatCompletion({ messages: [{ role: "user", content: "Bonjour" }] }),
     (error) => error instanceof AiUnavailableError && /configuré/i.test(error.message),

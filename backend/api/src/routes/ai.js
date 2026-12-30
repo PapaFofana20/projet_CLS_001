@@ -1,5 +1,5 @@
 /**
- * Classora AI — API conversationnelle (Groq, streaming NDJSON).
+ * Classora AI — API conversationnelle (CrowLLM, streaming NDJSON).
  *
  * Routes :
  *   POST   /api/ai/chat                     → réponse streamée + exécution d'outils
@@ -17,10 +17,10 @@
  */
 
 import { AI_CONFIG, isAiConfigured } from "../lib/ai/aiConfig.js";
-import { AiAbortedError, AiUnavailableError, streamChatCompletion, transcribeAudio } from "../lib/ai/groq.js";
+import { AiAbortedError, AiUnavailableError, streamChatCompletion, transcribeAudio } from "../lib/ai/crowllm-provider.js";
 import { resolveAiContext, canUseTool } from "../lib/ai/permissions.js";
 import { ROLE_LABELS, SUGGESTIONS_BY_ROLE, buildSystemPrompt } from "../lib/ai/systemPrompts.js";
-import { TOOL_REGISTRY, groqToolDefinitions } from "../lib/ai/toolRegistry.js";
+import { TOOL_REGISTRY, crowllmToolDefinitions } from "../lib/ai/toolRegistry.js";
 import { executeTool } from "../lib/ai/toolExecutor.js";
 import { enforceRateLimit, RATE_LIMIT_RE } from "../lib/rateLimit.js";
 import {
@@ -178,7 +178,7 @@ async function runAgent({ ctx, req, res, history, emit, lastUserContent = null, 
       content: lastUserContent !== null && i === contextHistory.length - 1 && m.role === "user" ? lastUserContent : m.content,
     })),
   ];
-  const tools = groqToolDefinitions(ctx);
+  const tools = crowllmToolDefinitions(ctx);
   let fullContent = "";
 
   try {
@@ -250,7 +250,7 @@ async function runAgent({ ctx, req, res, history, emit, lastUserContent = null, 
 async function handleChat(ctx, req, res) {
   if (req.method !== "POST") return methodNotAllowed(res);
   if (!isAiConfigured()) {
-    return res.status(503).json({ error: "Classora AI n'est pas configuré côté serveur (GROQ_API_KEY absente)." });
+    return res.status(503).json({ error: "Classora AI n'est pas configuré côté serveur (CROWLLM_API_KEY absente)." });
   }
   const limited = await limit(ctx.svc, `ai:chat:${ctx.userId}`, AI_CONFIG.rateLimits.chat);
   if (limited) return ok(res, { error: limited }, 429);
@@ -439,7 +439,7 @@ const AUDIO_DATA_URL_RE = /^data:audio\/([a-z0-9.+-]+)(?:;[^,;]+=[^,;]+)*;base64
 const AUDIO_EXT = { "x-wav": "wav", wav: "wav", wave: "wav", mpeg: "mp3", mp3: "mp3", mpga: "mp3", mp4: "mp4", "x-m4a": "m4a", m4a: "m4a", ogg: "ogg", webm: "webm" };
 
 /**
- * POST /api/ai/transcribe — dictée vocale de repli (Whisper via Groq).
+ * POST /api/ai/transcribe — dictée vocale de repli (Whisper via CrowLLM).
  * L'audio arrive en data URL JSON, est transcrit puis immédiatement jeté :
  * rien n'est stocké. Mêmes autorisations et limites que le chat.
  */

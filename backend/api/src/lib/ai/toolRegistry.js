@@ -208,8 +208,8 @@ export const TOOL_REGISTRY = Object.freeze([
   ),
 ]);
 
-/** Définitions au format Groq Chat Completions. */
-export function groqToolDefinitions(ctx) {
+/** Définitions au format CrowLLM Chat Completions. */
+export function crowllmToolDefinitions(ctx) {
   return TOOL_REGISTRY.filter((tool) => ctx.group && tool.allowedGroups.includes(ctx.group)).map((tool) => ({
     type: "function",
     function: {
