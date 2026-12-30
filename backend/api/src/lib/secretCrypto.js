@@ -1,9 +1,11 @@
 /**
  * Chiffrement au repos des secrets TOTP admin (AES-256-GCM).
  *
- * La clé est dérivée (SHA-256) de TOTP_ENCRYPTION_KEY si elle est définie,
- * sinon de SUPABASE_SERVICE_ROLE_KEY pour compatibilité avec les secrets déjà
- * stockés. Le secret ne repose jamais en clair en base.
+ * La clé TOTP_ENCRYPTION_KEY est OBLIGATOIRE : le serveur ne démarre pas
+ * sans elle. Isoler la clé de chiffrement de SUPABASE_SERVICE_ROLE_KEY
+ * garantit que la compromission de la clé de service n'expose pas les secrets
+ * TOTP en repos.
+ *
  * Format : "enc:v1:<iv_b64>:<tag_b64>:<cipher_b64>".
  *
  * Rotation : changer TOTP_ENCRYPTION_KEY rend les secrets existants
@@ -12,20 +14,25 @@
  *
  * Compatibilité : une valeur sans le préfixe "enc:v1:" est traitée comme un
  * secret historique en clair (migration progressive) et renvoyée telle quelle.
+ * Cette compatibilité est fournie pour les anciens dépôts qui n'avaient pas
+ * encore TOTP_ENCRYPTION_KEY ; elle doit être supprimée une fois la migration
+ * effectuée.
  */
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
-import { SERVICE_KEY, TOTP_ENCRYPTION_KEY } from "../config.js";
+import { TOTP_ENCRYPTION_KEY } from "../config.js";
 
 const PREFIX = "enc:v1:";
 
 function deriveKey() {
-  // La variable dédiée prend le pas sur la clé de service : on peut ainsi
-  // isoler (et remplacer) la clé de chiffrement sans toucher à service_role.
-  const source = TOTP_ENCRYPTION_KEY || SERVICE_KEY;
-  if (!source) {
-    throw new Error("Configuration serveur incomplète (TOTP_ENCRYPTION_KEY ou SUPABASE_SERVICE_ROLE_KEY).");
+  // TOTP_ENCRYPTION_KEY est obligatoire ; plus de fallback sur SERVICE_KEY.
+  if (!TOTP_ENCRYPTION_KEY) {
+    throw new Error(
+      "Configuration serveur incomplète : TOTP_ENCRYPTION_KEY est requis. " +
+      "Définissez-le dans les environnements du serveur (Render > Environment) ".
+      "sans quoi le serveur refusera de démarrer."
+    );
   }
-  return createHash("sha256").update(source).digest();
+  return createHash("sha256").update(TOTP_ENCRYPTION_KEY).digest();
 }
 
 /** Chiffre un secret TOTP. Retourne la valeur à stocker en base. */

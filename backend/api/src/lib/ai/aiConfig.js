@@ -22,7 +22,7 @@ export const PRIMARY_PROVIDER_CONFIG = Object.freeze({
   topP: process.env.AI_TOP_P ?? 0.95,
   maxTokens: process.env.AI_MAX_TOKENS ?? 2048,
   requestTimeoutMs: process.env.AI_TIMEOUT_MS ?? 45000,
-  maxRetries: process.env.AI_MAX_RETRIES ?? 1,
+  maxRetries: process.env.AI_MAX_RETRIES ?? 2,
 });
 
 /** Configuration globale de Classora IA */
