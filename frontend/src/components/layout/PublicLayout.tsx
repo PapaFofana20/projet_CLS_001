@@ -27,6 +27,13 @@ export function PublicLayout({ hideHeaderFooter }: { hideHeaderFooter?: boolean 
     setSplashDone(!isHome);
   }, [isHome]);
 
+  // Style de barre de défilement propre aux pages publiques (voir index.css).
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("public-site");
+    return () => root.classList.remove("public-site");
+  }, []);
+
   return (
     // `relative` : ancre la sentinelle de la navbar sur le haut de page.
     // `flow-root` : la marge du hero ne remonte plus sur <body> (décalage au chargement).

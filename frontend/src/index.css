@@ -361,6 +361,32 @@ button:active, a:active, [role="button"]:active {
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
+/* Barre de défilement des pages publiques sur ordinateur : fond blanc et
+   curseur vert forêt, fin et arrondi. La classe `public-site` est posée sur
+   <html> par PublicLayout, et retirée sur les espaces connectés (dashboard,
+   admin, authentification). */
+@media (hover: hover) and (pointer: fine) {
+  @supports selector(::-webkit-scrollbar) {
+    html.public-site::-webkit-scrollbar { width: 12px; height: 12px; }
+    html.public-site::-webkit-scrollbar-track { background: #ffffff; }
+    html.public-site::-webkit-scrollbar-thumb {
+      border-radius: 9999px;
+      border: 3px solid transparent;
+      background-color: #0f3d1e;
+      background-clip: content-box;
+    }
+    html.public-site::-webkit-scrollbar-thumb:hover { background-color: #13522e; }
+    html.public-site::-webkit-scrollbar-thumb:active { background-color: #0a2b15; }
+    html.public-site::-webkit-scrollbar-corner { background: #ffffff; }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    html.public-site {
+      scrollbar-width: thin;
+      scrollbar-color: #0f3d1e #ffffff;
+    }
+  }
+}
+
 /* Colonne latérale rétractable du dashboard : une seule propriété animée (width). */
 .sidebar-col {
   transition: width 250ms var(--ease-out);
