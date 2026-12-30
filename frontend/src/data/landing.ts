@@ -3,10 +3,10 @@
 // et redimensionnées à la taille réellement affichée.
 const heroImg = "/images/hero.webp";
 const hero1Img = "/images/hero-1.webp";
-const hero2Img = "/images/hero-2.webp";
+const hero2Img = "/images/hero-2-v2.webp";
 const hero3Img = "/images/hero-3.webp";
 const hero4Img = "/images/hero-4.webp";
-const hero5Img = "/images/hero-5.webp";
+const hero5Img = "/images/hero-5-v2.webp";
 const hero6Img = "/images/hero-6.webp";
 const aboutImg = "/images/about-home.webp";
 const aboutNumeriqueImg = "/images/about-numerique.webp";

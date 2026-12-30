@@ -2,7 +2,7 @@
    déclencher `beforeinstallprompt`). Il ne touche ni aux appels Supabase ni à
    l'API : seules la coquille HTML et les ressources statiques sont mises en
    cache, avec le réseau en priorité pour la navigation. */
-const CACHE = "classora-shell-v1";
+const CACHE = "classora-shell-v2";
 const SHELL = ["/", "/index.html"];
 
 self.addEventListener("install", (event) => {
@@ -23,8 +23,12 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Seuls les fichiers réellement immuables sont mis en cache : les bundles
+// Vite (nom haché) et les polices. Les images de /images/ gardent leur nom
+// stable à travers les mises à jour : les mettre en cache-first servirait
+// indéfiniment l'ancienne version sur les appareils déjà visités.
 function isCacheableAsset(pathname) {
-  return pathname.startsWith("/assets/") || /\.(?:js|css|woff2?|png|svg|ico|webp|webmanifest)$/.test(pathname);
+  return pathname.startsWith("/assets/") || /\.(?:woff2?)$/.test(pathname);
 }
 
 self.addEventListener("fetch", (event) => {
