@@ -64,12 +64,13 @@
   --animate-shimmer: shimmer 1.4s infinite;
   /* Fondu d'apparition du texte des heroes de pages secondaires (300 ms). */
   --animate-hero-fade: hero-fade 300ms var(--ease-out) both;
-  /* Apparition lente et progressive du titre du hero, synchronisée avec le
-     fondu croisé de 2,2 s de l'image de fond. */
-  --animate-hero-slide: hero-slide-reveal 2200ms var(--ease-out) both;
+  /* Apparition rapide du titre du hero, synchronisée avec le fondu croisé
+     de 0,7 s de l'image de fond. */
+  --animate-hero-slide: hero-slide-reveal 600ms var(--ease-out) both;
   /* Bandeau défilant du LogoStrip : le contenu y figure deux fois, la
-     translation de -50 % boucle donc sans à-coup. Durée calme (35 s). */
-  --animate-marquee: marquee 35s linear infinite;
+     translation de -50 % boucle donc sans à-coup. 28 s pour 7 logos,
+     soit environ 4 s d'affichage par logo. */
+  --animate-marquee: marquee 28s linear infinite;
 
 @keyframes fade-up {
     from { opacity: 0; transform: translateY(24px); }
@@ -341,13 +342,13 @@ button:active, a:active, [role="button"]:active {
    permanent : sur mobile, réserver une couche aussi large dès le chargement
    provoquait des à-coups. */
 @media (max-width: 639px) {
-  .animate-marquee { animation-duration: 17s; }
+  .animate-marquee { animation-duration: 14s; }
 }
 
 /* Grands téléphones / petites tablettes : logos un peu plus hauts, donc track
    plus long — durée intermédiaire pour garder la même vitesse perçue. */
 @media (min-width: 640px) and (max-width: 767px) {
-  .animate-marquee { animation-duration: 24s; }
+  .animate-marquee { animation-duration: 19s; }
 }
 
 @media (prefers-reduced-motion: reduce) {

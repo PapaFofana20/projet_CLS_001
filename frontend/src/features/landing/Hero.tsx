@@ -7,9 +7,9 @@ import { cn } from "@/utils/cn";
 
 import { heroSlides } from "@/data/landing";
 
-// Défilement lent et continu : chaque diapositive (image + titre) reste 12 s,
-// avec 2,2 s de fondu croisé et d'apparition progressive synchronisés.
-const SLIDE_DURATION = 12000;
+// Défilement rapide et continu : chaque diapositive (image + titre) reste 4,5 s,
+// avec un fondu croisé et une apparition du titre de 0,6 s synchronisés.
+const SLIDE_DURATION = 4500;
 
 /** Met en valeur les mots-clés en lime sans modifier un seul caractère du titre. */
 function renderHighlightedTitle(text: string, words: string[] = []): ReactNode {
@@ -78,7 +78,7 @@ export function Hero() {
               fetchPriority={index === 0 ? "high" : "low"}
               decoding="async"
               className={cn(
-                "absolute inset-0 size-full object-cover object-center transition-opacity duration-[2200ms] ease-[cubic-bezier(0.23,1,0.32,1)]",
+                "absolute inset-0 size-full object-cover object-center transition-opacity duration-[700ms] ease-[cubic-bezier(0.23,1,0.32,1)]",
                 index === active ? "opacity-100" : "opacity-0",
               )}
             />

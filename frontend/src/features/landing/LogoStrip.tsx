@@ -11,9 +11,9 @@ import { partnerLogos } from "@/data/landing";
  */
 export function LogoStrip() {
   return (
-    <section className="py-12" aria-label="Nos partenaires : acteurs de notre excellence, à nos côtés pour construire l'avenir">
+    <section className="py-9" aria-label="Nos partenaires : acteurs de notre excellence, à nos côtés pour construire l'avenir">
       <Container>
-        <p className="mb-8 text-center text-sm font-bold text-neutral-600">
+        <p className="mb-6 text-center text-sm font-bold text-neutral-600">
           Nos partenaires : acteurs de notre excellence
           <span className="mt-1 block">À nos côtés pour construire l'avenir.</span>
         </p>
@@ -31,7 +31,7 @@ export function LogoStrip() {
               <span
                 key={`${logo.src}-${i}`}
                 aria-hidden={i >= partnerLogos.length}
-                className="mx-6 flex shrink-0 items-center sm:mx-9"
+                className="mx-5 flex shrink-0 items-center sm:mx-8"
               >
                 <img
                   src={logo.src}
@@ -40,7 +40,7 @@ export function LogoStrip() {
                   height={logo.height}
                   loading="eager"
                   decoding="async"
-                  className="h-10 w-auto sm:h-14"
+                  className="h-8 w-auto sm:h-11"
                 />
               </span>
             ))}
