@@ -373,5 +373,3 @@ export const privacy: LegalDocument = {
     },
   ],
 };
-
-export const legalDocuments = { cgu, confidentialite: privacy };

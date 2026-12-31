@@ -5,7 +5,6 @@
 import { useState } from "react";
 import { cn } from "@/utils/cn";
 import { AIMarkdown } from "./AIMarkdown";
-import { AIToolActivity } from "./AIToolActivity";
 import {
   AIAvatar,
   BubbleTail,
@@ -135,7 +134,6 @@ export function AIMessage({
       {!isUser && showAvatar && <AIAvatar className="mb-0.5 size-7" />}
 
       <div className={cn("relative flex min-w-0 max-w-[86%] flex-col sm:max-w-[72%] lg:max-w-[62%]", isUser ? "items-end" : "items-start")}>
-        {!isUser && <AIToolActivity activities={message.tools ?? []} />}
         {actions}
 
         <div

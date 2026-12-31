@@ -127,7 +127,7 @@ export function AIInput({
     if (!el || listening) return;
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, hero ? 220 : 150)}px`;
-  }, [value, listening]);
+  }, [value, listening, hero]);
 
   useEffect(() => {
     if (!emojiOpen) return;

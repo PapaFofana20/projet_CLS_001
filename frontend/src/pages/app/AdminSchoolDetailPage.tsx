@@ -113,8 +113,8 @@ function Content({ detail, isSuperAdmin }: { detail: AdminSchoolDetail; isSuperA
       });
       setStatusMsg({ type: "success", text: "Établissement mis à jour avec succès." });
       setEditing(false);
-    } catch (e: any) {
-      setError(e.message || "Erreur lors de la mise à jour.");
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Erreur lors de la mise à jour.");
     } finally {
       setSaving(false);
     }
@@ -131,8 +131,8 @@ function Content({ detail, isSuperAdmin }: { detail: AdminSchoolDetail; isSuperA
       setStatusMsg({ type: "success", text: `Établissement ${pendingStatus === "ACTIF" ? "activé" : "suspendu"} avec succès.` });
       setStatusModal(false);
       window.location.reload();
-    } catch (e: any) {
-      setError(e.message || "Erreur lors du changement de statut.");
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Erreur lors du changement de statut.");
     }
   };
 
@@ -148,8 +148,8 @@ function Content({ detail, isSuperAdmin }: { detail: AdminSchoolDetail; isSuperA
     try {
       await deleteAdminSchool({ schoolId: school.id, confirmation: deleteConfirm });
       navigate("/admin/ecoles");
-    } catch (e: any) {
-      setDeleteError(e.message || "Erreur lors de la suppression.");
+    } catch (e: unknown) {
+      setDeleteError(e instanceof Error ? e.message : "Erreur lors de la suppression.");
       setDeleting(false);
     }
   };

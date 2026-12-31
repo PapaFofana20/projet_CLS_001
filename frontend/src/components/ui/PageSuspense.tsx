@@ -1,5 +1,5 @@
 // Écrans de chargement locaux entre deux pages, sans tout faire clignoter.
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { Skeleton } from "./Skeleton";
 
@@ -17,11 +17,6 @@ export function PageFallback() {
       <Skeleton className="h-72 w-full" />
     </div>
   );
-}
-
-/** Même chose pour les routes sans layout (auth, mot de passe…). */
-export function PageSuspense({ children }: { children?: ReactNode }) {
-  return <Suspense fallback={<PageFallback />}>{children ?? <Outlet />}</Suspense>;
 }
 
 /** Wrapper <Route element> : Suspense autour de l'<Outlet /> enfant. */

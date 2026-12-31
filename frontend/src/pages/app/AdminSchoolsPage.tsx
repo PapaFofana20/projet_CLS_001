@@ -347,8 +347,8 @@ function Content({
       setStatusMsg({ type: "success", text: `Établissement ${newStatus === "ACTIF" ? "activé" : "suspendu"} avec succès.` });
       setStatusTarget(null);
       refreshAll();
-    } catch (e: any) {
-      setActionError(e.message || "Erreur lors du changement de statut.");
+    } catch (e: unknown) {
+      setActionError(e instanceof Error ? e.message : "Erreur lors du changement de statut.");
     } finally {
       setBusy(false);
     }
@@ -364,8 +364,8 @@ function Content({
       setDeleteTarget(null);
       setDeleteConfirm("");
       refreshAll();
-    } catch (e: any) {
-      setActionError(e.message || "Erreur lors de la suppression.");
+    } catch (e: unknown) {
+      setActionError(e instanceof Error ? e.message : "Erreur lors de la suppression.");
     } finally {
       setBusy(false);
     }

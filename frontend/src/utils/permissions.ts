@@ -24,14 +24,8 @@ export const STAFF_ROLE_LABELS: Record<StaffRole, string> = {
 /** Rôles que le directeur peut créer lui-même (aucune inscription publique). */
 export const STAFF_ROLES: StaffRole[] = ["professeur", "instituteur", "econome", "secretaire", "surveillant"];
 
-/** Rôles qui peuvent s'inscrire seul sur /inscription. */
-export const PUBLIC_SIGNUP_ROLES: Role[] = ["directeur", "eleve", "parent"];
-
 // Vrai si c'est un rôle du personnel créé par la direction.
 export const isStaffRole = (role: Role): role is StaffRole => (STAFF_ROLES as Role[]).includes(role);
-
-/** Seul le directeur achète un abonnement. */
-export const canBuySubscription = (role: Role): boolean => role === "directeur";
 
 /** Seul le directeur crée, modifie ou désactive les accès du personnel. */
 export const canManageStaff = (role: Role): boolean => role === "directeur";

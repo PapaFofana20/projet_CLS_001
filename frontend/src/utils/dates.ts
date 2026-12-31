@@ -20,12 +20,3 @@ export function daysBetween(fromIso: string, toIso: string): number {
 export function daysUntil(iso: string, todayIso: string): number {
   return daysBetween(todayIso, iso);
 }
-
-/** « dans 5 jours » / « il y a 3 jours » / « aujourd'hui ». */
-export function relativeDays(iso: string, todayIso: string): string {
-  const n = daysUntil(iso, todayIso);
-  if (n === 0) return "aujourd'hui";
-  if (n === 1) return "demain";
-  if (n === -1) return "hier";
-  return n > 0 ? `dans ${n} jours` : `il y a ${-n} jours`;
-}

@@ -278,7 +278,7 @@ test("le prompt système porte l'identité Classora IA et le contexte du rôle v
   conversations.clear(); messages.clear();
   requestedTool = "get_my_profile";
   failCrowllm = false;
-  await streamChat({ message: "Qui es-tu ?" }, headers("eleve-1", "eleve", "ecole-a"));
+  await streamChat({ message: "Combien de notes ai-je ?" }, headers("eleve-1", "eleve", "ecole-a"));
   assert.ok(lastStreamMessages?.length);
   const system = lastStreamMessages[0];
   assert.equal(system.role, "system");

@@ -371,11 +371,6 @@ function resolveHydrationFailure(entity: keyof Database): void {
   }
 }
 
-/** Vrai si les réglages de l'école n'ont pas pu être chargés (défauts affichés). */
-export function settingsHydrationFailed(): boolean {
-  return hydrationFailures.has("settings");
-}
-
 async function fetchAllRows(table: string, columns: string): Promise<any[]> {
   const rows: any[] = [];
   const generation = cacheGeneration;
@@ -629,23 +624,9 @@ export async function clearCache(): Promise<void> {
   }
 }
 
-/** Conservé pour la compatibilité des services : l'écriture est côté serveur. */
-export function persist(): void {
-  window.dispatchEvent(new Event("ec:data"));
-}
-
 // Réinitialise le cache puis le recharge depuis Supabase.
 export function resetDatabase(): void {
   clearCache().then(() => hydrateAll());
-}
-
-// Génère un identifiant unique côté client (utile pour les clés d'affichage).
-export function uid(prefix: string): string {
-  const suffix =
-    typeof crypto !== "undefined" && "randomUUID" in crypto
-      ? crypto.randomUUID()
-      : `${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
-  return `${prefix}-${suffix}`;
 }
 
 /** Copie défensive du résultat (la persistance est désormais côté serveur). */

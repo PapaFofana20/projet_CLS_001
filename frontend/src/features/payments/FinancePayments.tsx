@@ -25,31 +25,12 @@ import { listPaymentRows, recordCashPayment, sendReminders, setPaymentManualStat
 import type { PaymentRow } from "@/services/paymentRows";
 import { formatCurrency, formatDate } from "@/utils/format";
 import { useFeature } from "@/utils/features";
-import { PAY_METHOD_LABELS, PAY_STATUS_LABELS, remaining, sum } from "@/utils/payments";
+import { MANUAL_STATUS_LABELS, manualChoiceOf, PAY_METHOD_LABELS, PAY_STATUS_LABELS, remaining, sum, type ManualChoice } from "@/utils/payments";
 import { buildReminderMessage, downloadDebtorsCsv, maxOverdueDays, reminderSubject, reminderLevelOf, whatsappReminderLink, type ReminderLine } from "@/utils/reminders";
 import { PAY_TONE } from "./ParentPayments";
 import { Receipt } from "./Receipt";
 
 const PAGE = 12;
-
-// Statut affiché dans le dropdown : le choix manuel prime, sinon on traduit
-// le statut automatique (équivalent local de `manualChoiceOf`).
-type ManualChoice = "a_venir" | "paye" | "impaye" | "acompte" | "partiel";
-const MANUAL_STATUS_LABELS: Record<ManualChoice, string> = {
-  a_venir: "Non payé",
-  paye: "Payé",
-  impaye: "En retard",
-  acompte: "Acompte",
-  partiel: "Partiel",
-};
-
-function manualChoiceOfRow(p: PaymentRow): ManualChoice {
-  if (p.manualStatus) return p.manualStatus;
-  if (p.status === "paye") return "paye";
-  if (p.status === "en_retard") return "impaye";
-  if (p.status === "partiel") return "partiel";
-  return "a_venir";
-}
 
 interface Debtor {
   studentId: string;
@@ -219,7 +200,7 @@ export function FinancePayments({ schoolName, canAct }: { schoolName: string; ca
   const manualStatusOptions: ManualChoice[] = ["a_venir", "paye", "impaye", "acompte"];
 
   const manualStatusCell = (p: PaymentRow) => {
-    const ms = manualChoiceOfRow(p);
+    const ms = manualChoiceOf(p);
     const isBusy = busyStatus.has(p.id);
     if (ms === "partiel") return <Badge tone="warning">Partiel (auto)</Badge>;
     return (

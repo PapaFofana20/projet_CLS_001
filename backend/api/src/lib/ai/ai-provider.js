@@ -7,13 +7,22 @@
 // modèle utilisés (voir prompts/identity.js).
 
 import { AiUnavailableError } from "./baseProvider.js";
-import { isPrimaryConfigured, isSecondaryConfigured, getProviderConfig } from "./aiConfig.js";
+import { AI_CONFIG, isPrimaryConfigured, isSecondaryConfigured, FALLBACK_ENABLED, SECONDARY_PROVIDER_CONFIG } from "./aiConfig.js";
 
-/** Le fallback est-il activé ? */
-export const FALLBACK_ENABLED = true;
+/** Équivalent du modèle primaire sur le fournisseur secondaire (jamais d'id inventé). */
+function fallbackModel(model) {
+  if (!model) return undefined;
+  const match = [
+    ["lightModel", "lightModel"],
+    ["reasoningModel", "reasoningModel"],
+    ["visionModel", "visionModel"],
+    ["defaultModel", "defaultModel"],
+  ].find(([key]) => model === AI_CONFIG[key]);
+  return match ? SECONDARY_PROVIDER_CONFIG[match[1]] : undefined;
+}
 
 /** Tente CrowLLM, puis Groq en fallback si CrowLLM échoue avant tout contenu. */
-export const streamChatCompletion = async ({ messages, tools, signal, onDelta, model }) => {
+export const streamChatCompletion = async ({ messages, tools, signal, onDelta, model, maxTokens }) => {
   let crowllmError = null;
   let crowllmDelivered = false;
 
@@ -27,7 +36,7 @@ export const streamChatCompletion = async ({ messages, tools, signal, onDelta, m
   if (isPrimaryConfigured(process.env)) {
     try {
       const { streamChatCompletion: crowllmStream } = await import("./crowllm-provider.js");
-      return await crowllmStream({ messages, tools, signal, onDelta: trackedOnDelta, model });
+      return await crowllmStream({ messages, tools, signal, onDelta: trackedOnDelta, model, maxTokens });
     } catch (error) {
       crowllmError = error;
       // Si CrowLLM a déjà délivré du contenu, on ne peut pas basculer proprement.
@@ -39,7 +48,7 @@ export const streamChatCompletion = async ({ messages, tools, signal, onDelta, m
   if (FALLBACK_ENABLED && isSecondaryConfigured(process.env)) {
     try {
       const { streamChatCompletion: groqStream } = await import("./groq-provider.js");
-      return await groqStream({ messages, tools, signal, onDelta, model });
+      return await groqStream({ messages, tools, signal, onDelta, model: fallbackModel(model), maxTokens });
     } catch (error) {
       // Les deux fournisseurs ont échoué : remonter l'erreur Groq (ou CrowLLM si Groq n'a pas été tenté).
       throw error;
@@ -49,9 +58,4 @@ export const streamChatCompletion = async ({ messages, tools, signal, onDelta, m
   // Aucun fournisseur disponible : erreur explicite.
   if (crowllmError) throw crowllmError;
   throw new AiUnavailableError("Aucun fournisseur IA configuré (CROWLLM_API_KEY ou GROQ_API_KEY).", "ai-provider");
-};
-
-// Exportations d'erreurs pour compatibilité avec les routes AI.
-export {
-  AiUnavailableError,
 };

@@ -9,7 +9,7 @@
 import { audit, isStaffRole, passwordError, requireDirecteur, schoolIsWritable, serviceClient } from "../lib/auth.js";
 import { badRequest, forbidden, ok, route, serverError, RATE_LIMIT_RE, logError } from "../lib/http.js";
 import { enforceRateLimit } from "../lib/rateLimit.js";
-import { expectObject, requireEmail, requireSnPhone, requireString, requireStringArray, ValidationError } from "../lib/validate.js";
+import { expectObject, requireEmail, requireSnPhone, requireString, requireStringArray } from "../lib/validate.js";
 
 // Handler principal : POST /create-staff-account — création d'un accès personnel par le directeur.
 export default route(async (req, res) => {

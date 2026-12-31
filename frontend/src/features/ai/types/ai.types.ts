@@ -1,7 +1,5 @@
 // Types du module Classora AI (streaming NDJSON + historique persistant).
 
-export type AIRoleGroup = "directeur" | "professeur" | "eleve";
-
 export interface AIConversation {
   id: string;
   title: string;

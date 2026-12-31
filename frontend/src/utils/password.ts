@@ -1,7 +1,6 @@
 /**
- * Mots de passe : règles lisibles, indicateur de force et génération d'un mot de
- * passe temporaire lisible (12 caractères, sans 0/O/1/I pour qu'il soit dicté
- * au téléphone sans erreur).
+ * Mots de passe : règles de validation et indicateur de force côté client.
+ * La génération du mot de passe temporaire se fait côté serveur (lib/auth.js).
  */
 
 export const PASSWORD_MIN = 8;
@@ -39,14 +38,4 @@ export function passwordError(value: string, confirm?: string): string | null {
   if (missing.length) return `Il manque : ${missing.join(", ").toLowerCase()}.`;
   if (confirm !== undefined && value !== confirm) return "Les mots de passe ne correspondent pas.";
   return null;
-}
-
-/**
- * Mot de passe temporaire de 12 caractères, lisible et prononçable par téléphone.
- * Garantit au moins une minuscule, une majuscule et un chiffre.
- * GÉNÉRÉ CÔTÉ BACKEND UNIQUEMENT (backend/api/src/lib/auth.js) — voir finish_staff_registration.
- * Cette fonction est conservée pour référence/documentation seulement.
- */
-export function generateTempPassword(): never {
-  throw new Error("generateTempPassword doit être appelé côté backend (API create-staff-account).");
 }

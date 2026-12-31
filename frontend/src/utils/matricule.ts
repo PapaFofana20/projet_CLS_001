@@ -40,11 +40,6 @@ export function generateCode(taken: readonly string[] = [], length: number = MAT
   return candidate;
 }
 
-// Génère un matricule d'école sans doublon avec les codes déjà donnés.
-export const generateMatricule = (taken: readonly string[] = []) => generateCode(taken, MATRICULE_LENGTH);
-// Génère le code élève (un caractère de plus) pour le rattachement parent.
-export const generateChildCode = (taken: readonly string[] = []) => generateCode(taken, CHILD_CODE_LENGTH);
-
 /**
  * Nettoie une saisie collée depuis WhatsApp : majuscules automatiques,
  * espaces, tirets et points tolérés, caractères ambigus retirés.
@@ -65,17 +60,4 @@ export function isValidMatricule(raw: string, length: number = MATRICULE_LENGTH)
   const v = formatMatriculeInput(raw, length);
   if (v.length !== length) return false;
   return Array.from(v).every((c) => MATRICULE_ALPHABET.includes(c));
-}
-
-/** Affichage par groupes pour la lecture à voix haute : X7K9Q reste X7K9Q (5 car.). */
-export function displayCode(raw: string): string {
-  return raw.trim().toUpperCase();
-}
-
-/** Message d'erreur affiché sous le champ, selon ce qui a été saisi. */
-export function matriculeError(raw: string): string | null {
-  const v = formatMatriculeInput(raw);
-  if (!v) return null;
-  if (v.length < MATRICULE_LENGTH) return `Il manque ${MATRICULE_LENGTH - v.length} caractère(s). Le matricule comporte ${MATRICULE_LENGTH} caractères.`;
-  return null;
 }

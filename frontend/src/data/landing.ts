@@ -15,10 +15,6 @@ const authImg = "/images/auth.webp";
 // modernes, WebP (135 Ko) en repli. L'ancien SVG pesait 6,6 Mo.
 const authBackgroundImg = "/images/auth-background.avif";
 const authBackgroundFallbackImg = "/images/auth-background.webp";
-const inscriptionsImg = "/images/feature-inscriptions.webp";
-const bulletinsImg = "/images/feature-bulletins.webp";
-const paiementsImg = "/images/feature-paiements.webp";
-const enseignantsImg = "/images/feature-enseignants.webp";
 
 export const images = {
   hero: heroImg,
@@ -108,45 +104,6 @@ export const partnerLogos: PartnerLogo[] = [
   { src: "/images/partners/partner-6.svg", alt: "Logo d'un partenaire de Classora", width: 252, height: 71 },
   { src: "/images/partners/partner-7.svg", alt: "Logo d'un partenaire de Classora", width: 407, height: 42 },
   { src: "/images/partners/partner-8.svg", alt: "Logo d'un partenaire de Classora", width: 288, height: 80 },
-];
-
-export interface Feature {
-  id: string;
-  title: string;
-  description: string;
-  image: string;
-  bullets: string[];
-}
-
-export const features: Feature[] = [
-  {
-    id: "inscriptions",
-    title: "Inscriptions simplifiées",
-    description: "Dossier élève, parents, classe et frais en 3 étapes, avec réduction fratrie appliquée automatiquement.",
-    image: inscriptionsImg,
-    bullets: ["Inscription en 3 étapes", "Frais annexes : cantine, transport, tenue", "Réduction fratrie automatique", "Dossiers numériques sécurisés"],
-  },
-  {
-    id: "bulletins",
-    title: "Bulletins automatiques",
-    description: "Moyennes, rangs et appréciations calculés pour l'élémentaire, le moyen et le secondaire, prêts à imprimer.",
-    image: bulletinsImg,
-    bullets: ["2 modèles : élémentaire et moyen/secondaire", "Coefficients par classe et série", "Rangs et appréciations automatiques", "Impression / PDF en un clic"],
-  },
-  {
-    id: "paiements",
-    title: "Paiements",
-    description: "Les parents règlent les mensualités par Wave, Orange Money ou Free Money. Reçus et relances intégrés.",
-    image: paiementsImg,
-    bullets: ["Wave, Orange Money, Free Money", "Échéancier sur 10 mois", "Reçus instantanés", "Relances des impayés"],
-  },
-  {
-    id: "enseignants",
-    title: "Enseignants et affectations",
-    description: "Matrice classes × matières, professeurs principaux, instituteurs titulaires et détection des conflits.",
-    image: enseignantsImg,
-    bullets: ["Matrice classes × matières", "Instituteur titulaire = toutes les matières", "Professeur principal", "Détection de conflits"],
-  },
 ];
 
 export const steps = [

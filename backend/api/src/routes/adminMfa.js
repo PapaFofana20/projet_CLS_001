@@ -19,11 +19,12 @@ import {
   requireAdminRole,
   auditAdmin,
   serviceClient,
+  getAgentTotpSecret,
 } from "../lib/authAdmin.js";
 import { generateTOTPSecret, buildOTPAuthURI } from "../lib/totp.js";
 import { verifyTotpForAgent } from "../lib/totpStore.js";
 import { consumePreAuthSession, peekPreAuthSession } from "../lib/mfa-sessions.js";
-import { encryptTOTPSecret, decryptTOTPSecret } from "../lib/secretCrypto.js";
+import { encryptTOTPSecret } from "../lib/secretCrypto.js";
 
 const PRE_AUTH_TTL_MS = 5 * 60_000; // durée de vie d'une session MFA vérifiée (alignée sur le pré-auth)
 import {
@@ -121,11 +122,12 @@ async function handleVerifySetup(svc, req, res) {
   const body = expectObject(req.body);
   const token = requireString(body, "token", "Le code TOTP", { min: 6, max: 6 });
 
-  if (!agent.totpSecret) {
+  const totpSecret = await getAgentTotpSecret(svc, agent.id);
+  if (!totpSecret) {
     return badRequest(res, "Aucun secret TOTP configuré. Lancez d'abord la configuration.");
   }
 
-  if (!(await verifyTotpForAgent(svc, agent.id, agent.totpSecret, token))) {
+  if (!(await verifyTotpForAgent(svc, agent.id, totpSecret, token))) {
     await auditAdmin(svc, {
       actorId: agent.authUserId,
       actorRole: agent.role,
@@ -176,7 +178,7 @@ async function handleVerify(svc, req, res) {
 
   const { data: agent, error } = await svc
     .from("admin_agents")
-    .select("id, totp_secret, totp_enabled, email, role, status, auth_user_id")
+    .select("id, totp_enabled, email, role, status, auth_user_id")
     .eq("id", agentId)
     .maybeSingle();
   if (error || !agent) {
@@ -185,11 +187,16 @@ async function handleVerify(svc, req, res) {
   if (agent.status !== "ACTIF") {
     return forbidden(res, "Ce compte administratif n'est pas actif.");
   }
-  if (agent.totp_enabled !== true || !agent.totp_secret) {
+  if (agent.totp_enabled !== true) {
     return badRequest(res, "Le MFA n'est pas activé pour ce compte.");
   }
 
-  if (!(await verifyTotpForAgent(svc, agent.id, decryptTOTPSecret(agent.totp_secret), token))) {
+  const totpSecret = await getAgentTotpSecret(svc, agent.id);
+  if (!totpSecret) {
+    return badRequest(res, "Secret TOTP introuvable ou illisible.");
+  }
+
+  if (!(await verifyTotpForAgent(svc, agent.id, totpSecret, token))) {
     return badRequest(res, "Code TOTP invalide.");
   }
 
@@ -227,11 +234,12 @@ async function handleDisable(svc, req, res) {
   const body = expectObject(req.body);
   const token = requireString(body, "token", "Le code TOTP", { min: 6, max: 6 });
 
-  if (!agent.totpSecret || agent.totpEnabled !== true) {
+  const totpSecret = await getAgentTotpSecret(svc, agent.id);
+  if (!totpSecret || agent.totpEnabled !== true) {
     return badRequest(res, "Le MFA n'est pas activé pour ce compte.");
   }
 
-  if (!(await verifyTotpForAgent(svc, agent.id, agent.totpSecret, token))) {
+  if (!(await verifyTotpForAgent(svc, agent.id, totpSecret, token))) {
     return badRequest(res, "Code TOTP invalide.");
   }
 

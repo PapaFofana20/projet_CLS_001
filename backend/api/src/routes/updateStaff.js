@@ -6,8 +6,9 @@
 
 import { audit, EMAIL_RE, SN_PHONE_RE, isStaffRole, requireDirecteur, schoolIsWritable, serviceClient } from "../lib/auth.js";
 import { badRequest, forbidden, ok, route, serverError, RATE_LIMIT_RE, logError } from "../lib/http.js";
+import { notifyAlert } from "../lib/metrics.js";
 import { enforceRateLimit } from "../lib/rateLimit.js";
-import { expectObject, optionalString, requireString, requireUuid, ValidationError } from "../lib/validate.js";
+import { expectObject, optionalString, requireUuid, ValidationError } from "../lib/validate.js";
 
 // Handler principal : POST /update-staff — modification d'un accès personnel par le directeur.
 export default route(async (req, res) => {
@@ -88,7 +89,11 @@ export default route(async (req, res) => {
             email: (target.email ?? "").toLowerCase(),
             email_confirm: true,
           });
-          if (revertError) logError("update-staff:revert-email", revertError);
+          if (revertError) {
+            logError("update-staff:revert-email", revertError);
+            // Alerter : divergence Auth/profiles à corriger manuellement.
+            try { await notifyAlert?.("update_staff_email_rollback_failed", `userId=${userId}`); } catch {}
+          }
         }
         logError("update-staff", error);
         return serverError(res);
@@ -107,18 +112,26 @@ export default route(async (req, res) => {
         // On restaure l'email Auth précédent pour éviter une divergence Auth
         // / profiles / teachers.
         if (email !== undefined && email !== (target.email ?? "").toLowerCase()) {
-          await svc.auth.admin.updateUserById(userId, {
+          const { error: revertError } = await svc.auth.admin.updateUserById(userId, {
             email: (target.email ?? "").toLowerCase(),
             email_confirm: true,
-          }).catch(() => {});
+          });
+          if (revertError) {
+            logError("update-staff:revert-email-teachers", revertError);
+            try { await notifyAlert?.("update_staff_email_rollback_failed", `userId=${userId}`); } catch {}
+          }
         }
         if (Object.keys(patch).length > 0) {
-          await svc.from("profiles").update({
+          const { error: rollbackError } = await svc.from("profiles").update({
             first_name: target.first_name,
             last_name: target.last_name,
             email: target.email,
             phone: target.phone,
-          }).eq("id", userId).catch(() => {});
+          }).eq("id", userId);
+          if (rollbackError) {
+            logError("update-staff:rollback-profiles", rollbackError);
+            try { await notifyAlert?.("update_staff_profiles_rollback_failed", `userId=${userId}`); } catch {}
+          }
         }
         logError("update-staff", error);
         return serverError(res);
@@ -129,17 +142,25 @@ export default route(async (req, res) => {
       const { error } = await svc.from("teachers").update({ specialties }).eq("id", target.teacher_id);
       if (error) {
         // Rollback des modifications précédentes (profils + email Auth).
-        await svc.from("profiles").update({
+        const { error: rollbackError } = await svc.from("profiles").update({
           first_name: target.first_name,
           last_name: target.last_name,
           email: target.email,
           phone: target.phone,
-        }).eq("id", userId).catch(() => {});
+        }).eq("id", userId);
+        if (rollbackError) {
+          logError("update-staff:rollback-profiles-specialties", rollbackError);
+          try { await notifyAlert?.("update_staff_profiles_rollback_failed", `userId=${userId}`); } catch {}
+        }
         if (email !== undefined && email !== (target.email ?? "").toLowerCase()) {
-          await svc.auth.admin.updateUserById(userId, {
+          const { error: revertError } = await svc.auth.admin.updateUserById(userId, {
             email: (target.email ?? "").toLowerCase(),
             email_confirm: true,
-          }).catch(() => {});
+          });
+          if (revertError) {
+            logError("update-staff:revert-email-specialties", revertError);
+            try { await notifyAlert?.("update_staff_email_rollback_failed", `userId=${userId}`); } catch {}
+          }
         }
         logError("update-staff", error);
         return serverError(res);

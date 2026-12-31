@@ -1,5 +1,5 @@
-// Données de base de l'école : cycles, niveaux, périodes et frais de référence.
-import type { Cycle, Level, LevelFees, Period, PeriodType } from "@/types";
+// Données de base de l'école : cycles, niveaux et périodes.
+import type { Cycle, Level, Period, PeriodType } from "@/types";
 
 /**
  * Date du jour (ISO aaaa-mm-jj), évaluée À CHAQUE APPEL : une constante figée
@@ -44,51 +44,7 @@ export const levels: Level[] = [
 
 export const SERIES_OPTIONS = ["L", "L1", "L2", "S1", "S2", "S3"];
 
-export const SCHOOL_MONTHS: { label: string; year: number; month: number }[] = [
-  { label: "Octobre", year: 2026, month: 10 },
-  { label: "Novembre", year: 2026, month: 11 },
-  { label: "Décembre", year: 2026, month: 12 },
-  { label: "Janvier", year: 2027, month: 1 },
-  { label: "Février", year: 2027, month: 2 },
-  { label: "Mars", year: 2027, month: 3 },
-  { label: "Avril", year: 2027, month: 4 },
-  { label: "Mai", year: 2027, month: 5 },
-  { label: "Juin", year: 2027, month: 6 },
-  { label: "Juillet", year: 2027, month: 7 },
-];
-
 export const CONDUCT_OPTIONS = ["Excellente", "Très bonne", "Bonne", "Passable", "À surveiller"];
-
-/** Frais de référence — multipliés par `feesFactor` selon l'école (data/schools). */
-export const DEFAULT_FEES: Record<string, LevelFees> = {
-  ci: { inscription: 30000, mensualite: 20000 },
-  cp: { inscription: 30000, mensualite: 20000 },
-  ce1: { inscription: 30000, mensualite: 22500 },
-  ce2: { inscription: 30000, mensualite: 25000 },
-  cm1: { inscription: 35000, mensualite: 25000 },
-  cm2: { inscription: 35000, mensualite: 27500 },
-  "6e": { inscription: 40000, mensualite: 30000 },
-  "5e": { inscription: 40000, mensualite: 30000 },
-  "4e": { inscription: 40000, mensualite: 32500 },
-  "3e": { inscription: 45000, mensualite: 35000 },
-  "2nde": { inscription: 50000, mensualite: 40000 },
-  "1ere": { inscription: 50000, mensualite: 42500 },
-  tle: { inscription: 55000, mensualite: 45000 },
-};
-
-export const DEFAULT_ANNEX_FEES = { cantine: 10000, transport: 15000, tenue: 12000 };
-
-export const DEFAULT_SIBLING_DISCOUNT = 10;
-
-/** Arrondi à 500 FCFA (usage interne aux données de démonstration). */
-export const roundFee = (value: number): number => Math.round(value / 500) * 500;
-
-// Applique un facteur d'école aux frais de référence, arrondis à 500 FCFA.
-export function scaleFees(factor: number): Record<string, LevelFees> {
-  return Object.fromEntries(
-    Object.entries(DEFAULT_FEES).map(([id, f]) => [id, { inscription: roundFee(f.inscription * factor), mensualite: roundFee(f.mensualite * factor) }]),
-  );
-}
 
 // Liste des périodes selon le découpage choisi : semestres ou trimestres.
 export function getPeriods(type: PeriodType): Period[] {

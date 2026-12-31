@@ -80,5 +80,3 @@ export function publicPlatformStatus(settings) {
     sessionTimeoutMinutes: settings.sessionTimeoutMinutes,
   };
 }
-
-export { mapRow as mapPlatformSettingsRow };

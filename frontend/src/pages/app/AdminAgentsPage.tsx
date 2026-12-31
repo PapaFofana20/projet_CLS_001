@@ -91,8 +91,8 @@ export default function AdminAgentsPage() {
       setShowCreate(false);
       setForm({ role: "agent_suivi", firstName: "", lastName: "", email: "", phone: "", password: "" });
       state.reload();
-    } catch (e: any) {
-      setCreateError(e.message || "Erreur lors de la création de l'agent.");
+    } catch (e: unknown) {
+      setCreateError(e instanceof Error ? e.message : "Erreur lors de la création de l'agent.");
     } finally {
       setCreating(false);
     }

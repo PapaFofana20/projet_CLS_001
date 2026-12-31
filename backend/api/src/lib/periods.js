@@ -49,9 +49,3 @@ export function daysBetween(a, b) {
   if (Number.isNaN(start) || Number.isNaN(end)) return null;
   return Math.round((end - start) / 86_400_000);
 }
-
-/** Libellé court et lisible d'une date AAAA-MM-JJ. */
-export function shortDay(iso) {
-  const [y, m, d] = String(iso).slice(0, 10).split("-");
-  return y && m && d ? `${d}/${m}/${y}` : "—";
-}

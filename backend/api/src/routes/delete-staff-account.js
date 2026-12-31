@@ -10,9 +10,9 @@
  */
 
 import { audit, isStaffRole, requireDirecteur, revokeUserSessions, schoolIsWritable, serviceClient } from "../lib/auth.js";
-import { badRequest, forbidden, notFound, ok, route, serverError, RATE_LIMIT_RE, logError } from "../lib/http.js";
+import { badRequest, ok, route, serverError, RATE_LIMIT_RE, logError } from "../lib/http.js";
 import { enforceRateLimit } from "../lib/rateLimit.js";
-import { expectObject, requireUuid, ValidationError } from "../lib/validate.js";
+import { expectObject, requireUuid } from "../lib/validate.js";
 
 // Handler principal : POST /delete-staff-account — suppression définitive d'un accès personnel.
 export default route(async (req, res) => {

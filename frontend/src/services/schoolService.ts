@@ -2,7 +2,7 @@ import type { ClassRoom, ClassSubject, Cycle, Level, School, SchoolSettings, Sub
 import { levels } from "@/data/school";
 import { supabase } from "@/lib/supabase";
 import { callFunction } from "@/lib/functions";
-import { classSubjectsOf, classesOf, db, hydrate, respond, schoolOf, settingsOf, studentsOf } from "./db";
+import { classSubjectsOf, classesOf, db, hydrate, schoolOf, settingsOf, studentsOf } from "./db";
 
 // École : réglages, matricule, classes, matières et coefficients (schools, class_rooms, subjects…).
 
@@ -52,12 +52,6 @@ export const getSchoolOverview = (schoolId: string): Promise<SchoolOverview> =>
 function subjectsOfCached(schoolId: string): Subject[] {
   return db.subjects.filter((s) => s.schoolId === schoolId);
 }
-
-// Toutes les écoles du cache (liste publique ou admin).
-export const listSchools = (): Promise<School[]> => respond(() => db.schools);
-
-// Une l'école par son id, ou null si elle n'est pas dans le cache.
-export const getSchool = (schoolId: string): Promise<School | null> => respond(() => schoolOf(schoolId) ?? null);
 
 // Met à jour les réglages, les frais et l'identité de l'école (plusieurs tables).
 export function updateSettings(schoolId: string, patch: Partial<SchoolSettings>): Promise<SchoolSettings> {
@@ -166,16 +160,6 @@ export async function verifyMatricule(raw: string): Promise<MatriculeCheck> {
   return { ok: result.ok, reason: (result.reason as MatriculeCheck["reason"]) ?? null, message: result.message };
 }
 
-/** Matricule attribué au premier paiement confirmé (renvoie l'école à jour). */
-export function generateMatriculeFor(schoolId: string): Promise<School> {
-  return (async () => {
-    await hydrate("schools");
-    const school = schoolOf(schoolId);
-    if (!school) throw new Error("École introuvable.");
-    return school;
-  })();
-}
-
 /** Interrupteur du directeur : ouvre ou ferme les inscriptions (le matricule ne change pas). */
 export function toggleRegistration(schoolId: string, open: boolean): Promise<School> {
   return (async () => {
@@ -194,22 +178,6 @@ export function setAutoApprove(schoolId: string, value: boolean): Promise<School
     const { error } = await supabase.from("schools").update({ auto_approve_students: value }).eq("id", schoolId);
     if (error) throw new Error(/row-level/i.test(error.message) ? "Seule la direction modifie l'école." : error.message);
     await hydrate("schools");
-    const school = schoolOf(schoolId);
-    if (!school) throw new Error("École introuvable.");
-    return school;
-  })();
-}
-
-// Met à jour les infos administratives d'une école (nom, ville, contacts, cycles).
-export function updateSchool(schoolId: string, patch: Partial<Pick<School, "name" | "city" | "address" | "phone" | "email" | "cycles">>): Promise<School> {
-  return (async () => {
-    const body: Record<string, unknown> = {};
-    for (const k of ["name", "city", "address", "phone", "email", "cycles"] as const) {
-      if (patch[k] !== undefined) body[k] = patch[k];
-    }
-    const { error } = await supabase.from("schools").update(body).eq("id", schoolId);
-    if (error) throw new Error(/row-level/i.test(error.message) ? "L'identité de l'école est modifiable par la direction uniquement." : error.message);
-    await Promise.all([hydrate("schools"), hydrate("settings")]);
     const school = schoolOf(schoolId);
     if (!school) throw new Error("École introuvable.");
     return school;
@@ -352,36 +320,3 @@ export function deleteClass(schoolId: string, classId: string): Promise<void> {
     await Promise.all([hydrate("classes"), hydrate("classSubjects"), hydrate("assignments")]);
   })();
 }
-
-// Change la capacité d'une classe (refuse si l'effectif actuel est supérieur).
-export function updateClassCapacity(schoolId: string, classId: string, capacity: number): Promise<void> {
-  return (async () => {
-    const { error } = await supabase.from("class_rooms").update({ capacity }).eq("id", classId).eq("school_id", schoolId);
-    if (error) throw new Error(/Capacité|capacity|déjà/i.test(error.message) ? `La classe contient déjà ${studentsOf(schoolId).filter((s) => s.classId === classId).length} élèves.` : /read-only|row-level/i.test(error.message) ? "Mode lecture seule : l'abonnement de votre école est expiré. Les modifications sont désactivées." : error.message);
-    await hydrate("classes");
-  })();
-}
-
-/* ------------------------------------------------------------------ */
-/* Classes ouvertes à l'inscription (utilisé par /inscription)          */
-/* ------------------------------------------------------------------ */
-
-export interface OpenClass {
-  id: string;
-  name: string;
-  cycle: Cycle;
-  levelLabel: string;
-  capacity: number;
-  filled: number;
-}
-
-/** Classes ouvertes pour le formulaire public (RPC appelable par anon). */
-export const openClassesFor = (schoolId: string): Promise<OpenClass[]> =>
-  (async () => {
-    const { data, error } = await supabase.rpc("open_classes", { p_school_id: schoolId });
-    if (error) return [];
-    const rows = (data ?? []) as { class_id: string; name: string; cycle: Cycle; level_label: string; capacity: number; filled: number }[];
-    return rows
-      .map((r) => ({ id: r.class_id, name: r.name, cycle: r.cycle, levelLabel: r.level_label, capacity: r.capacity, filled: r.filled }))
-      .sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));
-  })();

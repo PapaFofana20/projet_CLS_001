@@ -69,34 +69,3 @@ export function PasswordField({ label = "Mot de passe", value, onChange, error, 
     </div>
   );
 }
-
-/** Champ mot de passe temporaire : affichage / copie / génération. */
-export function TempPasswordField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  const [show, setShow] = useState(false);
-  return (
-    <div>
-      <div className="relative">
-        <Input
-          label="Mot de passe temporaire"
-          icon="key"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onPaste={(e) => {
-            const text = e.clipboardData.getData("text").trim();
-            if (text) {
-              e.preventDefault();
-              onChange(text);
-            }
-          }}
-          hint=" Communiqué à l'enseignant : il devra le changer à sa première connexion."
-        />
-        <div className="absolute right-1 top-[29px] flex gap-1">
-          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"} className="grid size-11 place-items-center rounded-full text-forest/70 hover:bg-mist">
-            <Icon name={show ? "visibility_off" : "visibility"} className="text-[20px]" />
-          </button>
-        </div>
-      </div>
-      <p className={cn("mt-2 rounded-xl bg-mist px-3 py-2 text-center font-mono text-lg tracking-widest", !show && "select-none blur-[3px]")}>{value || "—"}</p>
-    </div>
-  );
-}

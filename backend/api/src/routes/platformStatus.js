@@ -41,18 +41,15 @@ export default route(async (req, res) => {
   } catch (e) {
     // Fail-closed SANS cache : en cas d'erreur SQL on ne renvoie PAS les
     // valeurs par défaut (registrationOpen: true) — ce serait annoncer
-    // « inscriptions ouvertes » alors que l'état réel est inconnu. On
-    // publie un état explicite « indisponible », non mis en cache afin que
-    // la prochaine requête retente la lecture réelle.
+    // « inscriptions ouvertes » alors que l'état réel est inconnu. On publie
+    // une erreur 503 explicite afin que le front affiche « service
+    // indisponible » plutôt qu'une bannière de maintenance factice.
     console.warn("[platform-status] état indisponible (lecture SQL en échec) :", e?.message ?? e);
     res.setHeader("Cache-Control", "no-store");
     return ok(res, {
-      ...publicPlatformStatus(DEFAULT_PLATFORM_SETTINGS),
-      registrationOpen: false,
-      maintenanceMode: true,
-      maintenanceMessage: "État de la plateforme indisponible. Réessayez dans un instant.",
+      error: "État de la plateforme indisponible. Réessayez dans un instant.",
       status: "indisponible",
       migrationApplied: false,
-    });
+    }, 503);
   }
 });

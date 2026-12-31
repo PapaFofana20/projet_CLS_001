@@ -1,8 +1,6 @@
-/**
- * Authentification et autorisation des agents administratifs Classora.
- * L'identité vient du profil admin_agents (table séparée de profiles),
- * jamais du client. Seul un agent ACTIF peut accéder aux routes admin.
- */
+// Authentification et autorisation des agents administratifs Classora.
+// L'identité vient du profil admin_agents (table séparée de profiles),
+// jamais du client. Seul un agent ACTIF peut accéder aux routes admin.
 
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_URL, SERVICE_KEY } from "../config.js";
@@ -49,6 +47,10 @@ export async function getAuthenticatedUser(svc, req) {
 /**
  * Récupère le profil admin_agent de l'appelant.
  * Renvoie { caller, agent } ou null si aucun profil admin.
+ *
+ * Le secret TOTP n'est PAS sélectionné ici : il n'est récupéré que dans
+ * les routes MFA qui en ont réellement besoin (évite d'exposer le secret
+ * chiffré en mémoire pour toutes les requêtes admin).
  */
 export async function getCallerAdminAgent(svc, req) {
   const user = await getAuthenticatedUser(svc, req);
@@ -56,26 +58,11 @@ export async function getCallerAdminAgent(svc, req) {
 
   const { data: agent, error } = await svc
     .from("admin_agents")
-    .select("id, matricule, role, status, first_name, last_name, email, phone, auth_user_id, totp_secret, totp_enabled, totp_enabled_at, created_at")
+    .select("id, matricule, role, status, first_name, last_name, email, phone, auth_user_id, totp_enabled, totp_enabled_at, created_at")
     .eq("auth_user_id", user.id)
     .maybeSingle();
 
   if (error || !agent) return null;
-
-  // Fail-closed : un secret TOTP illisible (clé tournée, corruption) ne doit
-  // pas désactiver silencieusement le second facteur. On refuse l'accès et
-  // on alerte pour forcer le ré-enrôlement.
-  let totpSecret = null;
-  let totpEnabled = agent.totp_enabled === true;
-  if (agent.totp_secret) {
-    try {
-      totpSecret = decryptTOTPSecret(agent.totp_secret);
-    } catch (e) {
-      logError("auth-admin:decrypt-totp", e);
-      try { notifyAlert?.("mfa_decrypt_failed", e?.message ?? String(e)); } catch {}
-      return null;
-    }
-  }
 
   return {
     caller: {
@@ -100,12 +87,28 @@ export async function getCallerAdminAgent(svc, req) {
       email: agent.email,
       phone: agent.phone,
       authUserId: agent.auth_user_id,
-      totpSecret,
-      totpEnabled,
+      totpEnabled: agent.totp_enabled === true,
       totpEnabledAt: agent.totp_enabled_at ?? null,
       createdAt: agent.created_at,
     },
   };
+}
+
+/** Récupère le secret TOTP déchiffré d'un agent (uniquement routes MFA). */
+export async function getAgentTotpSecret(svc, agentId) {
+  const { data: agent, error } = await svc
+    .from("admin_agents")
+    .select("totp_secret")
+    .eq("id", agentId)
+    .maybeSingle();
+  if (error || !agent || !agent.totp_secret) return null;
+  try {
+    return decryptTOTPSecret(agent.totp_secret);
+  } catch (e) {
+    logError("auth-admin:decrypt-totp", e);
+    try { notifyAlert?.("mfa_decrypt_failed", e?.message ?? String(e)); } catch {}
+    return null;
+  }
 }
 
 /**
@@ -123,7 +126,7 @@ export async function hasValidMfaSession(svc, agentId) {
     .gt("expires_at", new Date().toISOString())
     .limit(1);
   if (error) {
-    // Erreur infra : on �choue ferm� mais on alerte (pas un simple "pas de session").
+    // Erreur infra : on échoue fermé mais on alerte (pas un simple "pas de session").
     console.warn("[mfa-session] erreur de lecture :", error?.message ?? String(error));
     try { notifyAlert?.("mfa_session_read_failed", error?.message ?? String(error)); } catch {}
     return false;
@@ -180,15 +183,6 @@ export async function requireSuperAdmin(svc, req, res) {
 }
 
 /**
- * Génère une matricule administrative unique (CLA-ADM-000001) via RPC service_role.
- */
-export async function generateAdminMatricule(svc) {
-  const { data, error } = await svc.rpc("generate_admin_matricule");
-  if (error || !data) throw new Error("Impossible de générer la matricule administrative.");
-  return data;
-}
-
-/**
  * Journal d'audit pour les actions administratives (school_id = null).
  */
 export async function auditAdmin(svc, entry) {
@@ -203,7 +197,7 @@ export async function auditAdmin(svc, entry) {
       payload: entry.payload ?? {},
     });
   } catch (e) {
-    console.warn("[audit-admin] �chec d'insertion :", e?.message ?? String(e));
+    console.warn("[audit-admin] échec d'insertion :", e?.message ?? String(e));
     try { notifyAlert?.("audit_insert_failed", e?.message ?? String(e)); } catch {}
   }
 }

@@ -7,6 +7,24 @@
 import { getCallerProfile, serviceClient } from "../auth.js";
 import { AI_CONFIG } from "./aiConfig.js";
 
+// Nom d'établissement (non personnel, stable) : évite une lecture DB à chaque
+// message. L'authentification et le rôle sont TOUJOURS vérifiés via le JWT.
+const SCHOOL_NAME_TTL_MS = 5 * 60_000;
+const schoolNameCache = new Map();
+
+async function schoolNameOf(svc, schoolId) {
+  const cached = schoolNameCache.get(schoolId);
+  if (cached && Date.now() - cached.at < SCHOOL_NAME_TTL_MS) return cached.name;
+  const { data: school } = await svc
+    .from("schools")
+    .select("name")
+    .eq("id", schoolId)
+    .maybeSingle();
+  const name = school?.name ?? "";
+  schoolNameCache.set(schoolId, { name, at: Date.now() });
+  return name;
+}
+
 /** Groupes de profils utilisés par les outils et les instructions système. */
 export const AI_ROLE_GROUP = Object.freeze({
   directeur: "directeur",
@@ -41,13 +59,6 @@ export async function resolveAiContext(req, res, helpers) {
     return null;
   }
 
-  // Nom d'établissement uniquement (non personnel), pour contextualiser le prompt.
-  const { data: school } = await svc
-    .from("schools")
-    .select("name")
-    .eq("id", caller.schoolId)
-    .maybeSingle();
-
   return {
     userId: caller.id,
     schoolId: caller.schoolId,
@@ -56,7 +67,7 @@ export async function resolveAiContext(req, res, helpers) {
     teacherId: caller.teacherId ?? null,
     studentId: caller.studentId ?? null,
     parentId: caller.parentId ?? null,
-    schoolName: school?.name ?? "",
+    schoolName: await schoolNameOf(svc, caller.schoolId),
     svc,
   };
 }

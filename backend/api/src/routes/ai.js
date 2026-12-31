@@ -19,6 +19,8 @@
 import { AI_CONFIG, isAiConfigured } from "../lib/ai/aiConfig.js";
 import { AiAbortedError, AiUnavailableError } from "../lib/ai/baseProvider.js";
 import { streamChatCompletion } from "../lib/ai/ai-provider.js";
+import { classifyRequest, optionsForMode } from "../lib/ai/router.js";
+import { stripReasoningBlocks, stripReasoningPatterns } from "../lib/ai/sanitize.js";
 import { resolveAiContext, canUseTool } from "../lib/ai/permissions.js";
 import { ROLE_LABELS, SUGGESTIONS_BY_ROLE, buildSystemPrompt } from "../lib/ai/systemPrompts.js";
 import { TOOL_REGISTRY, crowllmToolDefinitions } from "../lib/ai/toolRegistry.js";
@@ -154,13 +156,13 @@ function startStream(res) {
   };
 }
 
-/** Boucle agentique : un seul agent, outils locaux, streaming progressif. */
-async function runAgent({ ctx, req, res, history, emit, lastUserContent = null, model = undefined }) {
+/** Boucle agentique : routage par mode, outils locaux, streaming du seul texte final. */
+async function runAgent({ ctx, req, res, history, emit, lastUserContent = null, route }) {
   const controller = new AbortController();
   let timer;
   const armTimeout = () => {
     clearTimeout(timer);
-    timer = setTimeout(() => controller.abort(), AI_CONFIG.requestTimeoutMs);
+    timer = setTimeout(() => controller.abort(), route.timeoutMs);
   };
   // `req.on("close")` se déclenche aussi à la fin normale de la lecture du
   // corps en Node >= 16 : on écoute uniquement la fermeture de la réponse et
@@ -170,15 +172,14 @@ async function runAgent({ ctx, req, res, history, emit, lastUserContent = null, 
   req.on("aborted", onClose);
   res.on("close", onResClose);
 
-  const contextHistory = history.slice(-AI_CONFIG.maxContextMessages);
-  const tools = crowllmToolDefinitions(ctx);
+  const contextHistory = history.slice(-route.maxContextMessages);
+  const tools = route.toolsEnabled ? crowllmToolDefinitions(ctx) : [];
+  const maxToolTurns = route.toolsEnabled ? AI_CONFIG.maxToolTurns : 0;
   const systemPrompt = buildSystemPrompt({
     role: ctx.role,
     group: ctx.group,
     schoolName: ctx.schoolName,
-    teacherId: ctx.teacherId,
-    parentId: ctx.parentId,
-    studentId: ctx.studentId,
+    mode: route.mode,
   });
   const messages = [
     { role: "system", content: systemPrompt },
@@ -191,25 +192,45 @@ async function runAgent({ ctx, req, res, history, emit, lastUserContent = null, 
   let fullContent = "";
 
   try {
-    for (let turn = 0; turn <= AI_CONFIG.maxToolTurns; turn++) {
+    for (let turn = 0; turn <= maxToolTurns; turn++) {
       if (controller.signal.aborted) throw new AiAbortedError();
       armTimeout();
+      // Un tour susceptible d'appeler un outil ne diffuse PAS son texte :
+      // il s'agit souvent de commentaires de raisonnement (« je vais vérifier… »).
+      // Seul le tour sans outil (réponse finale) est streamé au client.
+      const directStream = !route.toolsEnabled || turn === maxToolTurns;
+      const turnChunks = [];
       const result = await streamChatCompletion({
         messages,
-        model,
-        ...(turn < AI_CONFIG.maxToolTurns ? { tools } : {}),
+        model: route.model,
+        maxTokens: route.maxTokens,
+        ...(turn < maxToolTurns ? { tools } : {}),
         signal: controller.signal,
         onDelta: (text) => {
-          fullContent += text;
-          emit({ type: "delta", text });
+          if (directStream) {
+            const clean = stripReasoningPatterns(text);
+            if (clean) {
+              fullContent += clean;
+              emit({ type: "delta", text: clean });
+            }
+          } else {
+            turnChunks.push(text);
+          }
         },
       });
 
       if (!result.toolCalls.length) {
-        return fullContent;
+        if (!directStream) {
+          for (const text of turnChunks) {
+            fullContent += text;
+            emit({ type: "delta", text });
+          }
+        }
+        return stripReasoningBlocks(fullContent);
       }
 
-      // Tour d'outils : jamais de réponse finale partielle enregistrée.
+      // Tour d'outils : turnChunks est volontairement jeté (aucun texte interne
+      // ne parvient au client ni n'est persisté).
       messages.push({
         role: "assistant",
         content: result.content || null,
@@ -261,7 +282,7 @@ async function runAgent({ ctx, req, res, history, emit, lastUserContent = null, 
     if (!fullContent.trim()) {
       throw new AiUnavailableError("Classora IA n'a pas pu terminer sa réponse. Réessayez.");
     }
-    return fullContent;
+    return stripReasoningBlocks(fullContent);
   } finally {
     clearTimeout(timer);
     req.off("aborted", onClose);
@@ -306,14 +327,19 @@ async function handleChat(ctx, req, res) {
     ? `${userPrompt}\n[Pièces jointes : ${attachments.map((a) => a.name).join(", ")}]`
     : userPrompt;
 
-  let conversation = conversationId ? await loadConversation(ctx, conversationId) : null;
+  let [conversation, initialMessages] = conversationId
+    ? await Promise.all([
+      loadConversation(ctx, conversationId),
+      loadMessages(ctx, conversationId, regenerate ? AI_CONFIG.maxContextMessages + 4 : AI_CONFIG.maxContextMessages),
+    ])
+    : [null, []];
   if (conversationId && !conversation) return notFound(res, "Conversation introuvable.");
 
   let history;
   let userText;
   if (regenerate) {
     if (!conversation) return badRequest(res, "Une conversation est requise pour régénérer une réponse.");
-    history = await loadMessages(ctx, conversation.id, AI_CONFIG.maxContextMessages + 4);
+    history = initialMessages;
     // Supprime la dernière réponse assistant (et tout message qui la suit).
     const lastAssistant = [...history].reverse().find((m) => m.role === "assistant");
     if (!lastAssistant) return badRequest(res, "Aucune réponse à régénérer.");
@@ -336,9 +362,8 @@ async function handleChat(ctx, req, res) {
       }
       conversation = data;
     }
-    const existing = await loadMessages(ctx, conversation.id, AI_CONFIG.maxContextMessages);
     const saved = await saveMessage(ctx, conversation.id, "user", persistedUserText);
-    history = [...existing, { id: saved.id, role: "user", content: persistedUserText, created_at: saved.created_at }];
+    history = [...initialMessages, { id: saved.id, role: "user", content: persistedUserText, created_at: saved.created_at }];
     userText = persistedUserText;
   }
 
@@ -350,10 +375,10 @@ async function handleChat(ctx, req, res) {
   }
 
   try {
+    const route = optionsForMode(classifyRequest({ text: userText, attachments }), { hasImage });
     const content = await runAgent({
-      ctx, req, res, history, emit,
+      ctx, req, res, history, emit, route,
       lastUserContent: attachments.length ? buildModelUserContent(userPrompt, attachments) : null,
-      model: hasImage ? AI_CONFIG.visionModel : undefined,
     });
     const saved = await saveMessage(ctx, conversation.id, "assistant", content);
     emit({ type: "done", messageId: saved.id, content, createdAt: saved.created_at });

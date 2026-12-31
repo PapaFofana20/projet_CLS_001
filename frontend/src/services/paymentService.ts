@@ -22,11 +22,6 @@ export function listParentPayments(actor: SessionUser): Promise<PaymentRow[]> {
   });
 }
 
-// Paiements bruts d'un élève donné (sans l'enrichissement d'affichage).
-export function listStudentPayments(schoolId: string, studentId: string): Promise<Payment[]> {
-  return respond(() => paymentsOf(schoolId).filter((p) => p.studentId === studentId));
-}
-
 // Les RPC de statut exigent une référence non vide pour « Payé ». La base en
 // génère une depuis la migration 58 ; on en fournit aussi une ici pour rester
 // compatible avec une base n'ayant reçu que la migration 46.

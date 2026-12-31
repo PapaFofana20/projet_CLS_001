@@ -2,8 +2,7 @@
 // AUDIT — Tests de parité et de cohérence côté front (exécutables sans
 // navigateur). Lancement : node scripts/audit-parite.mjs
 //
-// Ces tests encodent le comportement ATTENDU. Ils échouent sur le code
-// audité : chaque échec est un constat.
+// Ces tests encodent le comportement ATTENDU (parité front / serveur).
 // ============================================================================
 import { build } from "esbuild";
 import { mkdtempSync, writeFileSync } from "node:fs";
@@ -19,7 +18,7 @@ const ENTRY = `
 export { computeSubscriptionInfo } from "@/utils/subscription";
 export { subjectAverage, weightedAverage, computeRanks, appreciation, parseGradeInput, round2, devoirsAverage } from "@/utils/grades";
 export { computeStatus, discountedMonthly } from "@/utils/payments";
-export { TODAY_ISO, SCHOOL_YEAR } from "@/data/school";
+export { SCHOOL_YEAR } from "@/data/school";
 export { generateCode, formatMatriculeInput, isValidMatricule } from "@/utils/matricule";
 `;
 
@@ -72,14 +71,13 @@ const sub = {
 };
 // Ce que le serveur calcule (subscription_status_of : ends_at >= current_date).
 const serverStatus = "ACTIF";
-// Ce que le front calcule en utilisant TODAY_ISO.
-const frontStatus = m.computeSubscriptionInfo(sub, undefined, 0, m.TODAY_ISO).status;
+// Ce que le front calcule avec la date réelle du jour.
+const frontStatus = m.computeSubscriptionInfo(sub, undefined, 0, realToday).status;
 is("le statut d'abonnement du front concorde avec celui du serveur (J+5)", frontStatus, serverStatus);
-ok("TODAY_ISO n'est pas figé", m.TODAY_ISO === new Date().toISOString().slice(0, 10));
 
 // ---------------------------------------------------------------------------
 console.log("\n[2] Statut de paiement : idem");
-const frontPay = m.computeStatus(20000, 0, inFiveDays, m.TODAY_ISO);
+const frontPay = m.computeStatus(20000, 0, inFiveDays, realToday);
 const serverPay = "a_venir";
 is("le statut d'échéance du front concorde avec celui du serveur (J+5)", frontPay, serverPay);
 

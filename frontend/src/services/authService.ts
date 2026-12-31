@@ -485,9 +485,10 @@ export async function changePassword(actor: SessionUser, currentPassword: string
 }
 
 // Met à jour le profil de l'utilisateur connecté (table profiles).
-// L'e-mail vit dans Auth ET dans profiles : on met d'abord Auth à jour pour
-// ne pas laisser les deux sources diverger (un changement d'e-mail Supabase
-// peut déclencher une confirmation, mais la demande est bien enregistrée).
+// L'e-mail vit dans Auth ET dans profiles : on met d'abord profiles à jour,
+// puis Auth, afin qu'en cas d'échec d'une des deux écritures, les deux sources
+// ne divergent pas de manière bloquante (l'utilisateur peut toujours se
+// connecter avec l'e-mail encore présent dans Auth).
 export function updateProfile(
   actor: SessionUser,
   patch: { firstName?: string; lastName?: string; email?: string; phone?: string; currentPassword?: string },
@@ -497,29 +498,42 @@ export function updateProfile(
     if (patch.firstName !== undefined) payload.first_name = patch.firstName.trim();
     if (patch.lastName !== undefined) payload.last_name = patch.lastName.trim();
     if (patch.phone !== undefined) payload.phone = patch.phone.trim();
+    let newEmail: string | undefined;
     if (patch.email !== undefined) {
-      const email = patch.email.trim();
-      const { error: authError } = await supabase.auth.updateUser({ email });
+      newEmail = patch.email.trim();
+      payload.email = newEmail;
+    }
+
+    // 1. Écrire d'abord dans profiles (source de vérité applicative).
+    if (Object.keys(payload).length) {
+      const { error } = await supabase.from("profiles").update(payload).eq("id", actor.id);
+      if (error) {
+        throw new Error(/duplicate/i.test(error.message) ? "Un compte existe déjà avec cet e-mail." : error.message);
+      }
+    }
+
+    // 2. Puis synchroniser l'e-mail dans Auth (si changé).
+    if (newEmail !== undefined && newEmail !== actor.email) {
+      const { error: authError } = await supabase.auth.updateUser({ email: newEmail });
       if (authError) {
+        // L'e-mail Auth n'a pas pu être mis à jour : on restaure l'ancien dans
+        // profiles pour éviter une divergence bloquante.
+        const { error: rollbackError } = await supabase
+          .from("profiles")
+          .update({ email: actor.email })
+          .eq("id", actor.id);
+        if (rollbackError) {
+          // Échec du rollback : alerter, l'administrateur doit intervenir manuellement.
+          console.error("[updateProfile] rollback e-mail échoué :", rollbackError.message);
+        }
         throw new Error(
           /duplicate|already/i.test(authError.message)
             ? "Un compte existe déjà avec cet e-mail."
             : "Impossible de modifier l'adresse e-mail. Réessayez.",
         );
       }
-      payload.email = email;
     }
-    if (Object.keys(payload).length) {
-      const { error } = await supabase.from("profiles").update(payload).eq("id", actor.id);
-      if (error) {
-        // Compensation : l'e-mail Auth a déjà été modifié — le rétablir pour
-        // éviter une divergence Auth / profiles en cas d'échec du profil.
-        if (payload.email !== undefined) {
-          await supabase.auth.updateUser({ email: actor.email });
-        }
-        throw new Error(/duplicate/i.test(error.message) ? "Un compte existe déjà avec cet e-mail." : error.message);
-      }
-    }
+
     await hydrate("users");
     const account = db.users.find((u) => u.id === actor.id);
     if (!account) throw new Error("Compte introuvable.");
@@ -536,7 +550,16 @@ export async function requestPasswordReset(email: string): Promise<void> {
 }
 
 // Définit le nouveau mot de passe après ouverture du lien de réinitialisation.
+// Cette fonction doit UNIQUEMENT être appelée depuis la page de réinitialisation
+// atteinte via le lien envoyé par e-mail (resetPasswordForEmail). Le jeton de
+// récupération contenu dans l'URL du lien autorise Supabase à modifier le mot de
+// passe sans connaître l'ancien. Appelée depuis une session de connexion normale,
+// elle permettrait à un détenteur de jeton volé de verrouiller le compte.
 export async function resetPassword(nextPassword: string): Promise<void> {
+  const { data: session } = await supabase.auth.getSession();
+  if (!session?.session?.user) {
+    throw new Error("Aucune session de réinitialisation active. Reconnectez-vous.");
+  }
   const { error } = await supabase.auth.updateUser({ password: nextPassword });
   if (error) throw new Error("Impossible de réinitialiser le mot de passe. Le lien a peut-être expiré.");
   // Le drapeau must_change_password est levé automatiquement par le trigger

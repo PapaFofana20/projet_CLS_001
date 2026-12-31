@@ -39,52 +39,6 @@ export function listTeacherRows(schoolId: string): Promise<TeacherRow[]> {
   })();
 }
 
-export interface NewTeacherInput {
-  firstName: string;
-  lastName: string;
-  kind: Teacher["kind"];
-  email: string;
-  phone: string;
-  specialties: string[];
-}
-
-// Crée un enseignant (direction uniquement), puis recharge le cache enseignants.
-export function createTeacher(actor: SessionUser, input: NewTeacherInput): Promise<Teacher> {
-  return (async () => {
-    ensureWritable(actor);
-    if (teachersOf(actor.schoolId).some((t) => t.email.toLowerCase() === input.email.toLowerCase())) {
-      throw new Error("Un enseignant avec cet e-mail existe déjà dans votre école.");
-    }
-    const { data, error } = await supabase
-      .from("teachers")
-      .insert({
-        school_id: actor.schoolId,
-        kind: input.kind,
-        first_name: input.firstName.trim(),
-        last_name: input.lastName.trim(),
-        email: input.email.trim(),
-        phone: input.phone.trim(),
-        specialties: input.specialties,
-      })
-      .select("id")
-      .single();
-    if (error) {
-      // Traduit les erreurs SQL brutes en messages clairs pour l'utilisateur.
-      if (/row-level security/.test(error.message) || /règle/i.test(error.message)) {
-        throw new Error("Seule la direction peut créer un enseignant.");
-      }
-      if (/exists|duplicate|unique/i.test(error.message)) {
-        throw new Error("Un enseignant avec cet e-mail existe déjà dans votre école.");
-      }
-      throw new Error(error.message);
-    }
-    await hydrate("teachers");
-    const teacher = teachersOf(actor.schoolId).find((t) => t.id === (data as { id: string }).id);
-    if (!teacher) throw new Error("Enseignant introuvable après création.");
-    return teacher;
-  })();
-}
-
 // Supprime un enseignant (refuse s'il a encore des affectations).
 export function deleteTeacher(actor: SessionUser, id: string): Promise<void> {
   return (async () => {

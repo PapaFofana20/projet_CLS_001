@@ -25,19 +25,6 @@ export function formatDateTime(iso: string): string {
   return `${formatDate(iso)}${time ? " · " + time : ""}`;
 }
 
-// Date ISO en toutes lettres (« Mercredi 12 mars 2026 »).
-export function formatLongDate(iso: string): string {
-  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
-  const text = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("fr-FR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
 /**
  * Saisie date fr : ajoute automatiquement les slashs au fur et à mesure des chiffres.
  * « 22052010 » → « 22/05/2010 » ; « 22 » → « 22 » ; « 2205 » → « 22/05 ».
@@ -58,16 +45,6 @@ export function parseFrDate(value: string): string | null {
   const date = new Date(Date.UTC(Number(y), Number(mo) - 1, Number(d)));
   if (date.getUTCMonth() !== Number(mo) - 1 || date.getUTCDate() !== Number(d)) return null;
   return `${y}-${mo}-${d}`;
-}
-
-// Initiales d'un prénom et d'un nom, pour les avatars.
-export function initials(first: string, last: string): string {
-  return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
-}
-
-// Nom complet « prénom nom » pour les cartes et listes.
-export function fullName(p: { firstName: string; lastName: string }): string {
-  return `${p.firstName} ${p.lastName}`;
 }
 
 // Âge en années révolues à partir d'une date de naissance.
@@ -99,7 +76,7 @@ export function pluralize(count: number, singular: string, plural: string): stri
 /** Initiales à partir de graphèmes (supporte emoji, noms composés) */
 // Initiales qui gèrent les emoji et noms composés, avec repli simple.
 export function initialsGrapheme(first: string, last: string): string {
-  if (typeof Intl !== "undefined" && (Intl as any).Segmenter) {
+  if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
     // @ts-expect-error - Intl.Segmenter not in TS lib yet but exists at runtime
     const segmenter = new Intl.Segmenter("fr", { granularity: "grapheme" });
     const firstSeg = [...segmenter.segment(first.trim())].find((s) => s.isWordLike)?.segment ?? first.charAt(0);

@@ -7,7 +7,7 @@
 import { auditAdmin, requireAdminRole, serviceClient } from "../lib/authAdmin.js";
 import { badRequest, forbidden, notFound, ok, route, serverError, RATE_LIMIT_RE, logError } from "../lib/http.js";
 import { enforceRateLimit } from "../lib/rateLimit.js";
-import { expectObject, requireEmail, requireSnPhone, requireString, requireUuid, ValidationError } from "../lib/validate.js";
+import { expectObject, requireSnPhone, requireString, requireUuid, ValidationError } from "../lib/validate.js";
 
 // Handler principal : GET/PATCH/POST/DELETE /admin/schools — gestion transversale des écoles.
 export default route(async (req, res) => {

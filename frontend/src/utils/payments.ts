@@ -31,13 +31,25 @@ export const MANUAL_PAYMENT_LABELS: Record<ManualPaymentStatus, string> = {
   acompte: "Acompte",
 };
 
+/** Statut affiché dans le menu déroulant d'une échéance (choix manuel ou traduction auto). */
+export type ManualChoice = ManualPaymentStatus | "partiel";
+
+/** Libellés du dropdown des échéances (Partiel est calculé automatiquement). */
+export const MANUAL_STATUS_LABELS: Record<ManualChoice, string> = {
+  a_venir: "Non payé",
+  paye: "Payé",
+  impaye: "En retard",
+  acompte: "Acompte",
+  partiel: "Partiel",
+};
+
 /**
  * Statut affiché dans le menu déroulant d'une échéance.
  * Le choix manuel prime ; sinon on traduit le statut automatique :
- * en_retard -> Impayé, a_venir -> À venir. Un partiel automatique est
+ * en_retard -> Impayé, a_venir -> Non payé. Un partiel automatique est
  * conservé tel quel (option supplémentaire) pour ne pas perdre l'info.
  */
-export function manualChoiceOf(p: Payment): ManualPaymentStatus | "partiel" {
+export function manualChoiceOf(p: Pick<Payment, "manualStatus" | "status">): ManualChoice {
   if (p.manualStatus) return p.manualStatus;
   if (p.status === "paye") return "paye";
   if (p.status === "en_retard") return "impaye";

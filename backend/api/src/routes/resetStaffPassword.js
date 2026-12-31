@@ -28,12 +28,22 @@ export default route(async (req, res) => {
     const userId = requireUuid(body, "userId", "Le compte");
     // Le directeur fournit le nouveau mot de passe : aucun secret n'est généré
     // ni transmis par le serveur. Le mot de passe est validé avant écriture.
+    // Un champ de confirmation évite les erreurs de frappe bloquant le compte.
     const newPassword = requireString(
       body,
       "newPassword",
       "Le nouveau mot de passe",
       { min: 8, max: 72, trim: false }
     );
+    const newPasswordConfirm = requireString(
+      body,
+      "newPasswordConfirm",
+      "Confirmez le nouveau mot de passe",
+      { min: 8, max: 72, trim: false }
+    );
+    if (newPassword !== newPasswordConfirm) {
+      return badRequest(res, "Les deux saisies du mot de passe ne correspondent pas.");
+    }
     const pwError = passwordError(newPassword);
     if (pwError) return badRequest(res, `Mot de passe invalide : ${pwError}`);
 

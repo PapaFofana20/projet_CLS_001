@@ -1,19 +1,9 @@
-import type { School, SchoolSettings, SessionUser, Student, Teacher } from "@/types";
+import type { SessionUser, Student, Teacher } from "@/types";
 import { teacherClassIds } from "@/utils/permissions";
-import { assignmentsOf, classesOf, schoolOf, settingsOf, studentsOf, teachersOf, db } from "./db";
+import { assignmentsOf, classesOf, studentsOf, teachersOf, db } from "./db";
 import { subscriptionInfoOf } from "./subscriptionService";
 
 // Contrôles d'accès : qui peut voir ou modifier quoi dans une école.
-
-/** École de la session — toutes les requêtes de données doivent partir d'ici. */
-export function requireSchool(actor: SessionUser): string {
-  if (!actor.schoolId) throw new Error("Aucune école associée à ce compte. Contactez le support.");
-  return actor.schoolId;
-}
-
-// École et réglages de l'utilisateur connecté (cache local).
-export const schoolOfActor = (actor: SessionUser): School | undefined => schoolOf(actor.schoolId);
-export const settingsOfActor = (actor: SessionUser): SchoolSettings => settingsOf(actor.schoolId);
 
 // Fiche enseignant liée au compte connecté (undefined si ce n'est pas un enseignant).
 export function teacherOf(actor: SessionUser): Teacher | undefined {
@@ -67,11 +57,6 @@ export function ensureWritable(actor: SessionUser): void {
   if (info.status === "EXPIRE") {
     ensure(!info.readOnly, "Mode lecture seule : l'abonnement de votre école est expiré. Les modifications sont désactivées.");
   }
-}
-
-/** Vérifie qu'un compte appartient bien à l'école attendue (isolation côté service). */
-export function ensureSameSchool(actor: SessionUser, schoolId: string, message = "Cette ressource appartient à une autre école."): void {
-  ensure(actor.schoolId === schoolId, message);
 }
 
 /** Liste des demandes en attente pour l'école (badge du menu). */

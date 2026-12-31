@@ -5,38 +5,6 @@ type IconProps = { className?: string };
 
 const ground = <ellipse cx="100" cy="166" rx="48" ry="9" fill="#03230F" opacity="0.38" />;
 
-/** Bachelier : plateau forest, arête citron, gland citron. */
-export function GraduationCap3D({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 200 200" fill="none" className={className} aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="cap-body" x1="56" y1="58" x2="146" y2="158" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#1C8242" />
-          <stop offset="0.55" stopColor="#0E5A2C" />
-          <stop offset="1" stopColor="#06331A" />
-        </linearGradient>
-        <linearGradient id="cap-lime" x1="40" y1="90" x2="160" y2="132" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#E2FF9B" />
-          <stop offset="1" stopColor="#8FD644" />
-        </linearGradient>
-      </defs>
-      {ground}
-      <g transform="rotate(-10 100 102)">
-        <path d="M58 108H142L136 145C132 153 117 158 100 158C83 158 68 153 64 145Z" fill="url(#cap-body)" />
-        <path d="M58 108H142L140 118C124 126 76 126 60 118Z" fill="#06331A" opacity="0.45" />
-        <path d="M100 54L166 94L100 130L34 94Z" fill="url(#cap-body)" />
-        <path d="M100 54L166 94L100 104L34 94Z" fill="#FFFFFF" opacity="0.18" />
-        <path d="M34 94L100 130L166 94" stroke="url(#cap-lime)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-        <ellipse cx="100" cy="94" rx="8" ry="4.5" fill="url(#cap-lime)" />
-        <path d="M100 96C124 98 141 107 151 122" stroke="url(#cap-lime)" strokeWidth="3" strokeLinecap="round" />
-        <path d="M151 121V130" stroke="#B8FB54" strokeWidth="4" strokeLinecap="round" />
-        <path d="M144 129H158L156 146H146Z" fill="url(#cap-lime)" />
-        <path d="M148 130V146M152 130V146" stroke="#F2FFC6" strokeWidth="1.2" opacity="0.8" />
-      </g>
-    </svg>
-  );
-}
-
 /** Cahier cartonné : couverture forest, élastique citron, pages claires. */
 export function Book3D({ className }: IconProps) {
   return (

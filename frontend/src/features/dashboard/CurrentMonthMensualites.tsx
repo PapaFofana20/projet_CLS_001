@@ -21,28 +21,9 @@ import { useAsync } from "@/hooks/useAsync";
 import { useDebounce } from "@/hooks/useDebounce";
 import { listPaymentRows, setPaymentManualStatus, type PaymentRow } from "@/services/paymentService";
 import { formatCurrency } from "@/utils/format";
+import { MANUAL_STATUS_LABELS, manualChoiceOf, type ManualChoice } from "@/utils/payments";
 import { toIntlPhone } from "@/utils/reminders";
 import { levels, todayIso } from "@/data/school";
-
-type ManualChoice = "a_venir" | "paye" | "impaye" | "acompte" | "partiel";
-
-// Équivalent local de `manualChoiceOf` : le statut manuel prime, sinon on
-// traduit le statut automatique (partiel conservé pour ne rien perdre).
-function manualChoiceOfRow(p: PaymentRow): ManualChoice {
-  if (p.manualStatus) return p.manualStatus;
-  if (p.status === "paye") return "paye";
-  if (p.status === "en_retard") return "impaye";
-  if (p.status === "partiel") return "partiel";
-  return "a_venir";
-}
-
-const MANUAL_STATUS_LABELS: Record<ManualChoice, string> = {
-  a_venir: "Non payé",
-  paye: "Payé",
-  impaye: "En retard",
-  acompte: "Acompte",
-  partiel: "Partiel",
-};
 
 const MANUAL_STATUS_TONES: Record<ManualChoice, "success" | "neutral" | "danger" | "warning"> = {
   a_venir: "neutral",
@@ -177,7 +158,7 @@ export function CurrentMonthMensualites() {
       key: "st",
       header: "Statut",
       render: (r) => {
-        const ms = manualChoiceOfRow(r);
+        const ms = manualChoiceOf(r);
         return (
           <Badge tone={MANUAL_STATUS_TONES[ms]} className="flex items-center gap-1.5">
             <Icon name={MANUAL_STATUS_ICONS[ms]} className="text-[14px]" />
@@ -192,7 +173,7 @@ export function CurrentMonthMensualites() {
       align: "right",
       render: (r) => {
         if (!canAct) return null;
-        const ms = manualChoiceOfRow(r);
+        const ms = manualChoiceOf(r);
         const isBusy = busyIds.has(r.id);
         return (
           <div className="flex justify-end gap-1.5">

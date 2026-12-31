@@ -28,9 +28,6 @@ function board(schoolId: string): AssignmentBoard {
 // Plateau complet (classes, matières, enseignants, conflits) pour l'écran d'affectation.
 export const getAssignmentBoard = (schoolId: string): Promise<AssignmentBoard> => respond(() => board(schoolId));
 
-// Toutes les affectations de l'école (cache local).
-export const listAssignments = (schoolId: string): Promise<TeachingAssignment[]> => respond(() => assignmentsOf(schoolId));
-
 // Affectations d'un seul enseignant.
 export function getTeacherAssignments(schoolId: string, teacherId: string): Promise<TeachingAssignment[]> {
   return respond(() => assignmentsOf(schoolId).filter((a) => a.teacherId === teacherId));
@@ -56,23 +53,6 @@ async function replaceCell(actor: SessionUser, classId: string, subjectId: strin
 export function setCellTeacher(actor: SessionUser, classId: string, subjectId: string, teacherId: string | null): Promise<AssignmentBoard> {
   return (async () => {
     await replaceCell(actor, classId, subjectId, teacherId ? [teacherId] : []);
-    return board(actor.schoolId);
-  })();
-}
-
-// Ajoute (ou remplace, selon la règle « un seul enseignant par matière ») l'enseignant d'une cellule.
-export function addCellTeacher(actor: SessionUser, classId: string, subjectId: string, teacherId: string): Promise<AssignmentBoard> {
-  return (async () => {
-    await replaceCell(actor, classId, subjectId, [teacherId]);
-    return board(actor.schoolId);
-  })();
-}
-
-// Retire un enseignant d'une cellule (classe × matière), via le RPC côté serveur.
-export function removeCellTeacher(actor: SessionUser, classId: string, subjectId: string, teacherId: string): Promise<AssignmentBoard> {
-  return (async () => {
-    const current = assignmentsOf(actor.schoolId).filter((a) => a.classId === classId && a.subjectId === subjectId).map((a) => a.teacherId);
-    await replaceCell(actor, classId, subjectId, current.filter((id) => id !== teacherId));
     return board(actor.schoolId);
   })();
 }

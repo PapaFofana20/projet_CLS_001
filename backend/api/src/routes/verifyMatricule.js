@@ -37,7 +37,9 @@ export default route(async (req, res) => {
       .toUpperCase()
       .replace(/[\s-]/g, "")
       .slice(0, 20);
-    await enforceRateLimit(svc, `verify-matricule:id:${matricule}`, 10, 600);
+    // Seuil strict par matricule cible : 3 essais par fenêtre de 10 min.
+    // Au-delà, l'IP est bloquée pour ce matricule spécifique.
+    await enforceRateLimit(svc, `verify-matricule:id:${matricule}`, 3, 600);
 
     const { data: result, error } = await svc.rpc("verify_matricule", { p_matricule: matricule });
     if (error || !result) {

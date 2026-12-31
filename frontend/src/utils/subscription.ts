@@ -6,9 +6,6 @@ import { addDaysIso, daysUntil } from "./dates";
 /** Nombre de jours pendant lesquels l'école reste en lecture seule après l'échéance. */
 export const READ_ONLY_DAYS = 7;
 
-/** Nombre de jours d'alerte avant l'échéance. */
-export const EXPIRY_WARNING_DAYS = 7;
-
 /** Durée de l'essai gratuit (jours) pour une école sans abonnement — calculée depuis sa création. */
 export const TRIAL_DAYS = 14;
 

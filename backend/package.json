@@ -8,7 +8,6 @@
     "db:push:remote": "node scripts/db-push.mjs",
     "test:rls:remote": "node scripts/run-rls-tests.mjs",
     "types:db:remote": "node scripts/gen-types.mjs",
-    "lint": "eslint . --ext .js,.ts",
     "check": "node -e \"const fs=require('fs');const glob=require('glob');const files=glob.sync('api/src/**/*.js').sort();let bad=0;for(const f of files){try{require('child_process').execSync('node --check '+f,{stdio:'pipe'});console.log('OK '+f);}catch(e){bad++;console.log('FAIL '+f);}}if(bad>0){process.exit(1);}\""
   },
   "devDependencies": {

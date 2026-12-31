@@ -76,23 +76,10 @@ export function useClassoraAI() {
         setMessages((prev) => prev.map((m) => (m.id === opts.tempUserId ? { ...m, id: event.id, createdAt: event.createdAt } : m)));
         break;
       }
-      case "tool_start": {
-        setMessages((prev) => prev.map((m) => m.id === opts.tempAssistantId
-          ? { ...m, tools: [...(m.tools ?? []), { name: event.name, category: event.category, status: "running" }] }
-          : m));
-        break;
-      }
+      // Les événements techniques d'outils restent dans le protocole NDJSON
+      // mais ne sont jamais affichés : Lia ne montre que sa réponse.
+      case "tool_start":
       case "tool_result": {
-        setMessages((prev) => prev.map((m) => m.id === opts.tempAssistantId
-          ? {
-              ...m,
-              tools: (m.tools ?? []).map((t) =>
-                t.name === event.name && t.status === "running"
-                  ? { ...t, status: event.ok ? "done" : "error", ok: event.ok, result: event.result }
-                  : t,
-              ),
-            }
-          : m));
         break;
       }
       case "delta": {

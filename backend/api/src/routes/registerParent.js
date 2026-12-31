@@ -68,13 +68,20 @@ export default route(async (req, res) => {
     // Pré-validation du matricule élève + de la date de naissance.
     // Message IDENTIQUE dans les deux cas d'échec : la pré-vérification
     // ne doit pas servir d'oracle pour énumérer les matricules.
-    const { data: child } = await svc
+    // On sélectionne uniquement l'id (aucune donnée personnelle lue) :
+    // birth_date n'est pas extraite, seulement comparée via la condition.
+    const { data: child, error: childError } = await svc
       .from("students")
-      .select("id, birth_date")
+      .select("id")
       .eq("school_id", resolvedSchool)
       .eq("matricule", studentMatricule)
+      .eq("birth_date", birthDate)
       .maybeSingle();
-    if (!child || child.birth_date !== birthDate) {
+    if (childError) {
+      logError("register-parent:child-check", childError);
+      return serverError(res);
+    }
+    if (!child) {
       return badRequest(res, "Vérification échouée. Vérifiez le matricule et la date de naissance de l'élève auprès de l'école.");
     }
 

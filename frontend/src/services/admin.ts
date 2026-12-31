@@ -106,29 +106,6 @@ export async function createAdminAgent(input: CreateAdminAgentInput): Promise<{
   }, "POST");
 }
 
-/** Met à jour un agent (rôle, statut, infos). */
-export interface UpdateAdminAgentInput {
-  agentId: string;
-  role?: AdminAgentRole;
-  status?: "ACTIF" | "EN_ATTENTE" | "DESACTIVE";
-  firstName?: string;
-  lastName?: string;
-  email?: string;
-  phone?: string;
-}
-
-export async function updateAdminAgent(input: UpdateAdminAgentInput): Promise<{ message: string }> {
-  return callFunction("admin/agents", {
-    agentId: input.agentId,
-    ...(input.role !== undefined ? { role: input.role } : {}),
-    ...(input.status !== undefined ? { status: input.status } : {}),
-    ...(input.firstName !== undefined ? { firstName: input.firstName } : {}),
-    ...(input.lastName !== undefined ? { lastName: input.lastName } : {}),
-    ...(input.email !== undefined ? { email: input.email } : {}),
-    ...(input.phone !== undefined ? { phone: input.phone } : {}),
-  }, "PATCH");
-}
-
 /* ------------------------------------------------------------------ */
 /* Établissements (transversal)                                       */
 /* ------------------------------------------------------------------ */

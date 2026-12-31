@@ -8,23 +8,24 @@ import { Logo, LogoMark } from "@/components/ui/Brand";
 import { cn } from "@/utils/cn";
 import { preloadRoute } from "@/lib/routePrefetch";
 import type { AdminAgent } from "@/types";
-import { adminNavFor } from "@/routes/adminNavigation";
+import { adminNavFor, type AdminNavItem } from "@/routes/adminNavigation";
 
 const TOOLTIP_DELAY = 300;
 
 // Entrée de menu admin, avec gestion des filtres dans l'URL pour l'onglet actif.
-function MenuItem({ item, expanded, onNavigate }: { item: any; expanded: boolean; onNavigate?: () => void }) {
+type MenuItemData = AdminNavItem & { sectionItems?: AdminNavItem[] };
+
+function MenuItem({ item, expanded, onNavigate }: { item: MenuItemData; expanded: boolean; onNavigate?: () => void }) {
   const linkRef = useRef<HTMLAnchorElement>(null);
   const timer = useRef<number | undefined>(undefined);
   const [tip, setTip] = useState<{ x: number; y: number } | null>(null);
   const { pathname, search } = useLocation();
 
-  const toUrl = item.to as string;
-  const [toPath, toSearch] = toUrl.split("?");
-  const items = (item as any).sectionItems || [];
+  const [toPath, toSearch] = item.to.split("?");
+  const items = item.sectionItems ?? [];
   // Petite règle métier : un lien avec filtre (?tab=…) ne doit rester actif que si le filtre correspond.
-  const hasSpecificFilterMatch = items.some((i: any) => {
-    const [p, s] = (i.to as string).split("?");
+  const hasSpecificFilterMatch = items.some((i) => {
+    const [p, s] = i.to.split("?");
     return s && pathname === p && search === `?${s}`;
   });
   const isActive = toSearch

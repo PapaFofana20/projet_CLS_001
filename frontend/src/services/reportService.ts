@@ -4,7 +4,7 @@ import { buildClassReportCards } from "@/utils/reportCard";
 import { isHeadTeacher } from "@/utils/permissions";
 import { supabase } from "@/lib/supabase";
 import { ensure, ensureWritable, teacherOf } from "./access";
-import { assignmentsOf, classesOf, classSubjectsOf, db, gradesOf, hydrate, parentsOf, reportMetasOf, respond, settingsOf, studentsOf, subjectsOf, teachersOf } from "./db";
+import { assignmentsOf, classesOf, classSubjectsOf, db, gradesOf, hydrate, reportMetasOf, respond, settingsOf, studentsOf, subjectsOf, teachersOf } from "./db";
 
 // Bulletins : calcul à partir des notes (grades) et des mentions (report_metas).
 
@@ -107,6 +107,3 @@ export function updateReportMeta(actor: SessionUser, studentId: string, periodId
 export function periodInfo(schoolId: string): { periods: Period[]; current: string } {
   return { periods: currentPeriods(schoolId), current: settingsOf(schoolId).currentPeriod };
 }
-
-/** Parent d'un élève (pour les fiches). */
-export const parentOf = (schoolId: string, parentId: string) => parentsOf(schoolId).find((p) => p.id === parentId);

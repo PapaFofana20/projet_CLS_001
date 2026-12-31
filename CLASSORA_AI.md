@@ -1,4 +1,4 @@
-# Classora AI — intégration CrowLLM (fournisseur unique)
+# Classora AI — intégration CrowLLM (primaire) avec fallback Groq
 
 Assistant conversationnel intégré à CLASSORA, sans modification de l'architecture existante (Express + Supabase/RLS + React/TypeScript).
 
@@ -12,8 +12,11 @@ Assistant conversationnel intégré à CLASSORA, sans modification de l'architec
 | `CROWLLM_MODEL_REASONING` | non | Modèle raisonnement, défaut `nemotron-3-ultra-550b-a55b:free` |
 | `CROWLLM_MODEL_VISION` | non | Modèle vision, défaut `nemotron-3.5-super-vl-120b-a12b:free` |
 | `CROWLLM_MODEL_LIGHT` | non | Modèle léger, défaut `nemotron-3.5-bolt-e4b:free` |
+| `GROQ_API_KEY` | non | Clé secrète Groq, fallback si CrowLLM échoue avant tout jeton émis |
+| `GROQ_BASE_URL` | non | URL de base, défaut `https://api.groq.com/openai/v1` |
+| `GROQ_MODEL_*` | non | Modèles de repli (`default`, `reasoning`, `vision`, `light`) |
 
-Sans `CROWLLM_API_KEY`, `/api/ai/chat` répond `503` explicitement : aucun fallback ni réponse fictive. CrowLLM est le **seul** fournisseur d'IA de la plateforme ; aucun autre fournisseur n'est configuré ni appelé.
+Sans `CROWLLM_API_KEY` ni `GROQ_API_KEY`, `/api/ai/chat` répond `503` explicitement : aucune réponse fictive. CrowLLM est le fournisseur primaire ; le bascule vers Groq ne se déclenche que si CrowLLM échoue avant d'avoir délivré le premier jeton au client.
 
 Le prompt système (identité Classora IA + rôle + contexte vérifié + outils) est indépendant du modèle utilisé ; aucune mention de fournisseur ou modèle externe n'est renvoyée à l'utilisateur.
 

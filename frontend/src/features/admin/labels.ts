@@ -85,12 +85,3 @@ export function eventLabel(type: string | null | undefined): string {
   if (!type) return "—";
   return EVENT_TYPE_LABELS[type] ?? type.replace(/_/g, " ");
 }
-
-/** Reproduit localement le libellé mensuel « janv. » fourni par le serveur. */
-export function monthLabel(key: string): string {
-  const [year, month] = key.split("-").map(Number);
-  if (!year || !month) return key;
-  return new Date(Date.UTC(year, month - 1, 1))
-    .toLocaleDateString("fr-FR", { month: "short", timeZone: "UTC" })
-    .replace(/\.$/, "");
-}
