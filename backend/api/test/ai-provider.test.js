@@ -1,141 +1,193 @@
 /**
- * Tests du routeur IA CrowLLM → Groq (ai-provider.js).
- *
- * Vérifie que :
- * - CrowLLM est utilisé en priorité quand il est configuré et disponible ;
- * - le basculement sur Groq n'a lieu que si CrowLLM échoue avant tout contenu ;
- * - si CrowLLM a déjà délivré du contenu, aucune bascule n'a lieu (re-lève) ;
- * - si aucun fournisseur n'est configuré, une erreur explicite est levée ;
- * - Groq est utilisé seul si seul GROQ_API_KEY est présent.
+ * Tests du client unique Classora IA (ai-provider.js) : API CrowLLM officielle,
+ * streaming SSE, modèles NVIDIA uniquement, erreurs normalisées.
  *
  * Exécution : node --test backend/api/test/ai-provider.test.js
  */
 
-import { test, before, after, mock } from "node:test";
+import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { AiUnavailableError } from "../src/lib/ai/baseProvider.js";
+import { streamChatCompletion } from "../src/lib/ai/ai-provider.js";
+import {
+  AI_CONFIG,
+  CROWLLM_DEFAULT_BASE_URL,
+  NVIDIA_FREE_MODELS,
+  NVIDIA_MODELS,
+  isAllowedModel,
+  isNvidiaModel,
+  resolveBaseUrl,
+  resolveModel,
+} from "../src/lib/ai/aiConfig.js";
+import {
+  AiAuthenticationError,
+  AiUnavailableError,
+} from "../src/lib/ai/baseProvider.js";
 
-let crowllmCalls = 0;
-let groqCalls = 0;
-let crowllmShouldFail = false;
-let crowllmDeliversContent = true;
-let groqShouldFail = false;
+const realFetch = globalThis.fetch;
+let lastRequest = null;
 
-let streamChatCompletion;
-
-before(async () => {
-  // Doubles des fournisseurs (posés AVANT l'import de ai-provider.js).
-  mock.module("../src/lib/ai/crowllm-provider.js", {
-    exports: {
-      streamChatCompletion: async ({ onDelta }) => {
-        crowllmCalls++;
-        if (crowllmShouldFail) {
-          if (crowllmDeliversContent && onDelta) onDelta("contenu partiel ");
-          throw new AiUnavailableError("CrowLLM down", "crowllm");
-        }
-        if (onDelta) onDelta("réponse CrowLLM ");
-        return { content: "réponse CrowLLM", toolCalls: [], finishReason: "stop" };
-      },
-    },
-  });
-
-  mock.module("../src/lib/ai/groq-provider.js", {
-    exports: {
-      streamChatCompletion: async ({ onDelta }) => {
-        groqCalls++;
-        if (groqShouldFail) throw new AiUnavailableError("Groq down", "groq");
-        if (onDelta) onDelta("réponse Groq ");
-        return { content: "réponse Groq", toolCalls: [], finishReason: "stop" };
-      },
-    },
-  });
-
-  const mod = await import("../src/lib/ai/ai-provider.js");
-  streamChatCompletion = mod.streamChatCompletion;
-});
-
-after(() => {
-  crowllmShouldFail = false;
-  crowllmDeliversContent = true;
-  groqShouldFail = false;
-  crowllmCalls = 0;
-  groqCalls = 0;
-  delete process.env.CROWLLM_API_KEY;
-  delete process.env.GROQ_API_KEY;
-});
-
-function envWith({ crowllmKey = "crowllm-test-key", groqKey = "groq-test-key" } = {}) {
-  if (crowllmKey === null) delete process.env.CROWLLM_API_KEY;
-  else process.env.CROWLLM_API_KEY = crowllmKey;
-  if (groqKey === null) delete process.env.GROQ_API_KEY;
-  else process.env.GROQ_API_KEY = groqKey;
-  crowllmCalls = 0;
-  groqCalls = 0;
+/** Remplace fetch par une réponse SSE construite à partir d'événements. */
+function stubFetch({ status = 200, events = [], body = null } = {}) {
+  lastRequest = null;
+  globalThis.fetch = async (url, init) => {
+    lastRequest = { url, init, json: JSON.parse(init.body) };
+    if (body !== null) {
+      return new Response(body, { status, headers: { "Content-Type": "text/html" } });
+    }
+    const sse = events.map((event) => `data: ${typeof event === "string" ? event : JSON.stringify(event)}\n\n`).join("");
+    return new Response(sse, { status: 200, headers: { "Content-Type": "text/event-stream" } });
+  };
 }
 
-test("CrowLLM est utilisé en priorité (aucun appel à Groq)", async () => {
-  envWith();
+function delta(value) {
+  return { choices: [{ index: 0, delta: value, finish_reason: null }] };
+}
+
+afterEach(() => {
+  globalThis.fetch = realFetch;
+  delete process.env.CROWLLM_API_KEY;
+  delete process.env.CROWLLM_BASE_URL;
+  delete process.env.CROWLLM_MODEL;
+  delete process.env.CROWLLM_MODEL_DEFAULT;
+});
+
+test("utilise l'API et l'URL officielles CrowLLM avec un modèle NVIDIA par défaut", async () => {
+  process.env.CROWLLM_API_KEY = "cl_test_key";
+  stubFetch({
+    events: [
+      delta({ role: "assistant", reasoning_content: "réflexion interne" }),
+      delta({ content: "Bonjour" }),
+      delta({ content: " !" }),
+      { choices: [{ index: 0, delta: {}, finish_reason: "stop" }] },
+      "[DONE]",
+    ],
+  });
+
+  const chunks = [];
   const result = await streamChatCompletion({
     messages: [{ role: "user", content: "Bonjour" }],
+    onDelta: (text) => chunks.push(text),
   });
-  assert.equal(crowllmCalls, 1);
-  assert.equal(groqCalls, 0);
-  assert.equal(result.content, "réponse CrowLLM");
+
+  assert.equal(lastRequest.url, `${CROWLLM_DEFAULT_BASE_URL}/chat/completions`);
+  assert.equal(lastRequest.init.headers.Authorization, "Bearer cl_test_key");
+  assert.equal(lastRequest.json.model, AI_CONFIG.model);
+  assert.ok(isNvidiaModel(lastRequest.json.model));
+  assert.equal(lastRequest.json.stream, true);
+  assert.equal(lastRequest.json.temperature, 0.5);
+  assert.equal(lastRequest.json.max_tokens, AI_CONFIG.maxTokens);
+  assert.deepEqual(chunks, ["Bonjour", " !"]);
+  assert.equal(result.content, "Bonjour !");
+  assert.deepEqual(result.toolCalls, []);
+  assert.equal(result.finishReason, "stop");
 });
 
-test("si CrowLLM échoue avant tout contenu, bascule sur Groq", async () => {
-  envWith();
-  crowllmShouldFail = true;
-  crowllmDeliversContent = false;
+test("CROWLLM_BASE_URL et CROWLLM_MODEL (NVIDIA) sont respectés", async () => {
+  process.env.CROWLLM_API_KEY = "cl_test_key";
+  process.env.CROWLLM_BASE_URL = "https://api.exemple.test/v1/";
+  process.env.CROWLLM_MODEL = "nemotron-3.5-lightning-30b-a3b:free";
+  stubFetch({ events: [delta({ content: "OK" })] });
+
+  await streamChatCompletion({ messages: [{ role: "user", content: "Test" }] });
+
+  assert.equal(lastRequest.url, "https://api.exemple.test/v1/chat/completions");
+  assert.equal(lastRequest.json.model, "nemotron-3.5-lightning-30b-a3b:free");
+});
+
+test("un modèle non NVIDIA ou hors liste blanche est refusé : repli sur le modèle NVIDIA par défaut", () => {
+  assert.equal(resolveModel({ CROWLLM_MODEL: "gpt-4o" }), AI_CONFIG.model);
+  assert.equal(resolveModel({ CROWLLM_MODEL: "deepseek-v4-flash-0731:free" }), AI_CONFIG.model);
+  // NVIDIA mais non gratuit (sans :free) ou variante exclue (uncensored)
+  assert.equal(resolveModel({ CROWLLM_MODEL: "nemotron-3-ultra-550b-a55b" }), AI_CONFIG.model);
+  assert.equal(resolveModel({ CROWLLM_MODEL: "nemotron-3.5-bolt-e4b:free" }), AI_CONFIG.model);
+  assert.equal(resolveModel({ CROWLLM_MODEL: "nemotron-3-ultra-550b-a55b-uncensored:free" }), AI_CONFIG.model);
+  assert.equal(resolveModel({}), AI_CONFIG.model);
+  assert.equal(isNvidiaModel("nemotron-3-ultra-550b-a55b:free"), true);
+  assert.equal(isNvidiaModel("nvidia/nemotron-3-ultra-550b-a55b:free"), true);
+  assert.equal(isNvidiaModel("nemotron-3-ultra-550b-a55b"), false);
+  assert.equal(isNvidiaModel("llama-3.1-8b-instant"), false);
+  assert.equal(isAllowedModel("nemotron-3-ultra-550b-a55b-uncensored:free"), false);
+  assert.equal(resolveBaseUrl({}), CROWLLM_DEFAULT_BASE_URL);
+});
+
+test("seuls les modèles NVIDIA gratuits autorisés figurent dans la configuration", () => {
+  // Les modèles autorisés sont un sous-ensemble du catalogue NVIDIA gratuit.
+  for (const model of Object.values(NVIDIA_MODELS)) {
+    assert.ok(NVIDIA_FREE_MODELS.includes(model), `${model} doit être un modèle NVIDIA gratuit du catalogue`);
+    assert.ok(model.endsWith(":free"));
+    assert.ok(isAllowedModel(model));
+  }
+  assert.equal(NVIDIA_MODELS.default, "nemotron-3-ultra-550b-a55b:free");
+  assert.equal(Object.keys(NVIDIA_MODELS).length, 3);
+  assert.equal(isAllowedModel("nemotron-3.5-bolt-e4b:free"), false);
+});
+
+test("un modèle passé explicitement par l'appelant est ignoré s'il n'est pas autorisé", async () => {
+  process.env.CROWLLM_API_KEY = "cl_test_key";
+  stubFetch({ events: [delta({ content: "OK" })] });
+
+  await streamChatCompletion({ messages: [{ role: "user", content: "Test" }], model: "gpt-4o" });
+  assert.equal(lastRequest.json.model, AI_CONFIG.model);
+
+  await streamChatCompletion({
+    messages: [{ role: "user", content: "Test" }],
+    model: "nemotron-3.5-lightning-30b-a3b-uncensored:free",
+  });
+  assert.equal(lastRequest.json.model, AI_CONFIG.model);
+});
+
+test("assemble les appels d'outils streamés dans l'ordre", async () => {
+  process.env.CROWLLM_API_KEY = "cl_test_key";
+  stubFetch({
+    events: [
+      delta({ tool_calls: [{ index: 0, id: "call_1", type: "function", function: { name: "get_my_", arguments: "{" } }] }),
+      delta({ tool_calls: [{ index: 0, function: { name: "profile", arguments: '"x":1}' } }] }),
+      { choices: [{ index: 0, delta: {}, finish_reason: "tool_calls" }] },
+      "[DONE]",
+    ],
+  });
+
   const result = await streamChatCompletion({
-    messages: [{ role: "user", content: "Bonjour" }],
+    messages: [{ role: "user", content: "Profil ?" }],
+    tools: [{ type: "function", function: { name: "get_my_profile", parameters: { type: "object", properties: {} } } }],
   });
-  assert.equal(crowllmCalls, 1);
-  assert.equal(groqCalls, 1);
-  assert.equal(result.content, "réponse Groq");
+
+  assert.equal(lastRequest.json.tools.length, 1);
+  assert.equal(lastRequest.json.tool_choice, "auto");
+  assert.deepEqual(result.toolCalls, [
+    {
+      id: "call_1",
+      type: "function",
+      function: { name: "get_my_profile", arguments: '{"x":1}' },
+    },
+  ]);
+  assert.equal(result.finishReason, "tool_calls");
 });
 
-test("si CrowLLM a déjà délivré du contenu, aucune bascule (re-lève l'erreur)", async () => {
-  envWith();
-  crowllmShouldFail = true;
-  crowllmDeliversContent = true;
+test("sans CROWLLM_API_KEY, échoue explicitement sans appel réseau", async () => {
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("ne doit pas être appelé"); };
   await assert.rejects(
     () => streamChatCompletion({ messages: [{ role: "user", content: "Bonjour" }] }),
-    (error) => error instanceof AiUnavailableError && error.message === "CrowLLM down"
+    (error) => error instanceof AiUnavailableError && /configuré/i.test(error.message),
   );
-  assert.equal(crowllmCalls, 1);
-  assert.equal(groqCalls, 0);
+  assert.equal(called, false);
 });
 
-test("si aucun fournisseur n'est configuré, erreur explicite", async () => {
-  envWith({ crowllmKey: null, groqKey: null });
+test("une erreur 401 devient une erreur d'authentification explicite", async () => {
+  process.env.CROWLLM_API_KEY = "cl_mauvaise_cle";
+  stubFetch({ status: 401, body: "Unauthorized" });
   await assert.rejects(
     () => streamChatCompletion({ messages: [{ role: "user", content: "Bonjour" }] }),
-    (error) => error instanceof AiUnavailableError && /Aucun fournisseur IA/.test(error.message)
+    (error) => error instanceof AiAuthenticationError && /CROWLLM_API_KEY/.test(error.message),
   );
-  assert.equal(crowllmCalls, 0);
-  assert.equal(groqCalls, 0);
 });
 
-test("si seul Groq est configuré, Groq est utilisé", async () => {
-  envWith({ crowllmKey: null });
-  const result = await streamChatCompletion({
-    messages: [{ role: "user", content: "Bonjour" }],
-  });
-  assert.equal(crowllmCalls, 0);
-  assert.equal(groqCalls, 1);
-  assert.equal(result.content, "réponse Groq");
-});
-
-test("si CrowLLM et Groq échouent tous deux, l'erreur Groq est remontée", async () => {
-  envWith();
-  crowllmShouldFail = true;
-  crowllmDeliversContent = false;
-  groqShouldFail = true;
+test("une erreur 502 (HTML) devient une indisponibilité normalisée", async () => {
+  process.env.CROWLLM_API_KEY = "cl_test_key";
+  stubFetch({ status: 502, body: "<html>Bad gateway</html>" });
   await assert.rejects(
     () => streamChatCompletion({ messages: [{ role: "user", content: "Bonjour" }] }),
-    (error) => error instanceof AiUnavailableError && error.message === "Groq down"
+    (error) => error instanceof AiUnavailableError && !/Bad gateway/.test(error.message),
   );
-  assert.equal(crowllmCalls, 1);
-  assert.equal(groqCalls, 1);
 });

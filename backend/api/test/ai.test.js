@@ -37,9 +37,11 @@ const { TOOL_REGISTRY, crowllmToolDefinitions, validateToolArguments } = await i
 const { buildSystemPrompt, SUGGESTIONS_BY_ROLE } = await import("../src/lib/ai/systemPrompts.js");
 const { canUseTool } = await import("../src/lib/ai/permissions.js");
 const { executeTool } = await import("../src/lib/ai/toolExecutor.js");
-const { streamChatCompletion } = await import("../src/lib/ai/crowllm-provider.js");
+const { streamChatCompletion } = await import("../src/lib/ai/ai-provider.js");
 const { AiUnavailableError } = await import("../src/lib/ai/baseProvider.js");
-const { AI_CONFIG, isAiConfigured, getProviderConfig } = await import("../src/lib/ai/aiConfig.js");
+const {
+  AI_CONFIG, isAiConfigured, isNvidiaModel, isAllowedModel, resolveBaseUrl, resolveModel,
+} = await import("../src/lib/ai/aiConfig.js");
 
 const tool = (name) => TOOL_REGISTRY.find((t) => t.name === name);
 
@@ -166,18 +168,19 @@ test("les instructions système portent l'identité Classora IA et sont distinct
   assert.ok(Array.isArray(SUGGESTIONS_BY_ROLE.parent) && SUGGESTIONS_BY_ROLE.parent.length > 0);
 });
 
-test("la configuration de l'IA est centralisée sur CrowLLM (primaire) avec Groq en fallback secondaire", () => {
-  assert.equal(AI_CONFIG.provider, "crowllm");
-  assert.equal(AI_CONFIG.secondaryProvider, "groq");
-  assert.equal(AI_CONFIG.fallbackEnabled, true);
-  assert.equal(AI_CONFIG.defaultModel, "nemotron-3.5-lightning-30b-a3b:free");
-  assert.equal(AI_CONFIG.visionModel, "nemotron-3.5-super-vl-120b-a12b:free");
+test("la configuration de l'IA est centralisée sur CrowLLM avec les seuls modèles NVIDIA", () => {
+  assert.equal(AI_CONFIG.baseUrl, "https://crowllm.com/v1");
+  assert.equal(AI_CONFIG.model, "nemotron-3-ultra-550b-a55b:free");
+  assert.equal(isAllowedModel(AI_CONFIG.model), true);
+  assert.equal(isAllowedModel("nemotron-3-ultra-550b-a55b-uncensored:free"), false);
+  assert.equal(isNvidiaModel("gpt-4o"), false);
+  assert.equal(resolveModel({ CROWLLM_MODEL: "nemotron-3.5-lightning-30b-a3b:free" }), "nemotron-3.5-lightning-30b-a3b:free");
+  assert.equal(resolveModel({ CROWLLM_MODEL: "deepseek-v4-flash-0731:free" }), AI_CONFIG.model);
+  assert.equal(resolveBaseUrl({}), "https://crowllm.com/v1");
+  assert.equal(resolveBaseUrl({ CROWLLM_BASE_URL: "https://exemple.test/v1/" }), "https://exemple.test/v1");
   assert.ok(AI_CONFIG.allowedRoles.includes("parent"));
-  assert.equal(getProviderConfig("crowllm")?.name, "crowllm");
-  assert.equal(getProviderConfig("groq")?.name, "groq");
-  assert.equal(getProviderConfig("autre"), null);
   assert.equal(isAiConfigured({ CROWLLM_API_KEY: "cl_test" }), true);
-  assert.equal(isAiConfigured({ GROQ_API_KEY: "cl_test" }), true);
+  assert.equal(isAiConfigured({ GROQ_API_KEY: "cl_test" }), false);
   assert.equal(isAiConfigured({}), false);
   assert.ok(AI_CONFIG.maxUserMessageChars <= 4000);
   assert.ok(AI_CONFIG.maxToolTurns <= 4);

@@ -1,83 +1,97 @@
-// Configuration centralisée de Classora IA — CrowLLM primaire, Groq secondaire.
-// Modèles NVIDIA Nemotron gratuits disponibles sur https://crowllm.com.
+// Configuration de Classora IA — fournisseur unique CrowLLM (API compatible OpenAI).
+//
+// Il suffit de renseigner CROWLLM_API_KEY ; CROWLLM_BASE_URL et CROWLLM_MODEL
+// sont optionnels. Seuls les modèles NVIDIA Nemotron sont autorisés.
 
-/** Modèles NVIDIA Nemotron par défaut sur CrowLLM */
-export const DEFAULT_CROWLLM_MODELS = Object.freeze({
-  default: "nemotron-3.5-lightning-30b-a3b:free",
-  reasoning: "nemotron-3-ultra-550b-a55b:free",
+/** URL de base officielle de CrowLLM. */
+export const CROWLLM_DEFAULT_BASE_URL = "https://crowllm.com/v1";
+
+/**
+ * Catalogue NVIDIA gratuit vérifié sur GET https://crowllm.com/v1/models
+ * (owned_by = Nvidia, identifiant suffixé `:free`).
+ */
+export const NVIDIA_FREE_MODELS = Object.freeze([
+  "nemotron-3-ultra-550b-a55b:free",
+  "nemotron-3-ultra-550b-a55b-uncensored:free",
+  "nemotron-3.5-bolt-e4b:free",
+  "nemotron-3.5-lightning-30b-a3b:free",
+  "nemotron-3.5-lightning-30b-a3b-uncensored:free",
+  "nemotron-3.5-super-vl-120b-a12b:free",
+]);
+
+/**
+ * Modèles autorisés pour Classora IA : sous-ensemble du catalogue NVIDIA gratuit
+ * réellement exploitable (les variantes `-uncensored` et le modèle `bolt`, qui
+ * ne répond pas de façon fiable, sont exclus).
+ */
+export const NVIDIA_MODELS = Object.freeze({
+  default: "nemotron-3-ultra-550b-a55b:free",
+  lightning: "nemotron-3.5-lightning-30b-a3b:free",
   vision: "nemotron-3.5-super-vl-120b-a12b:free",
-  light: "nemotron-3.5-bolt-e4b:free",
 });
 
-/** Modèles par défaut sur Groq (API compatible OpenAI) */
-export const DEFAULT_GROQ_MODELS = Object.freeze({
-  default: "llama-3.1-8b-instant",
-  reasoning: "llama-3.3-70b-versatile",
-  vision: "llama-3.2-11b-vision-preview",
-  light: "gemma2-9b-it",
-});
+const ALLOWED_MODELS = new Set(Object.values(NVIDIA_MODELS));
+const NVIDIA_FREE_SET = new Set(NVIDIA_FREE_MODELS);
 
-/** Configuration du fournisseur primaire (CrowLLM) */
-export const PRIMARY_PROVIDER_CONFIG = Object.freeze({
-  name: "crowllm",
-  apiKey: process.env.CROWLLM_API_KEY,
-  baseUrl: process.env.CROWLLM_BASE_URL || "https://crowllm.com/v1",
-  defaultModel: process.env.CROWLLM_MODEL_DEFAULT || DEFAULT_CROWLLM_MODELS.default,
-  reasoningModel: process.env.CROWLLM_MODEL_REASONING || DEFAULT_CROWLLM_MODELS.reasoning,
-  visionModel: process.env.CROWLLM_MODEL_VISION || DEFAULT_CROWLLM_MODELS.vision,
-  lightModel: process.env.CROWLLM_MODEL_LIGHT || DEFAULT_CROWLLM_MODELS.light,
-  temperature: process.env.AI_TEMPERATURE ?? 0.5,
-  topP: process.env.AI_TOP_P ?? 0.95,
-  maxTokens: process.env.AI_MAX_TOKENS ?? 2048,
-  requestTimeoutMs: process.env.AI_TIMEOUT_MS ?? 45000,
-  maxRetries: process.env.AI_MAX_RETRIES ?? 2,
-});
+const normalizeModelId = (model) =>
+  typeof model === "string" ? model.trim().replace(/^nvidia\//i, "") : "";
 
-/** Configuration du fournisseur secondaire (Groq, fallback) */
-export const SECONDARY_PROVIDER_CONFIG = Object.freeze({
-  name: "groq",
-  apiKey: process.env.GROQ_API_KEY,
-  baseUrl: process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1",
-  defaultModel: process.env.GROQ_MODEL_DEFAULT || DEFAULT_GROQ_MODELS.default,
-  reasoningModel: process.env.GROQ_MODEL_REASONING || DEFAULT_GROQ_MODELS.reasoning,
-  visionModel: process.env.GROQ_MODEL_VISION || DEFAULT_GROQ_MODELS.vision,
-  lightModel: process.env.GROQ_MODEL_LIGHT || DEFAULT_GROQ_MODELS.light,
-  temperature: process.env.AI_TEMPERATURE ?? 0.5,
-  topP: process.env.AI_TOP_P ?? 0.95,
-  maxTokens: process.env.AI_MAX_TOKENS ?? 2048,
-  requestTimeoutMs: process.env.AI_TIMEOUT_MS ?? 45000,
-  maxRetries: process.env.AI_MAX_RETRIES ?? 2,
-});
+/** Vrai si l'identifiant appartient au catalogue NVIDIA gratuit du fournisseur. */
+export function isNvidiaModel(model) {
+  return NVIDIA_FREE_SET.has(normalizeModelId(model));
+}
 
-/** Le bascule vers Groq est-il activé si CrowLLM échoue ? */
-export const FALLBACK_ENABLED = true;
+/** Vrai si l'identifiant est un modèle NVIDIA gratuit autorisé pour Classora IA. */
+export function isAllowedModel(model) {
+  return ALLOWED_MODELS.has(normalizeModelId(model));
+}
 
-/** Configuration globale de Classora IA */
+const envString = (value) => (typeof value === "string" ? value.trim() : "");
+
+function envNumber(value, fallback) {
+  if (value === undefined || value === null || String(value).trim() === "") return fallback;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+/** URL de base effective (CROWLLM_BASE_URL ou URL officielle CrowLLM). */
+export function resolveBaseUrl(env = process.env) {
+  return (envString(env.CROWLLM_BASE_URL) || CROWLLM_DEFAULT_BASE_URL).replace(/\/+$/, "");
+}
+
+/** Modèle principal : variable d'environnement si autorisée, sinon modèle NVIDIA par défaut. */
+export function resolveModel(env = process.env) {
+  const configured = envString(env.CROWLLM_MODEL) || envString(env.CROWLLM_MODEL_DEFAULT);
+  return isAllowedModel(configured) ? normalizeModelId(configured) : NVIDIA_MODELS.default;
+}
+
+/** Réglages de génération relus depuis l'environnement à chaque appel. */
+export function getAiSettings(env = process.env) {
+  return {
+    apiKey: envString(env.CROWLLM_API_KEY),
+    baseUrl: resolveBaseUrl(env),
+    model: resolveModel(env),
+    temperature: envNumber(env.AI_TEMPERATURE, 0.5),
+    topP: envNumber(env.AI_TOP_P, 0.95),
+    maxTokens: envNumber(env.AI_MAX_TOKENS, 2048),
+    requestTimeoutMs: envNumber(env.AI_TIMEOUT_MS, 45_000),
+  };
+}
+
+/** Configuration globale de Classora IA (valeurs par défaut). */
 export const AI_CONFIG = Object.freeze({
-  /** Fournisseur primaire */
-  provider: PRIMARY_PROVIDER_CONFIG.name,
-  /** Fournisseur secondaire (fallback) */
-  secondaryProvider: SECONDARY_PROVIDER_CONFIG.name,
-  /** Le fallback vers le fournisseur secondaire est activé */
-  fallbackEnabled: FALLBACK_ENABLED,
-  /** Modèles du fournisseur primaire (routage vision / raisonnement) */
-  defaultModel: PRIMARY_PROVIDER_CONFIG.defaultModel,
-  reasoningModel: PRIMARY_PROVIDER_CONFIG.reasoningModel,
-  visionModel: PRIMARY_PROVIDER_CONFIG.visionModel,
-  lightModel: PRIMARY_PROVIDER_CONFIG.lightModel,
+  baseUrl: CROWLLM_DEFAULT_BASE_URL,
+  model: NVIDIA_MODELS.default,
+  temperature: 0.5,
+  topP: 0.95,
+  maxTokens: 2048,
+  requestTimeoutMs: 45_000,
   /** Pièces jointes par message, tailles maximales */
   attachments: Object.freeze({
     maxFiles: 4,
     maxImageDataUrlChars: 5_600_000,
     maxTextChars: 15_000,
   }),
-  /** Température recommandée */
-  temperature: PRIMARY_PROVIDER_CONFIG.temperature,
-  topP: PRIMARY_PROVIDER_CONFIG.topP,
-  /** Plafond de sortie par tour du modèle */
-  maxTokens: PRIMARY_PROVIDER_CONFIG.maxTokens,
-  /** Délai maximum d'un appel IA (démarrage + streaming) */
-  requestTimeoutMs: PRIMARY_PROVIDER_CONFIG.requestTimeoutMs,
   /** Nombre maximal de tours d'outils pour une seule requête */
   maxToolTurns: 4,
   /** Nombre maximal de messages conservés en contexte (hors système) */
@@ -95,24 +109,7 @@ export const AI_CONFIG = Object.freeze({
   allowedRoles: Object.freeze(["directeur", "professeur", "instituteur", "eleve", "parent"]),
 });
 
-/** Vrai si le fournisseur CrowLLM est configuré (lecture dynamique de l'env). */
-export function isPrimaryConfigured(env = process.env) {
-  return Boolean((env.CROWLLM_API_KEY ?? "").trim());
-}
-
-/** Vrai si le fournisseur secondaire (Groq) est configuré. */
-export function isSecondaryConfigured(env = process.env) {
-  return Boolean((env.GROQ_API_KEY ?? "").trim());
-}
-
-/** Vrai si au moins un fournisseur IA est configuré (CrowLLM ou Groq). */
+/** Vrai si la clé API CrowLLM est configurée (lecture dynamique de l'env). */
 export function isAiConfigured(env = process.env) {
-  return isPrimaryConfigured(env) || isSecondaryConfigured(env);
-}
-
-/** Obtient la configuration d'un fournisseur par nom. */
-export function getProviderConfig(name) {
-  if (name === "crowllm") return PRIMARY_PROVIDER_CONFIG;
-  if (name === "groq") return SECONDARY_PROVIDER_CONFIG;
-  return null;
+  return Boolean(envString(env.CROWLLM_API_KEY));
 }

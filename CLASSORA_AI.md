@@ -1,4 +1,4 @@
-# Classora AI — intégration CrowLLM (primaire) avec fallback Groq
+# Classora AI — intégration CrowLLM (fournisseur unique, modèles NVIDIA)
 
 Assistant conversationnel intégré à CLASSORA, sans modification de l'architecture existante (Express + Supabase/RLS + React/TypeScript).
 
@@ -7,16 +7,11 @@ Assistant conversationnel intégré à CLASSORA, sans modification de l'architec
 | Variable | Obligatoire | Rôle |
 | --- | --- | --- |
 | `CROWLLM_API_KEY` | oui | Clé secrète CrowLLM, **serveur uniquement** (jamais `VITE_CROWLLM_*`) |
-| `CROWLLM_BASE_URL` | non | URL de base, défaut `https://crowllm.com/v1` |
-| `CROWLLM_MODEL_DEFAULT` | non | Modèle chat par défaut, défaut `nemotron-3.5-lightning-30b-a3b:free` |
-| `CROWLLM_MODEL_REASONING` | non | Modèle raisonnement, défaut `nemotron-3-ultra-550b-a55b:free` |
-| `CROWLLM_MODEL_VISION` | non | Modèle vision, défaut `nemotron-3.5-super-vl-120b-a12b:free` |
-| `CROWLLM_MODEL_LIGHT` | non | Modèle léger, défaut `nemotron-3.5-bolt-e4b:free` |
-| `GROQ_API_KEY` | non | Clé secrète Groq, fallback si CrowLLM échoue avant tout jeton émis |
-| `GROQ_BASE_URL` | non | URL de base, défaut `https://api.groq.com/openai/v1` |
-| `GROQ_MODEL_*` | non | Modèles de repli (`default`, `reasoning`, `vision`, `light`) |
+| `CROWLLM_BASE_URL` | non | URL de base officielle, défaut `https://crowllm.com/v1` |
+| `CROWLLM_MODEL` | non | Modèle NVIDIA Nemotron, défaut `nemotron-3-ultra-550b-a55b:free` |
+| `AI_TEMPERATURE`, `AI_TOP_P`, `AI_MAX_TOKENS`, `AI_TIMEOUT_MS` | non | Réglages de génération (valeurs par défaut dans `aiConfig.js`) |
 
-Sans `CROWLLM_API_KEY` ni `GROQ_API_KEY`, `/api/ai/chat` répond `503` explicitement : aucune réponse fictive. CrowLLM est le fournisseur primaire ; le bascule vers Groq ne se déclenche que si CrowLLM échoue avant d'avoir délivré le premier jeton au client.
+Sans `CROWLLM_API_KEY`, `/api/ai/chat` répond `503` explicitement : aucune réponse fictive. Il n'y a ni fournisseur secondaire ni routage multi-modèles : un seul client (`ai-provider.js`) parle directement à l'API CrowLLM officielle en streaming SSE. Seuls les modèles NVIDIA gratuits autorisés dans `aiConfig.js` (`nemotron-3-ultra-550b-a55b:free` par défaut, `nemotron-3.5-lightning-30b-a3b:free`, `nemotron-3.5-super-vl-120b-a12b:free`) peuvent être envoyés ; tout autre identifiant (autre fournisseur, modèle payant, variante `uncensored` ou modèle instable) est remplacé par le modèle NVIDIA par défaut.
 
 Le prompt système (identité Classora IA + rôle + contexte vérifié + outils) est indépendant du modèle utilisé ; aucune mention de fournisseur ou modèle externe n'est renvoyée à l'utilisateur.
 

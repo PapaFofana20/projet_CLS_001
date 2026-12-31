@@ -1,61 +1,172 @@
-// Routeur IA Classora : CrowLLM (primaire) → Groq (secondaire, fallback).
+// Client unique de Classora IA : API CrowLLM officielle (compatible OpenAI),
+// en streaming SSE via fetch natif. Aucun autre fournisseur, aucun fallback.
 //
-// Le fallback ne se déclenche QUE si CrowLLM échoue avant d'avoir délivré le
-// premier jeton au client. Si un flux a déjà commencé (onDelta appelé),
-// aucune bascule n'est possible : le client a déjà reçu du contenu CrowLLM.
-// L'identité Classora IA est préservée quels que soient le fournisseur et le
-// modèle utilisés (voir prompts/identity.js).
+// La clé CROWLLM_API_KEY et CROWLLM_BASE_URL suffisent : le modèle est un modèle
+// NVIDIA Nemotron (CROWLLM_MODEL, sinon celui par défaut).
 
-import { AiUnavailableError } from "./baseProvider.js";
-import { AI_CONFIG, isPrimaryConfigured, isSecondaryConfigured, FALLBACK_ENABLED, SECONDARY_PROVIDER_CONFIG } from "./aiConfig.js";
+import { getAiSettings, isAllowedModel } from "./aiConfig.js";
+import {
+  AiUnavailableError,
+  AiAbortedError,
+  AiAuthenticationError,
+  AiRateLimitError,
+  AiModelNotFoundError,
+  AiTimeoutError,
+} from "./baseProvider.js";
+import { createStreamSanitizer, stripReasoningBlocks } from "./sanitize.js";
 
-/** Équivalent du modèle primaire sur le fournisseur secondaire (jamais d'id inventé). */
-function fallbackModel(model) {
-  if (!model) return undefined;
-  const match = [
-    ["lightModel", "lightModel"],
-    ["reasoningModel", "reasoningModel"],
-    ["visionModel", "visionModel"],
-    ["defaultModel", "defaultModel"],
-  ].find(([key]) => model === AI_CONFIG[key]);
-  return match ? SECONDARY_PROVIDER_CONFIG[match[1]] : undefined;
+/** Erreur HTTP du fournisseur, jamais exposée telle quelle à l'utilisateur. */
+function httpError(status) {
+  if (status === 401 || status === 403) {
+    return new AiAuthenticationError("Authentification CrowLLM refusée (vérifier CROWLLM_API_KEY).");
+  }
+  if (status === 429) return new AiRateLimitError("CrowLLM temporairement saturé.");
+  if (status === 404) return new AiModelNotFoundError("Modèle CrowLLM non disponible.");
+  return new AiUnavailableError(`CrowLLM indisponible (HTTP ${status}).`);
 }
 
-/** Tente CrowLLM, puis Groq en fallback si CrowLLM échoue avant tout contenu. */
-export const streamChatCompletion = async ({ messages, tools, signal, onDelta, model, maxTokens }) => {
-  let crowllmError = null;
-  let crowllmDelivered = false;
+/**
+ * Diffuse une complétion en streaming.
+ * Retourne { content, toolCalls, finishReason } ; `content` contient uniquement
+ * le texte final (les tokens de raisonnement sont ignorés et filtrés).
+ */
+export async function streamChatCompletion({ messages, tools, signal, onDelta, model, maxTokens }) {
+  const settings = getAiSettings();
+  if (!settings.apiKey) {
+    throw new AiUnavailableError("Classora IA n'est pas configuré (CROWLLM_API_KEY absente).");
+  }
 
-  // Wrap onDelta pour détecter si CrowLLM a déjà délivré du contenu avant l'erreur.
-  const trackedOnDelta = (text) => {
-    if (text && text.length > 0) crowllmDelivered = true;
-    onDelta?.(text);
+  // Seuls les modèles NVIDIA gratuits autorisés sont envoyés, quel que soit
+  // l'identifiant demandé par l'appelant.
+  const targetModel = isAllowedModel(model) ? model.trim().replace(/^nvidia\//i, "") : settings.model;
+  const payload = {
+    model: targetModel,
+    messages,
+    stream: true,
+    temperature: settings.temperature,
+    top_p: settings.topP,
+    max_tokens: maxTokens ?? settings.maxTokens,
+    ...(tools?.length ? { tools, tool_choice: "auto" } : {}),
   };
 
-  // 1. Tentative sur le fournisseur primaire (CrowLLM).
-  if (isPrimaryConfigured(process.env)) {
-    try {
-      const { streamChatCompletion: crowllmStream } = await import("./crowllm-provider.js");
-      return await crowllmStream({ messages, tools, signal, onDelta: trackedOnDelta, model, maxTokens });
-    } catch (error) {
-      crowllmError = error;
-      // Si CrowLLM a déjà délivré du contenu, on ne peut pas basculer proprement.
-      if (crowllmDelivered) throw error;
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, settings.requestTimeoutMs);
+  const onAbort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) {
+      clearTimeout(timer);
+      throw new AiAbortedError();
     }
+    signal.addEventListener("abort", onAbort, { once: true });
   }
 
-  // 2. Fallback sur le fournisseur secondaire (Groq), si configuré et activé.
-  if (FALLBACK_ENABLED && isSecondaryConfigured(process.env)) {
+  try {
+    let response;
     try {
-      const { streamChatCompletion: groqStream } = await import("./groq-provider.js");
-      return await groqStream({ messages, tools, signal, onDelta, model: fallbackModel(model), maxTokens });
+      response = await fetch(`${settings.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${settings.apiKey}`,
+          "Content-Type": "application/json",
+          Accept: "text/event-stream",
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
     } catch (error) {
-      // Les deux fournisseurs ont échoué : remonter l'erreur Groq (ou CrowLLM si Groq n'a pas été tenté).
+      if (signal?.aborted) throw new AiAbortedError();
+      if (timedOut) throw new AiTimeoutError("Classora IA met trop de temps à répondre.");
+      throw new AiUnavailableError("Classora IA est momentanément indisponible.");
+    }
+
+    if (!response.ok) {
+      const bodyText = await response.text().catch(() => "");
+      const error = httpError(response.status);
+      const detail = bodyText.replace(/\s+/g, " ").trim().slice(0, 200);
+      console.error(`[ai:crowllm] HTTP ${response.status}${detail ? ` : ${detail}` : ""}`);
       throw error;
     }
-  }
 
-  // Aucun fournisseur disponible : erreur explicite.
-  if (crowllmError) throw crowllmError;
-  throw new AiUnavailableError("Aucun fournisseur IA configuré (CROWLLM_API_KEY ou GROQ_API_KEY).", "ai-provider");
-};
+    const sanitizer = createStreamSanitizer();
+    const toolCallsByIndex = new Map();
+    let content = "";
+    let finishReason = null;
+
+    const handleLine = (rawLine) => {
+      const line = rawLine.trim();
+      if (!line.startsWith("data:")) return;
+      const data = line.slice(5).trim();
+      if (!data || data === "[DONE]") return;
+
+      let chunk;
+      try {
+        chunk = JSON.parse(data);
+      } catch {
+        return;
+      }
+      const choice = chunk?.choices?.[0];
+      if (!choice) return;
+      const delta = choice.delta ?? {};
+
+      // Seul le texte final est diffusé : `reasoning_content` reste côté serveur.
+      if (typeof delta.content === "string" && delta.content) {
+        const clean = sanitizer.push(delta.content);
+        if (clean) {
+          content += clean;
+          onDelta?.(clean);
+        }
+      }
+      for (const call of delta.tool_calls ?? []) {
+        const index = call.index ?? 0;
+        const acc = toolCallsByIndex.get(index) ?? { id: "", type: "function", function: { name: "", arguments: "" } };
+        if (call.id) acc.id += call.id;
+        if (call.function?.name) acc.function.name += call.function.name;
+        if (call.function?.arguments) acc.function.arguments += call.function.arguments;
+        toolCallsByIndex.set(index, acc);
+      }
+      if (choice.finish_reason) finishReason = choice.finish_reason;
+    };
+
+    try {
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let newline;
+        while ((newline = buffer.indexOf("\n")) !== -1) {
+          handleLine(buffer.slice(0, newline));
+          buffer = buffer.slice(newline + 1);
+        }
+      }
+      if (buffer) handleLine(buffer);
+      const tail = sanitizer.flush();
+      if (tail) {
+        content += tail;
+        onDelta?.(tail);
+      }
+    } catch (error) {
+      if (error instanceof AiAbortedError) throw error;
+      if (signal?.aborted) throw new AiAbortedError();
+      if (timedOut) throw new AiTimeoutError("Classora IA met trop de temps à répondre.");
+      throw new AiUnavailableError("Classora IA est momentanément indisponible.");
+    }
+
+    return {
+      content: stripReasoningBlocks(content),
+      toolCalls: Array.from(toolCallsByIndex.entries())
+        .sort((a, b) => a[0] - b[0])
+        .map(([, call]) => call),
+      finishReason,
+    };
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", onAbort);
+  }
+}
