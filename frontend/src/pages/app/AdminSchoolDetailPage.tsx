@@ -100,6 +100,9 @@ function Content({ detail, isSuperAdmin }: { detail: AdminSchoolDetail; isSuperA
     setError("");
     setSaving(true);
     try {
+      // registrationOpen / autoApproveStudents sont réservés au superadmin
+      // (adminSchools.js, `touchesStatusFields`) : les envoyer systématiquement
+      // faisait répondre 403 à TOUTE sauvegarde d'un simple `admin`.
       await updateAdminSchool({
         schoolId: school.id,
         name: form.name.trim(),
@@ -108,8 +111,7 @@ function Content({ detail, isSuperAdmin }: { detail: AdminSchoolDetail; isSuperA
         phone: form.phone.trim(),
         email: form.email.trim(),
         cycles: form.cycles,
-        registrationOpen: form.registrationOpen,
-        autoApproveStudents: form.autoApproveStudents,
+        ...(isSuperAdmin ? { registrationOpen: form.registrationOpen, autoApproveStudents: form.autoApproveStudents } : {}),
       });
       setStatusMsg({ type: "success", text: "Établissement mis à jour avec succès." });
       setEditing(false);

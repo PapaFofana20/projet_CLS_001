@@ -25,7 +25,7 @@ import { useAsync } from "@/hooks/useAsync";
 import { linkChild } from "@/services/authService";
 import { getStudentDetail } from "@/services/studentService";
 import { getStudentGradeHistory } from "@/services/gradeService";
-import { CHILD_CODE_LENGTH, formatMatriculeInput } from "@/utils/matricule";
+import { CHILD_CODE_LENGTH, formatStudentMatriculeInput } from "@/utils/matricule";
 import { formatCurrency, formatNumber, parseFrDate } from "@/utils/format";
 import { averageTone } from "@/utils/grades";
 import { STUDENT_STATUS_LABELS } from "@/utils/payments";
@@ -231,7 +231,7 @@ export function ParentHome() {
             spellCheck={false}
             placeholder="EC260001"
             value={matricule}
-            onChange={(e) => setMatricule(formatMatriculeInput(e.target.value, 20))}
+            onChange={(e) => setMatricule(formatStudentMatriculeInput(e.target.value, 20))}
             error={matricule && matricule.trim().length < 4 ? "Matricule invalide." : null}
           />
           <BirthDateInput

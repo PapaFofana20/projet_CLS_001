@@ -26,16 +26,26 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 // Fenêtre de base pour les formulaires et confirmations.
 export function Modal({ open, onClose, title, children, footer, size = "md", printable = false }: ModalProps) {
   const ref = useRef<HTMLDivElement>(null);
+  // `onClose` est presque toujours une fonction inline : dépendre de son identité
+  // refaisait tourner l'effet à CHAQUE frappe dans un champ (re-rendu du parent),
+  // rendant le focus à l'élément précédent puis au conteneur -> saisie impossible.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
-    ref.current?.focus();
+    const prevOverflow = document.body.style.overflow;
     const focusable = () =>
       Array.from(ref.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []).filter((el) => el.offsetParent !== null);
+    // Focus sur le premier champ utilisable (pas le conteneur) : formulaire utilisable dès l'ouverture.
+    (focusable()[0] ?? ref.current)?.focus();
     const onKey = (e: KeyboardEvent) => {
+      // Un composant enfant (ex. Select) peut avoir déjà consommé Échap pour
+      // fermer sa liste : la modale ne doit alors pas se fermer aussi.
       if (e.key === "Escape") {
-        onClose();
+        if (e.defaultPrevented) return;
+        onCloseRef.current();
         return;
       }
       // Focus trap : Tab / Shift+Tab restent dans la modale.
@@ -60,10 +70,12 @@ export function Modal({ open, onClose, title, children, footer, size = "md", pri
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      // Restaure la valeur d'origine (et non une chaîne vide) : un tiroir ouvert
+      // sous la modale restait sinon déverrouillé.
+      document.body.style.overflow = prevOverflow;
       prev?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return createPortal(

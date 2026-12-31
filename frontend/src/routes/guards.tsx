@@ -10,8 +10,21 @@ import { isAlwaysAllowed } from "./navigation";
 import { ContactSchoolScreen, RenewScreen, SubscriptionRequiredScreen } from "@/features/subscription/SubscriptionScreens";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { logout } from "@/services/authService";
+import { supabase } from "@/lib/supabase";
 import { useIdleLogout } from "@/hooks/useIdleLogout";
 import { usePlatformStatus } from "@/context/PlatformContext";
+
+/**
+ * Ferme la session PUIS renvoie vers /connexion. `logout()` (signOut « global »)
+ * ne vide le stockage local qu'après la réponse réseau : naviguer sans l'attendre
+ * laissait la session en place, et PublicOnlyRoute renvoyait vers /app. Le
+ * signOut « local » est idempotent et garantit la purge du stockage.
+ */
+export async function signOutThenRedirect(): Promise<void> {
+  await logout();
+  await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+  window.location.replace("/connexion");
+}
 
 /** Écran de chargement de session : spinner + libellé (au lieu d'un écran blanc). */
 // Affiche une attente claire pendant que la session se restaure.
@@ -117,8 +130,7 @@ export function SubscriptionGuard() {
   // `|| 30` couvre le statut non chargé (0) ; useIdleLogout borne ensuite à
   // au moins 1 minute (protection UX, jamais une désactivation).
   useIdleLogout(status.sessionTimeoutMinutes || 30, () => {
-    logout();
-    window.location.replace("/connexion");
+    void signOutThenRedirect();
   });
 
   if (isAlwaysAllowed(pathname)) return <Outlet />;
@@ -132,11 +144,15 @@ export function SubscriptionGuard() {
     return user?.role === "directeur" ? (
       <SubscriptionRequiredScreen schoolName={school.schoolName} />
     ) : (
-      <ContactSchoolScreen schoolName={school.schoolName} />
+      <ContactSchoolScreen schoolName={school.schoolName} onLogout={() => void signOutThenRedirect()} />
     );
   }
   if (school.blocked && school.schoolId) {
-    return user?.role === "directeur" ? <RenewScreen schoolName={school.schoolName} status={school.status} isDirector /> : <ContactSchoolScreen schoolName={school.schoolName} />;
+    return user?.role === "directeur" ? (
+      <RenewScreen schoolName={school.schoolName} status={school.status} isDirector />
+    ) : (
+      <ContactSchoolScreen schoolName={school.schoolName} onLogout={() => void signOutThenRedirect()} />
+    );
   }
   return <Outlet />;
 }

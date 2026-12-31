@@ -25,7 +25,7 @@ import { getStudentDetail, type StudentDetail } from "@/services/studentService"
 import type { ManualPaymentStatus, Payment, ReportLine } from "@/types";
 import { ageFrom, formatCurrency, formatDate, formatNumber } from "@/utils/format";
 import { averageTone } from "@/utils/grades";
-import { MANUAL_PAYMENT_LABELS, manualChoiceOf, PAY_STATUS_LABELS, STUDENT_STATUS_LABELS } from "@/utils/payments";
+import { MANUAL_PAYMENT_LABELS, manualChoiceOf, PAY_STATUS_LABELS, remaining, STUDENT_STATUS_LABELS } from "@/utils/payments";
 
 const PAY_TONE = { paye: "success", partiel: "warning", en_retard: "danger", a_venir: "neutral" } as const;
 const STATUS_TONE = { a_jour: "success", partiel: "warning", impaye: "danger" } as const;
@@ -99,7 +99,10 @@ function Detail({ d, onPaymentsChanged }: { d: StudentDetail; onPaymentsChanged:
   const confirmAcompte = async () => {
     if (!acomptePayment || !acompteAmount) return;
     const amount = Number(acompteAmount);
-    if (!(amount > 0) || amount > acomptePayment.amount) {
+    // Borné au RESTE DÛ (et non au total de l'échéance) et entier en FCFA :
+    // comme FinancePayments, sinon un acompte excédentaire partait au serveur.
+    const due = remaining(acomptePayment);
+    if (!Number.isInteger(amount) || !(amount > 0) || amount > due) {
       setPaymentError("Montant invalide.");
       toast("Montant invalide.", "error");
       return;

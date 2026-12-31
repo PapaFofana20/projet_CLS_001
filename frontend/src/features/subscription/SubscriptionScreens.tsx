@@ -104,15 +104,17 @@ export function RenewScreen({ schoolName, isDirector }: { schoolName: string; st
   );
 }
 
-/** Message générique pour les rôles non-directeurs dont l'école est bloquée. */
-export function ContactSchoolScreen({ schoolName }: { schoolName: string }) {
+/** Message générique pour les rôles non-directeurs dont l'école est bloquée.
+ *  `onLogout` doit réellement fermer la session : un simple `location.assign`
+ *  laissait la session en place et PublicOnlyRoute renvoyait vers /app. */
+export function ContactSchoolScreen({ schoolName, onLogout }: { schoolName: string; onLogout: () => void }) {
   return (
     <Frame icon="support_agent" title="Contactez votre école">
       <p className="mx-auto mt-3 max-w-xl text-sm text-neutral-600">
         {schoolName} n'accepte plus les accès pour le moment. L'espace École est réactivé dès que l'abonnement de l'école est renouvelé.
       </p>
       <div className="mt-6">
-        <Button variant="outline" icon="logout" onClick={() => window.location.assign("/connexion")}>
+        <Button variant="outline" icon="logout" onClick={onLogout}>
           Se déconnecter
         </Button>
       </div>

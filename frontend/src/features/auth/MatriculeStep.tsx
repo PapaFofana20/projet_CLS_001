@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/Input";
 import { SchoolMark } from "@/components/ui/Brand";
 import type { School } from "@/types";
 import { verifyMatricule } from "@/services/schoolService";
-import { formatMatriculeInput, isValidMatricule, MATRICULE_LENGTH } from "@/utils/matricule";
+import { formatMatriculeInput, formatStudentMatriculeInput, isValidMatricule, MATRICULE_LENGTH } from "@/utils/matricule";
 
 type State = "idle" | "checking" | "found" | "error";
 
@@ -149,7 +149,7 @@ export function ChildCodeInput({ value, onChange, error }: { value: string; onCh
       placeholder="EC260001"
       value={value}
       maxLength={20}
-      onChange={(e) => onChange(formatMatriculeInput(e.target.value, 20))}
+      onChange={(e) => onChange(formatStudentMatriculeInput(e.target.value, 20))}
       error={error}
       hint="Matricule unique de l'enfant, donné par l'école (ex. EC260001)."
     />

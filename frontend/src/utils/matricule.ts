@@ -55,6 +55,21 @@ export function formatMatriculeInput(raw: string, length: number = MATRICULE_LEN
   return cleaned.slice(0, length);
 }
 
+/**
+ * Nettoie la saisie d'un MATRICULE ÉLÈVE (ex. « EC260001 » : « EC » + année + séquence
+ * lpad 4). Contrairement au matricule d'école, il contient légitimement des 0 et des 1 :
+ * `formatMatriculeInput` lui retirait ces caractères (« EC260001 » → « EC26 »), ce qui
+ * rendait l'inscription parent et le rattachement d'élève impossibles.
+ */
+export function formatStudentMatriculeInput(raw: string, length: number = 20): string {
+  return raw
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, length);
+}
+
 // Vérifie que le code saisi est complet et sans caractère ambigu.
 export function isValidMatricule(raw: string, length: number = MATRICULE_LENGTH): boolean {
   const v = formatMatriculeInput(raw, length);

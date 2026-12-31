@@ -40,7 +40,10 @@ export function PendingList({ pending, history, onApprove, onReject, busy, limit
   const rows = tab === "pending" ? pending : history;
   const shownRows = rows.slice(0, visibleCount);
   const allPicked = pending.length > 0 && pending.every((r) => picked.includes(r.id));
-  const selectedIds = picked.length ? picked : pending.map((r) => r.id);
+  // Uniquement la sélection EXPLICITE : sans ce remplacement, « Approuver /
+  // Refuser la sélection » agissait sur TOUTES les demandes en attente dès
+  // qu'aucune case n'était cochée (refus irréversible en un clic).
+  const selectedIds = picked;
   // La limite d'effectif ne bloque que les élèves : on peut encore approuver
   // les demandes de parents d'une même sélection.
   const approvableIds = limitReached
@@ -53,7 +56,7 @@ export function PendingList({ pending, history, onApprove, onReject, busy, limit
   };
 
   const run = async (kind: "approve" | "reject", idsOverride?: string[]) => {
-    const ids = idsOverride ?? (picked.length ? picked : pending.map((r) => r.id));
+    const ids = idsOverride ?? picked;
     if (ids.length === 0) {
       toast("Sélectionnez au moins une demande.", "error");
       return;
@@ -201,8 +204,8 @@ export function PendingList({ pending, history, onApprove, onReject, busy, limit
             <Button variant="dark" icon="task_alt" loading={busy} onClick={() => safe(run("approve", approvableIds))} disabled={busy || approvableIds.length === 0}>
               Approuver la sélection ({approvableIds.length})
             </Button>
-            <Button variant="ghost" icon="close" disabled={busy} onClick={() => safe(run("reject"))}>
-              Refuser la sélection
+            <Button variant="danger" icon="close" disabled={busy || picked.length === 0} onClick={() => safe(run("reject"))}>
+              Refuser la sélection ({picked.length})
             </Button>
           </div>
         </Card>

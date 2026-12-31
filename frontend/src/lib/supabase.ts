@@ -19,6 +19,12 @@ if (!supabaseUrl || !supabaseAnonKey) {
  * restauration de session. Les erreurs d'accès au stockage (mode privé, policy
  * navigateur) sont absorbées : Supabase retombe alors en session mémoire.
  */
+// Le `code_verifier` PKCE (clé « <ref>-code-verifier ») fait exception : le lien
+// e-mail de réinitialisation s'ouvre dans un AUTRE onglet/appareil que celui qui a
+// demandé la réinitialisation, et `sessionStorage` y est vide — l'échange du code
+// échouait systématiquement (« Lien invalide ou expiré »). Il vit donc dans
+// localStorage ; la session elle-même reste dans sessionStorage.
+const isPkceVerifier = (key: string) => key.endsWith("-code-verifier");
 const tabStorage: {
   getItem: (key: string) => string | null;
   setItem: (key: string, value: string) => void;
@@ -26,21 +32,23 @@ const tabStorage: {
 } = {
   getItem: (key) => {
     try {
-      return window.sessionStorage.getItem(key);
+      return isPkceVerifier(key) ? window.localStorage.getItem(key) : window.sessionStorage.getItem(key);
     } catch {
       return null;
     }
   },
   setItem: (key, value) => {
     try {
-      window.sessionStorage.setItem(key, value);
+      if (isPkceVerifier(key)) window.localStorage.setItem(key, value);
+      else window.sessionStorage.setItem(key, value);
     } catch {
       /* stockage indisponible : session mémoire uniquement */
     }
   },
   removeItem: (key) => {
     try {
-      window.sessionStorage.removeItem(key);
+      if (isPkceVerifier(key)) window.localStorage.removeItem(key);
+      else window.sessionStorage.removeItem(key);
     } catch {
       /* stockage indisponible : rien à nettoyer */
     }

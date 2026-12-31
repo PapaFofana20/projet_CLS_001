@@ -127,7 +127,9 @@ function SettingsForm({
     setPurging(true);
     setError("");
     try {
-      const res = await purgeAdminAudit(draft.auditRetentionDays);
+      // Valeur ENREGISTRÉE (et non le brouillon) : une saisie non sauvegardée
+      // (ex. 30 au lieu de 365) purgeait irrévocablement le journal au-delà.
+      const res = await purgeAdminAudit(data.settings.auditRetentionDays);
       setPurgeOpen(false);
       setNotice(res.message);
       state.reload();
@@ -404,7 +406,7 @@ function SettingsForm({
             <Effect icon="how_to_reg" text={draft.registrationOpen ? "Les inscriptions directeurs sont ouvertes." : "Les inscriptions directeurs sont refusées par l'API."} />
             <Effect icon="construction" text={draft.maintenanceMode ? "Un bandeau de maintenance est affiché aux écoles." : "Aucun bandeau de maintenance n'est affiché."} />
             <Effect icon="timer" text={`La console admin se déconnecte après ${draft.sessionTimeoutMinutes} min d'inactivité.`} />
-            <Effect icon="history" text={`La purge propose ${draft.auditRetentionDays} jours de conservation.`} />
+            <Effect icon="history" text={`La purge utilise la durée de conservation enregistrée : ${data.settings.auditRetentionDays} jours.`} />
             <Effect icon="badge" text={`Le nom « ${draft.platformName} » est utilisé dans la console.`} />
             <Effect icon="mail" text={`Le support est joignable à ${draft.supportEmail}.`} />
           </ul>
@@ -468,7 +470,7 @@ function SettingsForm({
       <ConfirmDialog
         open={purgeOpen}
         title="Purger le journal d'audit"
-        message={`Les événements antérieurs à ${draft.auditRetentionDays} jours seront supprimés définitivement. L'opération sera elle-même journalisée.`}
+        message={`Les événements antérieurs à ${data.settings.auditRetentionDays} jours (durée enregistrée) seront supprimés définitivement. L'opération sera elle-même journalisée.`}
         confirmLabel="Purger"
         loading={purging}
         onConfirm={purge}

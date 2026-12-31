@@ -125,7 +125,9 @@ export function CyclesTab({ overview, onSaved }: TabProps) {
         setCycles((l) => l.filter((x) => x !== c));
       }
     } else if (canSelectAnother) {
-      setCycles([c]);
+      // Ajout (et non remplacement) : sur un plan payant, cocher un second cycle
+      // effaçait le premier — plusieurs cycles étaient impossibles à enregistrer.
+      setCycles((l) => [...l, c]);
     }
   };
   const levelsOf = (c: Cycle) => overview.levels.filter((l) => l.cycle === c).map((l) => l.label).join(", ");
@@ -226,7 +228,8 @@ export function SubjectsTab({ overview, onSaved }: TabProps) {
                     if (cycles.includes(c)) {
                       if (cycles.length > 1) setCycles((l) => l.filter((x) => x !== c));
                     } else {
-                      setCycles([c]);
+                      // Ajout (et non remplacement) : plusieurs cycles doivent pouvoir être cochés.
+                      setCycles((l) => [...l, c]);
                     }
                   }} />
                   {CYCLE_LABELS[c]}

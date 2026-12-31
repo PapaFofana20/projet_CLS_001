@@ -712,7 +712,9 @@ function Content({
             variant="danger"
             onClick={confirmDelete}
             loading={busy}
-            disabled={!deleteTarget || deleteConfirm !== expectedConfirmation(deleteTarget)}
+            // Sans matricule, `"" === ""` rendait la suppression cliquable alors que
+            // le message annonce qu'elle est bloquée (le backend la refuse aussi).
+            disabled={!deleteTarget || !deleteTarget.matricule || deleteConfirm !== expectedConfirmation(deleteTarget)}
           >
             Supprimer définitivement
           </Button>
