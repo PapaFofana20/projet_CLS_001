@@ -394,7 +394,9 @@ async function handleChat(ctx, req, res) {
     const safe = e instanceof AiUnavailableError && /^Classora (?:IA|AI)\b/i.test(e.message)
       ? e.message
       : "Classora IA est momentanément indisponible. Réessayez dans un instant.";
-    if (!(e instanceof AiUnavailableError)) logError("ai:chat", new Error(`${e?.constructor?.name ?? "Erreur"}: ${e?.message ?? String(e)}`));
+    // Le client ne voit que l'identité Classora IA : la cause réelle (clé refusée,
+    // modèle absent, délai dépassé…) n'est visible que dans les logs du serveur.
+    logError("ai:chat", new Error(`${e?.constructor?.name ?? "Erreur"}: ${e?.message ?? String(e)}`));
     emit({ type: "error", error: safe });
   }
   return res.end();

@@ -165,19 +165,41 @@ export class OpenAICompatibleProvider {
   }
 }
 
-/** Construit un fournisseur depuis les variables d'environnement préfixées. */
+/** Variable d'environnement absente ou vide (null, chaîne blanche). */
+const isBlank = (value) =>
+  value === undefined || value === null || (typeof value === "string" && value.trim() === "");
+
+/** Nombre lu depuis l'environnement (toujours une chaîne) ; `undefined` si absent ou invalide. */
+function envNumber(value) {
+  if (isBlank(value)) return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+/**
+ * Construit un fournisseur depuis les variables d'environnement préfixées.
+ *
+ * Les variables absentes sont OMISES et non transmises à `undefined` : l'opérateur
+ * spread du constructeur les recopierait sinon par-dessus les valeurs par défaut
+ * du fournisseur (un `baseUrl` à undefined redirigeait les requêtes vers
+ * api.openai.com avec la clé CrowLLM/Groq → 401).
+ * Les paramètres numériques sont convertis : une chaîne "0.5" sérialisée telle
+ * quelle en JSON est rejetée par l'API (400 invalid_request).
+ */
 export function createProviderFromEnv(ProviderClass, envConfig = {}, envPrefix) {
-  return new ProviderClass({
+  const raw = {
     apiKey: envConfig[`${envPrefix}_API_KEY`],
     baseUrl: envConfig[`${envPrefix}_BASE_URL`],
     defaultModel: envConfig[`${envPrefix}_MODEL_DEFAULT`],
     reasoningModel: envConfig[`${envPrefix}_MODEL_REASONING`],
     visionModel: envConfig[`${envPrefix}_MODEL_VISION`],
     lightModel: envConfig[`${envPrefix}_MODEL_LIGHT`],
-    temperature: envConfig.AI_TEMPERATURE,
-    topP: envConfig.AI_TOP_P,
-    maxTokens: envConfig.AI_MAX_TOKENS,
-    requestTimeoutMs: envConfig.AI_TIMEOUT_MS,
-    maxRetries: envConfig.AI_MAX_RETRIES,
-  });
+    temperature: envNumber(envConfig.AI_TEMPERATURE),
+    topP: envNumber(envConfig.AI_TOP_P),
+    maxTokens: envNumber(envConfig.AI_MAX_TOKENS),
+    requestTimeoutMs: envNumber(envConfig.AI_TIMEOUT_MS),
+    maxRetries: envNumber(envConfig.AI_MAX_RETRIES),
+  };
+  const config = Object.fromEntries(Object.entries(raw).filter(([, value]) => !isBlank(value)));
+  return new ProviderClass(config);
 }
