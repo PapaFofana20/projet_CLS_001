@@ -42,6 +42,37 @@ const YEAR_RE = /^20\d{2}-20\d{2}$/;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * Un enseignant ne peut pas tenir deux cours au même créneau, quel que soit
+ * l'emploi du temps. La vérification était limitée à UN emploi du temps (donc
+ * à une seule classe) : le même professeur pouvait être programmé simultanément
+ * dans deux classes. Sont pris en compte les emplois du temps PUBLIÉS de
+ * l'école ainsi que celui en cours d'édition.
+ */
+async function teacherConflict(svc, schoolId, teacherId, day, startTime, endTime, timetableId, excludeCourseId = null) {
+  const { data: timetables, error } = await svc
+    .from("timetables")
+    .select("id, status")
+    .eq("school_id", schoolId);
+  if (error) throw new Error("Impossible de vérifier les chevauchements.");
+  const ids = (timetables ?? [])
+    .filter((t) => t.status === "published" || t.id === timetableId)
+    .map((t) => t.id);
+  if (!ids.length) return null;
+  let query = svc
+    .from("timetable_courses")
+    .select("id")
+    .in("timetable_id", ids)
+    .eq("teacher_id", teacherId)
+    .eq("day", day)
+    .lt("start_time", endTime)
+    .gt("end_time", startTime)
+    .limit(1);
+  if (excludeCourseId) query = query.neq("id", excludeCourseId);
+  const { data } = await query.maybeSingle();
+  return data ?? null;
+}
+
 /** Profil appelant : compte ACTIF rattaché à une école (ou null → réponse déjà envoyée). */
 async function resolveCaller(svc, req, res) {
   const caller = await getCallerProfile(svc, req);
@@ -98,7 +129,9 @@ export default route(async (req, res) => {
   /* ---------------------------------------------------------------- */
   if (!id) {
     if (req.method === "GET") {
-      // Listage STRICTEMENT limité à l'école de l'appelant.
+      // Listage STRICTEMENT limité à l'école de l'appelant. Cette route passe
+      // par service_role (RLS contournée) : les brouillons ne sont visibles que
+      // de la direction, comme le fait la politique RLS en accès direct.
       const { data, error } = await svc
         .from("timetables")
         .select()
@@ -108,7 +141,8 @@ export default route(async (req, res) => {
         logError("timetables:GET list", error);
         return serverError(res);
       }
-      return ok(res, { timetables: data });
+      const visible = caller.role === "directeur" ? data : (data ?? []).filter((t) => t.status === "published");
+      return ok(res, { timetables: visible });
     }
     if (req.method === "POST") {
       if (!(await schoolIsWritable(svc, caller.schoolId))) {
@@ -164,6 +198,8 @@ export default route(async (req, res) => {
       .eq("school_id", caller.schoolId) // appartenance forcée
       .maybeSingle();
     if (error || !data) return notFound(res);
+    // Les brouillons ne sont visibles que de la direction (cf. RLS en accès direct).
+    if (data.status !== "published" && caller.role !== "directeur") return notFound(res);
     return ok(res, { timetable: data });
   }
 
@@ -319,18 +355,9 @@ export default route(async (req, res) => {
       .maybeSingle();
     if (!teacher) return notFound(res, "Enseignant introuvable dans votre école.");
 
-    // Chevauchement : même emploi du temps, même jour, même enseignant —
-    // un enseignant ne peut pas avoir deux cours au même créneau.
-    const { data: overlap } = await svc
-      .from("timetable_courses")
-      .select("id")
-      .eq("timetable_id", id)
-      .eq("teacher_id", teacherId)
-      .eq("day", day)
-      .lt("start_time", endTime)
-      .gt("end_time", startTime)
-      .limit(1)
-      .maybeSingle();
+    // Chevauchement : même jour, même enseignant, sur tous les emplois du temps
+    // publiés de l'école (pas seulement celui en cours d'édition).
+    const overlap = await teacherConflict(svc, caller.schoolId, teacherId, day, startTime, endTime, id);
     if (overlap) {
       return badRequest(res, "Cet enseignant a déjà un cours qui chevauche ce créneau le même jour.");
     }
@@ -422,18 +449,9 @@ export default route(async (req, res) => {
       .maybeSingle();
     if (!teacher) return notFound(res, "Enseignant introuvable dans votre école.");
 
-    // Chevauchement (hors le cours lui-même).
-    const { data: overlap } = await svc
-      .from("timetable_courses")
-      .select("id")
-      .eq("timetable_id", id)
-      .eq("teacher_id", teacherId)
-      .eq("day", day)
-      .lt("start_time", endTime)
-      .gt("end_time", startTime)
-      .neq("id", slotId)
-      .limit(1)
-      .maybeSingle();
+    // Chevauchement (hors le cours lui-même), sur tous les emplois du temps
+    // publiés de l'école.
+    const overlap = await teacherConflict(svc, caller.schoolId, teacherId, day, startTime, endTime, id, slotId);
     if (overlap) {
       return badRequest(res, "Cet enseignant a déjà un cours qui chevauche ce créneau le même jour.");
     }

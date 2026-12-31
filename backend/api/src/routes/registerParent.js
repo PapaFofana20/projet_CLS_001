@@ -11,6 +11,10 @@ import { readPlatformSettings } from "../lib/platformSettings.js";
 import { enforceRateLimit, clientIp } from "../lib/rateLimit.js";
 import { expectObject, optionalString, optionalUuid, requireEmail, requireIsoDate, requireSnPhone, requireString } from "../lib/validate.js";
 
+// Tentatives de preuve d'identité autorisées par matricule élève ciblé.
+const PROOF_MAX_PER_MATRICULE = 5;
+const PROOF_WINDOW_SECONDS = 60 * 60;
+
 // Handler principal : POST /register-parent — inscription publique d'un parent.
 export default route(async (req, res) => {
   if (req.method !== "POST") return ok(res, { error: "Méthode non autorisée." }, 405);
@@ -42,6 +46,12 @@ export default route(async (req, res) => {
     // Preuve d'identité (migration 00054) : la date de naissance de la fiche
     // est obligatoire avec le matricule (séquentiel, semi-public).
     const birthDate = requireIsoDate(body, "birthDate", "La date de naissance");
+
+    // Limite par MATRICULE CIBLÉ, indépendante de l'IP (même logique que
+    // register-enrolled-student) : la preuve par date de naissance ne doit pas
+    // être énumérable en répartissant les tentatives sur plusieurs adresses.
+    await enforceRateLimit(svc, `register-parent:mat:${studentMatricule}`, PROOF_MAX_PER_MATRICULE, PROOF_WINDOW_SECONDS);
+
     const password = requireString(body, "password", "Le mot de passe", { min: 8, max: 72, trim: false });
 
     let resolvedSchool = null;

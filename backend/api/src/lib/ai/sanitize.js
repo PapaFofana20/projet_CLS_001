@@ -1,9 +1,12 @@
 // Séparation du contenu destiné à l'utilisateur et des tokens de raisonnement
-// interne émis par certains modèles (∮…∮). Le filtrage se fait au niveau du
-// fournisseur, avant tout événement réseau et avant persistance.
+// interne émis par certains modèles (<think>…</think>). Le filtrage se fait au
+// niveau du fournisseur, avant tout événement réseau et avant persistance.
 
-const OPEN = "∮";
-const CLOSE = "∮";
+// NB (audit 2026-12-31) : ces deux constantes avaient été écrasées par le
+// caractère « ∮ » (U+222E) — OPEN === CLOSE — rendant le sanitiseur de flux
+// inopérant (le raisonnement brut arrivait jusqu'au client).
+const OPEN = "<think>";
+const CLOSE = "</think>";
 
 /** Patrons de raisonnement en chaîne que le modèle pourrait glisser dans le
  * contenu final (quand il met son raisonnement dans `content` au lieu de

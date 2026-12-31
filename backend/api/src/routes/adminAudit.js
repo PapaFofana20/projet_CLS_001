@@ -10,12 +10,14 @@ import { expectObject, ValidationError } from "../lib/validate.js";
 
 const PERIOD_DAYS = new Set([7, 30, 90]);
 
-/** Nettoie le terme de recherche pour éviter les caractères spéciaux PostgREST. */
+/** Nettoie le terme de recherche pour éviter les caractères spéciaux PostgREST
+ *  (le filtre `.or(...)` est construit par concaténation : `"` et `:` permettent
+ *  de fermer la valeur et d'injecter un autre opérateur). */
 function sanitizeSearch(value) {
   return String(value ?? "")
     .trim()
     .slice(0, 60)
-    .replace(/[,()\\%_]/g, " ");
+    .replace(/[,()\\%_":*.]/g, " ");
 }
 
 // Handler principal : GET/DELETE /admin/audit — lecture et purge du journal d'audit.

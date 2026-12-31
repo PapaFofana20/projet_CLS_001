@@ -24,15 +24,25 @@ const MFA_EXEMPT_PATHS = new Set([
   "/admin/auth",
 ]);
 
-/** Client service_role pour les routes admin (même principe que lib/auth.js). Entrée : options. Sortie : client Supabase. */
+/** Client service_role pour les routes admin. Entrée : options. Sortie : client Supabase.
+ *  Instance unique par schéma (même principe que lib/auth.js) : `createClient`
+ *  était appelé à CHAQUE requête admin (nouveau client GoTrue + état à chaque appel). */
+const _svcBySchema = new Map();
 export function serviceClient(options = {}) {
   if (!SERVICE_KEY) {
     throw new Error("Configuration serveur incomplète (SUPABASE_SERVICE_ROLE_KEY).");
   }
-  return createClient(SUPABASE_URL, SERVICE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    db: { schema: options.dbSchema ?? "public" },
-  });
+  const schema = options.dbSchema ?? "public";
+  if (!_svcBySchema.has(schema)) {
+    _svcBySchema.set(
+      schema,
+      createClient(SUPABASE_URL, SERVICE_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false },
+        db: { schema },
+      }),
+    );
+  }
+  return _svcBySchema.get(schema);
 }
 
 /** Vérifie le JWT d'un agent admin auprès de Supabase Auth. Entrée : svc, req. Sortie : utilisateur ou null. */
@@ -187,7 +197,9 @@ export async function requireSuperAdmin(svc, req, res) {
  */
 export async function auditAdmin(svc, entry) {
   try {
-    await svc.from("audit_log").insert({
+    // supabase-js ne lève PAS d'exception : `error` doit être lu, sinon une
+    // action administrative passe inaperçue dans le journal.
+    const { error } = await svc.from("audit_log").insert({
       school_id: null,
       actor_id: entry.actorId ?? null,
       actor_role: entry.actorRole ?? null,
@@ -196,6 +208,10 @@ export async function auditAdmin(svc, entry) {
       entity_id: entry.entityId ?? null,
       payload: entry.payload ?? {},
     });
+    if (error) {
+      console.warn("[audit-admin] échec d'insertion :", error.message ?? String(error));
+      try { notifyAlert?.("audit_insert_failed", error.message ?? String(error)); } catch {}
+    }
   } catch (e) {
     console.warn("[audit-admin] échec d'insertion :", e?.message ?? String(e));
     try { notifyAlert?.("audit_insert_failed", e?.message ?? String(e)); } catch {}

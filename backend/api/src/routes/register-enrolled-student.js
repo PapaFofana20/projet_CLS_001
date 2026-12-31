@@ -14,6 +14,10 @@ import { readPlatformSettings } from "../lib/platformSettings.js";
 import { enforceRateLimit, clientIp } from "../lib/rateLimit.js";
 import { expectObject, optionalIsoDate, optionalString, optionalUuid, requireEmail, requireSnPhone, requireString } from "../lib/validate.js";
 
+// Tentatives de preuve d'identité autorisées par matricule élève ciblé.
+const PROOF_MAX_PER_MATRICULE = 5;
+const PROOF_WINDOW_SECONDS = 60 * 60;
+
 // Handler principal : POST /register-enrolled-student — compte d'un élève déjà inscrit.
 export default route(async (req, res) => {
   if (req.method !== "POST") return ok(res, { error: "Méthode non autorisée." }, 405);
@@ -40,6 +44,17 @@ export default route(async (req, res) => {
     const studentMatricule = requireString(body, "studentMatricule", "Le matricule de l'élève", { min: 4, max: 20 });
     const birthDate = optionalIsoDate(body, "birthDate", "La date de naissance");
     if (!birthDate) return badRequest(res, "La date de naissance est requise pour créer ce compte.");
+
+    // Limite par MATRICULE CIBLÉ, indépendante de l'IP : la preuve d'identité
+    // (date de naissance, ~10^3 valeurs plausibles) ne doit pas pouvoir être
+    // énumérée en répartissant les tentatives sur plusieurs adresses.
+    await enforceRateLimit(
+      svc,
+      `register-enrolled-student:mat:${studentMatricule.trim().toUpperCase()}`,
+      PROOF_MAX_PER_MATRICULE,
+      PROOF_WINDOW_SECONDS,
+    );
+
     const email = requireEmail(body);
     const phone = requireSnPhone(body, "phone", "Le téléphone");
     const password = requireString(body, "password", "Le mot de passe", { min: 8, max: 72, trim: false });

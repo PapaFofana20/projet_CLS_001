@@ -140,7 +140,10 @@ export async function schoolIsWritable(svc, schoolId) {
 
 export async function audit(svc, entry) {
   try {
-    await svc.from("audit_log").insert({
+    // supabase-js ne lève PAS d'exception : un échec d'insertion (contrainte,
+    // indisponibilité) revenait dans `error` et était ignoré -> journal
+    // d'audit silencieusement incomplet.
+    const { error } = await svc.from("audit_log").insert({
       school_id: entry.schoolId ?? null,
       actor_id: entry.actorId ?? null,
       actor_role: entry.actorRole ?? null,
@@ -149,8 +152,12 @@ export async function audit(svc, entry) {
       entity_id: entry.entityId ?? null,
       payload: entry.payload ?? {},
     });
+    if (error) {
+      console.warn("[audit] échec d'insertion :", error.message ?? String(error));
+      try { notifyAlert?.("audit_insert_failed", error.message ?? String(error)); } catch {}
+    }
   } catch (e) {
-    console.warn("[audit] �chec d'insertion :", e?.message ?? String(e));
+    console.warn("[audit] échec d'insertion :", e?.message ?? String(e));
     try { notifyAlert?.("audit_insert_failed", e?.message ?? String(e)); } catch {}
   }
 }

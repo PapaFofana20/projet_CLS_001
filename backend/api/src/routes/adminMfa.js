@@ -26,7 +26,14 @@ import { verifyTotpForAgent } from "../lib/totpStore.js";
 import { consumePreAuthSession, peekPreAuthSession } from "../lib/mfa-sessions.js";
 import { encryptTOTPSecret } from "../lib/secretCrypto.js";
 
-const PRE_AUTH_TTL_MS = 5 * 60_000; // durée de vie d'une session MFA vérifiée (alignée sur le pré-auth)
+// Durée de vie d'une session MFA VÉRIFIÉE (après code TOTP). Elle doit être
+// distincte du jeton de pré-authentification (5 min, cf. lib/mfa-sessions.js) :
+// la valeur précédente réutilisait le TTL du pré-auth et imposait donc un
+// nouveau mot de passe + TOTP toutes les 5 minutes.
+const MFA_SESSION_TTL_MS = 8 * 60 * 60_000; // 8 heures
+// Tentatives de code TOTP autorisées par agent (en plus de la limite par IP).
+const VERIFY_MAX_PER_AGENT = 10;
+const VERIFY_AGENT_WINDOW_SECONDS = 15 * 60;
 import {
   badRequest,
   forbidden,
@@ -54,7 +61,7 @@ async function markMFASessionVerified(svc, agentId) {
   if (purgeError) return { error: purgeError };
   return svc.from("admin_mfa_sessions").insert({
     agent_id: agentId,
-    expires_at: new Date(Date.now() + PRE_AUTH_TTL_MS).toISOString(),
+    expires_at: new Date(Date.now() + MFA_SESSION_TTL_MS).toISOString(),
   });
 }
 
@@ -176,6 +183,11 @@ async function handleVerify(svc, req, res) {
     return unauthorized(res, "Jeton pré-authentifié invalide ou expiré.");
   }
 
+  // Compteur par AGENT en plus de la limite par IP : sans lui, la limite par IP
+  // se contourne en distribuant les tentatives (2 codes valides sur 10^6 par
+  // fenêtre de 30 s, jeton de pré-auth valable 5 min).
+  await enforceRateLimit(svc, `admin-mfa-verify:agent:${agentId}`, VERIFY_MAX_PER_AGENT, VERIFY_AGENT_WINDOW_SECONDS);
+
   const { data: agent, error } = await svc
     .from("admin_agents")
     .select("id, totp_enabled, email, role, status, auth_user_id")
@@ -197,6 +209,16 @@ async function handleVerify(svc, req, res) {
   }
 
   if (!(await verifyTotpForAgent(svc, agent.id, totpSecret, token))) {
+    // Échec journalisé (comme verify-setup) : les tentatives de second
+    // facteur sont un signal d'alerte, pas un simple « mauvais code ».
+    await auditAdmin(svc, {
+      actorId: agent.auth_user_id,
+      actorRole: agent.role,
+      action: "admin_mfa_verify_failed",
+      entity: "admin_agents",
+      entityId: agent.id,
+      payload: { email: agent.email },
+    });
     return badRequest(res, "Code TOTP invalide.");
   }
 
