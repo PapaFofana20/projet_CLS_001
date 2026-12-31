@@ -1,8 +1,7 @@
 // Dictée vocale pour la conversation Classora AI.
 // Priorité à la reconnaissance vocale du navigateur (Web Speech API, français,
-// temps réel, aucun envoi audio). CrowLLM n'expose aucun modèle audio : le
-// repli serveur est désactivé et les navigateurs incompatibles sont invités à
-// utiliser Chrome ou Edge.
+// temps réel, aucun envoi audio). En repli, transcription serveur via Groq
+// Whisper pour les navigateurs sans Web Speech API (Firefox, Safari…).
 // Le texte reconnu remplit le compositeur puis est envoyé quand l'utilisateur
 // arrête l'écoute : on peut décrire sa requête à l'oral et l'envoyer en vocal.
 
@@ -63,7 +62,7 @@ function readAsDataUrl(blob: Blob): Promise<string> {
 const MAX_RECORDING_MS = 90_000;
 const MAX_AUDIO_BYTES = 8 * 1024 * 1024;
 const SERVER_TRANSCRIPTION_UNAVAILABLE_MESSAGE =
-  "Transcription serveur indisponible. Utilisez Chrome ou Edge pour dicter votre requête.";
+  "Transcription vocale momentanément indisponible. Réessayez dans un instant.";
 
 export interface VoiceDictationOptions {
   /** Texte complet affiché dans le compositeur pendant l'écoute. */
@@ -257,7 +256,7 @@ export function useVoiceDictation({
         if (finalizedRef.current) return;
         const raw = e instanceof Error ? e.message : "";
         const message = /404|introuvable|requête invalide|non configuré/i.test(raw)
-          ? "Transcription serveur indisponible. Utilisez Chrome ou Edge pour dicter votre requête."
+          ? SERVER_TRANSCRIPTION_UNAVAILABLE_MESSAGE
           : raw || "Transcription vocale impossible. Réessayez.";
         fail(message);
       }

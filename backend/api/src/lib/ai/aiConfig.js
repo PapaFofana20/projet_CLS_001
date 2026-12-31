@@ -113,3 +113,23 @@ export const AI_CONFIG = Object.freeze({
 export function isAiConfigured(env = process.env) {
   return Boolean(envString(env.CROWLLM_API_KEY));
 }
+
+/* ───────────────────────────────────────────────
+   Groq — Transcription Whisper (fallback / repli serveur).
+   Le service est actif dès que GROQ_API_KEY est définie (tier gratuit,
+   modèle whisper-large-v3 — rapide et gratuit en quantity limitée).
+   ─────────────────────────────────────────────-- */
+export const GROQ_DEFAULT_BASE_URL = "https://api.groq.com/v1";
+
+/** Vrai si la transcription Groq/Whisper est configurée (lecture dynamique de l'env). */
+export function isTranscriptionConfigured(env = process.env) {
+  return Boolean(envString(env.GROQ_API_KEY));
+}
+
+export function getTranscriptionSettings(env = process.env) {
+  return {
+    apiKey: envString(env.GROQ_API_KEY),
+    baseUrl: (envString(env.GROQ_BASE_URL) || GROQ_DEFAULT_BASE_URL).replace(/\/+$/, ""),
+    model: envString(env.GROQ_WHISPER_MODEL) || "whisper-large-v3",
+  };
+}

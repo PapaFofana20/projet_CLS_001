@@ -16,9 +16,9 @@
  * messages ni dans les événements envoyés au client au-delà du périmètre autorisé.
  */
 
-import { AI_CONFIG, isAiConfigured } from "../lib/ai/aiConfig.js";
+import { AI_CONFIG, isAiConfigured, isTranscriptionConfigured } from "../lib/ai/aiConfig.js";
 import { AiAbortedError, AiUnavailableError } from "../lib/ai/baseProvider.js";
-import { streamChatCompletion } from "../lib/ai/ai-provider.js";
+import { streamChatCompletion, transcribeAudio } from "../lib/ai/ai-provider.js";
 import { stripReasoningBlocks, stripReasoningPatterns } from "../lib/ai/sanitize.js";
 import { resolveAiContext, canUseTool } from "../lib/ai/permissions.js";
 import { ROLE_LABELS, SUGGESTIONS_BY_ROLE, buildSystemPrompt } from "../lib/ai/systemPrompts.js";
@@ -495,15 +495,31 @@ async function handleConversations(ctx, req, res, id) {
 }
 
 /**
- * POST /api/ai/transcribe — la transcription serveur n'est pas disponible :
- * CrowLLM, fournisseur unique, n'expose aucun modèle audio. La dictée reste
- * assurée par la Web Speech API du navigateur (Chrome/Edge).
+ * POST /api/ai/transcribe — transcription serveur d'un enregistrement vocal
+ * via Groq Whisper. Fallback de la dictée navigateur (Web Speech API,
+ * Chrome/Edge uniquement) pour les autres navigateurs.
  */
-async function handleTranscribe(_ctx, req, res) {
+async function handleTranscribe(ctx, req, res) {
   if (req.method !== "POST") return methodNotAllowed(res);
-  return res.status(503).json({
-    error: "Transcription serveur indisponible. Utilisez Chrome ou Edge pour dicter votre requête.",
-  });
+  if (!isTranscriptionConfigured()) {
+    return res.status(503).json({
+      error: "Transcription serveur indisponible. Utilisez Chrome ou Edge pour dicter votre requête.",
+    });
+  }
+  const dataUrl = req.body?.audio;
+  if (!dataUrl || typeof dataUrl !== "string") {
+    return badRequest(res, "Aucun audio fourni.");
+  }
+  if (dataUrl.length > 25 * 1024 * 1024) {
+    return badRequest(res, "Enregistrement trop long (max ~2 minutes).");
+  }
+  try {
+    const text = await transcribeAudio(dataUrl);
+    return ok(res, { text });
+  } catch (e) {
+    logError("ai:transcribe", e);
+    return serverError(res);
+  }
 }
 
 async function handleCapabilities(ctx, req, res) {
@@ -515,7 +531,7 @@ async function handleCapabilities(ctx, req, res) {
     suggestions: SUGGESTIONS_BY_ROLE[ctx.group] ?? [],
     tools: TOOL_REGISTRY.filter((t) => t.allowedGroups.includes(ctx.group)).map((t) => ({ name: t.name, category: t.category })),
     configured: isAiConfigured(),
-    transcription: false,
+    transcription: isTranscriptionConfigured(),
   });
 }
 
