@@ -119,7 +119,7 @@ export function isAiConfigured(env = process.env) {
    Le service est actif dès que GROQ_API_KEY est définie (tier gratuit,
    modèle whisper-large-v3 — rapide et gratuit en quantity limitée).
    ─────────────────────────────────────────────-- */
-export const GROQ_DEFAULT_BASE_URL = "https://api.groq.com/v1";
+export const GROQ_DEFAULT_BASE_URL = "https://api.groq.com/openai/v1";
 
 /** Vrai si la transcription Groq/Whisper est configurée (lecture dynamique de l'env). */
 export function isTranscriptionConfigured(env = process.env) {
