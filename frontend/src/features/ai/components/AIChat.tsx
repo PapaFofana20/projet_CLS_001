@@ -1,5 +1,6 @@
-// Zone conversationnelle style WhatsApp : fond texturé, séparateur de date,
-// bandeau de confidentialité, bulles groupées et défilement intelligent.
+// Zone conversationnelle épurée : fond uni légèrement teinté, séparateurs de
+// date fins, grandes respirations verticales entre les tours de parole
+// (conception type Claude/ChatGPT) et défilement intelligent.
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/utils/cn";
@@ -79,10 +80,10 @@ export function AIChat({
   const lastAssistantId = [...messages].reverse().find((m) => m.role === "assistant")?.id;
 
   const notice = (
-    <div className="flex justify-center px-4 py-3">
-      <p className="inline-flex max-w-[520px] items-center gap-1.5 rounded-lg bg-lime-pale px-3 py-1.5 text-center text-[11.5px] leading-snug text-forest/70 ring-1 ring-forest/10">
-        <LockIcon className="shrink-0 text-forest/60" />
-        <span>Messages privés · Classora AI peut se tromper, vérifiez les informations importantes.</span>
+    <div className="flex justify-center px-4 pb-2 pt-4 sm:pt-6">
+      <p className="inline-flex max-w-[520px] items-center gap-1.5 rounded-full border border-forest/10 bg-white px-3 py-1.5 text-center text-[11.5px] leading-snug text-neutral-500">
+        <LockIcon className="shrink-0 text-forest/50" />
+        <span>Messages privés · Classora IA peut se tromper, vérifiez les informations importantes.</span>
       </p>
     </div>
   );
@@ -108,7 +109,7 @@ export function AIChat({
 
   return (
     <div ref={scrollRef} onScroll={onScroll} className="wa-chat-bg flex-1 overflow-y-auto">
-      <div className={cn("mx-auto max-w-[1100px] pb-14 sm:pb-4")}>
+      <div className={cn("mx-auto max-w-[860px] px-3 pb-16 sm:px-6 sm:pb-8")}>
         {notice}
         {!visible.length && query && (
           <p className="py-10 text-center text-sm text-neutral-500">Aucun message ne correspond à « {searchQuery.trim()} ».</p>
@@ -116,14 +117,15 @@ export function AIChat({
         {visible.map((message, index) => {
           const previous = visible[index - 1];
           const newDay = !previous || dateKey(previous.createdAt ?? previous.created_at) !== dateKey(message.createdAt ?? message.created_at);
-          const showAvatar = !previous || previous.role !== message.role || newDay || minutesBetween(message.createdAt ?? message.created_at, previous.createdAt ?? previous.created_at) > 10;
+          const showGap = !previous || previous.role !== message.role || newDay || minutesBetween(message.createdAt ?? message.created_at, previous.createdAt ?? previous.created_at) > 10;
           const highlight = Boolean(query) && message.content.toLowerCase().includes(query);
 
           return (
             <div key={message.id}>
               {newDay && !query && (
-                <div className="flex justify-center py-2">
-                  <span className="rounded-lg bg-lime-soft px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-forest">
+                <div className="relative my-5 flex items-center justify-center" aria-hidden="true">
+                  <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-forest/10" />
+                  <span className="relative z-10 rounded-full bg-[#fcfdfb] px-4 py-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
                     {dayLabel(message.createdAt ?? message.created_at)}
                   </span>
                 </div>
@@ -135,7 +137,7 @@ export function AIChat({
                   </span>
                 </div>
               ) : (
-                <div className={cn("py-[3px] first:pt-0", showAvatar && "pt-1.5")}>
+                <div className={cn(showGap ? "mt-7 sm:mt-9" : "mt-2.5")}>
                   <AIMessage
                     message={message}
                     streaming={streaming && index === visible.length - 1 && message.role === "assistant"}
@@ -143,7 +145,7 @@ export function AIChat({
                     canRegenerate={canRegenerate}
                     onRegenerate={onRegenerate}
                     isDark={isDark}
-                    showAvatar={showAvatar}
+                    showAvatar
                     pending={message.role === "user" && streaming && index === visible.length - 1}
                     highlight={highlight}
                     userName={userName}

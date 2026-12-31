@@ -359,7 +359,7 @@ export function AIInput({
 
 
         {hero ? (
-          <div className="rounded-3xl border border-forest/15 bg-white p-4 shadow-card transition focus-within:border-forest/40 sm:p-5">
+          <div className="rounded-3xl border border-forest/10 bg-white p-3 shadow-[0_2px_16px_rgba(15,61,30,0.08)] transition focus-within:border-forest/30 focus-within:shadow-[0_4px_24px_rgba(15,61,30,0.12)] sm:p-4">
             <div className="relative">
               <label htmlFor="classora-ai-input" className="sr-only">Votre première requête à Classora IA</label>
               <textarea
@@ -373,7 +373,7 @@ export function AIInput({
                 onKeyDown={onKeyDown}
                 placeholder={transcribing ? "Transcription en cours…" : listening ? "Parlez votre requête…" : "Comment puis-je vous aider aujourd'hui ?"}
                 className={cn(
-                  "wa-input w-full min-h-[84px] max-h-[220px] resize-none bg-transparent px-1 pt-1 text-[17px] leading-relaxed text-ink placeholder:text-neutral-400 focus:outline-none",
+                  "wa-input w-full min-h-[84px] max-h-[220px] resize-none bg-transparent px-3 pt-2 text-[16.5px] leading-relaxed text-ink placeholder:text-neutral-400 focus:outline-none",
                   disabled && "opacity-60",
                   listening && "pointer-events-none text-transparent caret-transparent placeholder:text-transparent",
                 )}
@@ -384,7 +384,7 @@ export function AIInput({
                 </div>
               )}
             </div>
-            <div className="mt-2 flex items-center justify-between gap-2">
+            <div className="mt-1 flex items-center justify-between gap-2 px-1 pb-1">
               <div className="flex items-center gap-0.5">
                 {emojiButton}
                 {paperclipButton}
@@ -396,8 +396,8 @@ export function AIInput({
             </div>
           </div>
         ) : (
-          <div className="flex items-end gap-2">
-            <div className="relative flex min-h-[46px] flex-1 items-end gap-0.5 rounded-2xl border border-neutral-200 bg-mist px-1.5 py-1 shadow-[0_1px_2px_rgba(15,61,30,0.06)]">
+          <div className="mx-auto flex h-full items-end rounded-3xl border border-forest/10 bg-white px-2 pb-2 pt-2 shadow-[0_2px_16px_rgba(15,61,30,0.07)] transition focus-within:border-forest/30 focus-within:shadow-[0_4px_24px_rgba(15,61,30,0.1)] sm:px-3">
+            <div className="relative flex min-h-[44px] flex-1 items-end gap-0.5">
               {emojiButton}
               {paperclipButton}
               <div className="relative min-w-0 flex-1 self-center">
@@ -411,7 +411,7 @@ export function AIInput({
                   maxLength={MAX_CHARS + 200}
                   onChange={(e) => { setValue(e.target.value); }}
                   onKeyDown={onKeyDown}
-                  placeholder={transcribing ? "Transcription en cours…" : listening ? "Parlez votre requête…" : "Message"}
+                  placeholder={transcribing ? "Transcription en cours…" : listening ? "Parlez votre requête…" : "Écrivez votre message…"}
                   className={cn(
                     "wa-input min-h-[34px] max-h-[150px] w-full resize-none bg-transparent px-1 py-1.5 text-[15px] leading-[1.4] text-ink placeholder:text-neutral-400 focus:outline-none",
                     disabled && "opacity-60",
@@ -425,8 +425,8 @@ export function AIInput({
                 )}
               </div>
               {micButton}
+              <div className="shrink-0 self-center">{actionButton}</div>
             </div>
-            {actionButton}
           </div>
         )}
 

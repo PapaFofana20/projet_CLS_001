@@ -26,8 +26,8 @@ export function AIHeader({
   }, [searchOpen]);
 
   return (
-    <header className="shrink-0 border-b border-neutral-200 bg-white pt-[env(safe-area-inset-top)] md:pt-0">
-      <div className="flex h-[58px] items-center gap-2 px-2 sm:px-4">
+    <header className="shrink-0 border-b border-neutral-200/70 bg-white pt-[env(safe-area-inset-top)] md:pt-0">
+      <div className="flex h-[60px] items-center gap-2 px-2 sm:px-4">
         <button
           type="button"
           onClick={onBack}
@@ -42,7 +42,7 @@ export function AIHeader({
           <img src="/images/classora-ia.webp" alt="Classora IA" width={668} height={104} className="h-[22px] w-auto object-contain" />
         </div>
 
-        <div className="flex items-center gap-0.5 text-neutral-600">
+        <div className="flex items-center gap-1 text-neutral-600">
           <button
             type="button"
             onClick={onMenu}

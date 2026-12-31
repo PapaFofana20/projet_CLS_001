@@ -431,12 +431,16 @@ button:active, a:active, [role="button"]:active {
 .print-only { display: none; }
 
 /* ==========================================================================
-   CLASSORA AI — CONVERSATION STYLE WHATSAPP, PALETTE CLASSORA
-   Fond blanc, bulles vert forêt (utilisateur) / vert lime (IA),
-   en-tête et compositeur blancs, coches lime, accents forêt et leaf.
+   CLASSORA AI — CONVERSATION ÉPURÉE, PALETTE CLASSORA
+   Fond légèrement teinté, cartes blanches arrondies sans « queue » de bulle,
+   grandes respirations verticales, en-tête et compositeur blancs,
+   accents forêt et leaf.
    ========================================================================== */
 .wa-chat-bg {
-  background-color: #ffffff;
+  background-color: #fafbf9;
+  background-image:
+    radial-gradient(1200px 500px at 85% -10%, rgba(18, 161, 80, 0.04), transparent 60%),
+    radial-gradient(900px 420px at 0% 110%, rgba(198, 240, 104, 0.06), transparent 60%);
 }
 
 .wa-bubble {
@@ -446,19 +450,19 @@ button:active, a:active, [role="button"]:active {
 /* Champs de saisie : pas de contour vert global au focus. */
 .wa-input:focus-visible { outline: none; }
 
-/* Markdown rendu dans une bulle lime Classora : texte encre, liens forêt. */
+/* Markdown rendu dans une carte blanche Classora : texte encre, liens forêt. */
 .wa-markdown > :first-child { margin-top: 0; }
 .wa-markdown > :last-child { margin-bottom: 0; }
 .wa-markdown p,
 .wa-markdown li,
 .wa-markdown blockquote {
   color: var(--color-ink);
-  font-size: 14.5px;
-  line-height: 1.45;
+  font-size: 15px;
+  line-height: 1.7;
 }
-.wa-markdown p { margin: 0.35rem 0; }
+.wa-markdown p { margin: 0.5rem 0; }
 .wa-markdown ul,
-.wa-markdown ol { margin: 0.35rem 0; padding-left: 1.25rem; }
+.wa-markdown ol { margin: 0.5rem 0; padding-left: 1.35rem; }
 .wa-markdown strong { color: var(--color-forest); }
 .wa-markdown h2,
 .wa-markdown h3,
