@@ -42,7 +42,7 @@ test("peekPreAuthSession lit l'agent sans consommer le jeton", () => {
 test("un token falsifié ou tronqué est refusé", () => {
   const token = createPreAuthSession("agent-789");
   const [payload, sig] = token.split(".");
-  assert.equal(peekPreAuthSession(`${payload}.${sig.slice(0, -1)}0`), null);
+  assert.equal(peekPreAuthSession(`${payload}.${sig.slice(0, -1)}${sig.endsWith("0") ? "1" : "0"}`), null);
   assert.equal(peekPreAuthSession("token-invalide"), null);
   assert.equal(peekPreAuthSession(""), null);
 });

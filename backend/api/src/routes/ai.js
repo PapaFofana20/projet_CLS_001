@@ -1,5 +1,5 @@
 /**
- * Classora AI — API conversationnelle (CrowLLM, streaming NDJSON).
+ * Classora AI — API conversationnelle (fournisseur unique CrowLLM, streaming NDJSON).
  *
  * Routes :
  *   POST   /api/ai/chat                     → réponse streamée + exécution d'outils
@@ -17,7 +17,8 @@
  */
 
 import { AI_CONFIG, isAiConfigured } from "../lib/ai/aiConfig.js";
-import { AiAbortedError, AiUnavailableError, streamChatCompletion, transcribeAudio } from "../lib/ai/crowllm-provider.js";
+import { AiAbortedError, AiUnavailableError } from "../lib/ai/baseProvider.js";
+import { streamChatCompletion } from "../lib/ai/ai-provider.js";
 import { resolveAiContext, canUseTool } from "../lib/ai/permissions.js";
 import { ROLE_LABELS, SUGGESTIONS_BY_ROLE, buildSystemPrompt } from "../lib/ai/systemPrompts.js";
 import { TOOL_REGISTRY, crowllmToolDefinitions } from "../lib/ai/toolRegistry.js";
@@ -170,15 +171,23 @@ async function runAgent({ ctx, req, res, history, emit, lastUserContent = null, 
   res.on("close", onResClose);
 
   const contextHistory = history.slice(-AI_CONFIG.maxContextMessages);
+  const tools = crowllmToolDefinitions(ctx);
+  const systemPrompt = buildSystemPrompt({
+    role: ctx.role,
+    group: ctx.group,
+    schoolName: ctx.schoolName,
+    teacherId: ctx.teacherId,
+    parentId: ctx.parentId,
+    studentId: ctx.studentId,
+  });
   const messages = [
-    { role: "system", content: buildSystemPrompt({ role: ctx.role, schoolName: ctx.schoolName }) },
+    { role: "system", content: systemPrompt },
     ...contextHistory.map((m, i) => ({
       role: m.role,
       // Le dernier message utilisateur peut être enrichi (pièces jointes) pour ce tour uniquement.
       content: lastUserContent !== null && i === contextHistory.length - 1 && m.role === "user" ? lastUserContent : m.content,
     })),
   ];
-  const tools = crowllmToolDefinitions(ctx);
   let fullContent = "";
 
   try {
@@ -237,7 +246,7 @@ async function runAgent({ ctx, req, res, history, emit, lastUserContent = null, 
     // Dernier tour sans outil : si le modèle n'a toujours pas produit de texte,
     // on ne fabrique rien — on signale une erreur explicite.
     if (!fullContent.trim()) {
-      throw new AiUnavailableError("Classora AI n'a pas pu terminer sa réponse. Réessayez.");
+      throw new AiUnavailableError("Classora IA n'a pas pu terminer sa réponse. Réessayez.");
     }
     return fullContent;
   } finally {
@@ -342,7 +351,11 @@ async function handleChat(ctx, req, res) {
       // Annulation volontaire : on ne persiste pas de réponse tronquée.
       return res.end();
     }
-    const safe = e instanceof AiUnavailableError ? e.message : "Classora AI est momentanément indisponible. Réessayez dans un instant.";
+    // Ne jamais exposer le nom d'un fournisseur ou modèle externe à l'utilisateur :
+    // seule l'identité Classora IA est visible.
+    const safe = e instanceof AiUnavailableError && /^Classora (?:IA|AI)\b/i.test(e.message)
+      ? e.message
+      : "Classora IA est momentanément indisponible. Réessayez dans un instant.";
     if (!(e instanceof AiUnavailableError)) logError("ai:chat", new Error(`${e?.constructor?.name ?? "Erreur"}: ${e?.message ?? String(e)}`));
     emit({ type: "error", error: safe });
   }
@@ -435,50 +448,16 @@ async function handleConversations(ctx, req, res, id) {
   return methodNotAllowed(res);
 }
 
-const AUDIO_DATA_URL_RE = /^data:audio\/([a-z0-9.+-]+)(?:;[^,;]+=[^,;]+)*;base64,([A-Za-z0-9+/=\s]+)$/i;
-const AUDIO_EXT = { "x-wav": "wav", wav: "wav", wave: "wav", mpeg: "mp3", mp3: "mp3", mpga: "mp3", mp4: "mp4", "x-m4a": "m4a", m4a: "m4a", ogg: "ogg", webm: "webm" };
-
 /**
- * POST /api/ai/transcribe — dictée vocale de repli (Whisper via CrowLLM).
- * L'audio arrive en data URL JSON, est transcrit puis immédiatement jeté :
- * rien n'est stocké. Mêmes autorisations et limites que le chat.
+ * POST /api/ai/transcribe — la transcription serveur n'est pas disponible :
+ * CrowLLM, fournisseur unique, n'expose aucun modèle audio. La dictée reste
+ * assurée par la Web Speech API du navigateur (Chrome/Edge).
  */
-async function handleTranscribe(ctx, req, res) {
+async function handleTranscribe(_ctx, req, res) {
   if (req.method !== "POST") return methodNotAllowed(res);
-  if (!isAiConfigured()) return res.status(503).json({ error: "Service IA non configuré côté serveur." });
-  const limited = await limit(ctx.svc, `ai:transcribe:${ctx.userId}`, AI_CONFIG.rateLimits.chat);
-  if (limited) return ok(res, { error: limited }, 429);
-
-  let body;
-  try {
-    body = expectObject(req.body);
-  } catch (e) {
-    if (e instanceof ValidationError) return badRequest(res, e.message);
-    throw e;
-  }
-  const audio = body && typeof body.audio === "object" && body.audio !== null ? body.audio : null;
-  const dataUrl = typeof audio?.dataUrl === "string" ? audio.dataUrl : "";
-  const match = AUDIO_DATA_URL_RE.exec(dataUrl);
-  const mimeKey = match ? match[1].toLowerCase() : "";
-  const ext = AUDIO_EXT[mimeKey];
-  if (!match || !ext) return badRequest(res, "Enregistrement audio invalide.");
-  const buffer = Buffer.from(match[2], "base64");
-  if (!buffer.length || buffer.length > 8 * 1024 * 1024) {
-    return badRequest(res, "Enregistrement audio trop court ou trop lourd (8 Mo max).");
-  }
-
-  try {
-    const text = await transcribeAudio({
-      buffer,
-      filename: `dictation.${ext}`,
-      mimeType: mimeKey === "x-wav" || mimeKey === "wave" ? "audio/wav" : `audio/${mimeKey}`,
-    });
-    return ok(res, { text });
-  } catch (e) {
-    if (e instanceof AiUnavailableError) return res.status(503).json({ error: e.message });
-    logError("ai:transcribe", new Error(`${e?.constructor?.name ?? "Erreur"} (status=${e?.status ?? "?"})`));
-    return res.status(503).json({ error: "La transcription vocale est momentanément indisponible. Réessayez dans un instant." });
-  }
+  return res.status(503).json({
+    error: "Transcription serveur indisponible. Utilisez Chrome ou Edge pour dicter votre requête.",
+  });
 }
 
 async function handleCapabilities(ctx, req, res) {
@@ -490,6 +469,7 @@ async function handleCapabilities(ctx, req, res) {
     suggestions: SUGGESTIONS_BY_ROLE[ctx.group] ?? [],
     tools: TOOL_REGISTRY.filter((t) => t.allowedGroups.includes(ctx.group)).map((t) => ({ name: t.name, category: t.category })),
     configured: isAiConfigured(),
+    transcription: false,
   });
 }
 

@@ -1,7 +1,8 @@
 // Dictée vocale pour la conversation Classora AI.
 // Priorité à la reconnaissance vocale du navigateur (Web Speech API, français,
-// temps réel, aucun envoi audio) ; repli sur la transcription Whisper serveur
-// pour les navigateurs qui ne la proposent pas (ex. Firefox).
+// temps réel, aucun envoi audio). CrowLLM n'expose aucun modèle audio : le
+// repli serveur est désactivé et les navigateurs incompatibles sont invités à
+// utiliser Chrome ou Edge.
 // Le texte reconnu remplit le compositeur puis est envoyé quand l'utilisateur
 // arrête l'écoute : on peut décrire sa requête à l'oral et l'envoyer en vocal.
 
@@ -61,6 +62,8 @@ function readAsDataUrl(blob: Blob): Promise<string> {
 
 const MAX_RECORDING_MS = 90_000;
 const MAX_AUDIO_BYTES = 8 * 1024 * 1024;
+const SERVER_TRANSCRIPTION_UNAVAILABLE_MESSAGE =
+  "Transcription serveur indisponible. Utilisez Chrome ou Edge pour dicter votre requête.";
 
 export interface VoiceDictationOptions {
   /** Texte complet affiché dans le compositeur pendant l'écoute. */
@@ -68,11 +71,18 @@ export interface VoiceDictationOptions {
   /** Texte final à envoyer quand l'utilisateur termine l'écoute. */
   onComplete: (text: string) => void;
   onError: (message: string) => void;
+  /** Faux quand aucun fournisseur de transcription serveur n'est configuré. */
+  serverTranscription?: boolean;
 }
 
-export function useVoiceDictation({ onTranscript, onComplete, onError }: VoiceDictationOptions) {
-  const callbacksRef = useRef({ onTranscript, onComplete, onError });
-  callbacksRef.current = { onTranscript, onComplete, onError };
+export function useVoiceDictation({
+  onTranscript,
+  onComplete,
+  onError,
+  serverTranscription = true,
+}: VoiceDictationOptions) {
+  const callbacksRef = useRef({ onTranscript, onComplete, onError, serverTranscription });
+  callbacksRef.current = { onTranscript, onComplete, onError, serverTranscription };
 
   const [listening, setListening] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
@@ -187,6 +197,10 @@ export function useVoiceDictation({ onTranscript, onComplete, onError }: VoiceDi
   }, [finalize]);
 
   const startServerRecorder = useCallback(async () => {
+    if (callbacksRef.current.serverTranscription === false) {
+      fail(SERVER_TRANSCRIPTION_UNAVAILABLE_MESSAGE);
+      return;
+    }
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       fail("Dictée vocale non prise en charge par ce navigateur. Utilisez Chrome ou Edge.");
       return;
@@ -321,6 +335,10 @@ export function useVoiceDictation({ onTranscript, onComplete, onError }: VoiceDi
     rec.onerror = (event) => {
       const code = event.error;
       if (code === "network") {
+        if (callbacksRef.current.serverTranscription === false) {
+          fail(SERVER_TRANSCRIPTION_UNAVAILABLE_MESSAGE);
+          return;
+        }
         // Service vocal du navigateur momentanément injoignable : repli Whisper serveur.
         const current = recognitionRef.current;
         if (current) {

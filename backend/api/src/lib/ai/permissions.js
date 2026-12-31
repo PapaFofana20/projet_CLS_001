@@ -13,6 +13,7 @@ export const AI_ROLE_GROUP = Object.freeze({
   professeur: "professeur",
   instituteur: "professeur",
   eleve: "eleve",
+  parent: "parent",
 });
 
 /** Résout le contexte AI depuis le JWT ; renvoie null si la session est refusée. */
@@ -36,7 +37,7 @@ export async function resolveAiContext(req, res, helpers) {
     return null;
   }
   if (!AI_CONFIG.allowedRoles.includes(caller.role)) {
-    helpers.forbidden(res, "Classora AI est réservé à la direction, aux enseignants et aux élèves.");
+    helpers.forbidden(res, "Classora AI est réservé à la direction, aux enseignants, aux élèves et aux parents.");
     return null;
   }
 

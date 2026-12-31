@@ -27,6 +27,8 @@ interface Props {
   disabled?: boolean;
   error?: string | null;
   variant?: "docked" | "hero";
+  /** Faux quand la transcription serveur n'est pas configurée (repli Chrome/Edge uniquement). */
+  serverTranscription?: boolean;
   onSend: (text: string, attachments: AIAttachmentInput[]) => void;
   onStop: () => void;
   onDismissError?: () => void;
@@ -82,7 +84,16 @@ async function toAttachment(file: File): Promise<AIAttachmentInput> {
 
 const EMOJIS = ["😊", "👍", "🙏", "👏", "🎉", "📚", "✍️", "💡", "✅", "❌", "📝", "🔍", "📊", "📅", "💬", "❤️", "🙌", "🤔", "✨", "📌", "🎓", "🧠", "⏰", "🙂"];
 
-export function AIInput({ streaming, disabled, error, variant = "docked", onSend, onStop, onDismissError }: Props) {
+export function AIInput({
+  streaming,
+  disabled,
+  error,
+  variant = "docked",
+  serverTranscription = true,
+  onSend,
+  onStop,
+  onDismissError,
+}: Props) {
   const hero = variant === "hero";
   const [value, setValue] = useState("");
   const [attachments, setAttachments] = useState<AIAttachmentInput[]>([]);
@@ -103,6 +114,7 @@ export function AIInput({ streaming, disabled, error, variant = "docked", onSend
       window.requestAnimationFrame(() => ref.current?.setSelectionRange(end, end));
     },
     onError: (message) => setVoiceError(message),
+    serverTranscription,
   });
   const voiceRef = useRef(voice);
   voiceRef.current = voice;

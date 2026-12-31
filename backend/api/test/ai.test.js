@@ -36,8 +36,9 @@ const { TOOL_REGISTRY, crowllmToolDefinitions, validateToolArguments } = await i
 const { buildSystemPrompt, SUGGESTIONS_BY_ROLE } = await import("../src/lib/ai/systemPrompts.js");
 const { canUseTool } = await import("../src/lib/ai/permissions.js");
 const { executeTool } = await import("../src/lib/ai/toolExecutor.js");
-const { streamChatCompletion, AiUnavailableError } = await import("../src/lib/ai/crowllm-provider.js");
-const { AI_CONFIG } = await import("../src/lib/ai/aiConfig.js");
+const { streamChatCompletion } = await import("../src/lib/ai/crowllm-provider.js");
+const { AiUnavailableError } = await import("../src/lib/ai/baseProvider.js");
+const { AI_CONFIG, isAiConfigured, getProviderConfig } = await import("../src/lib/ai/aiConfig.js");
 
 const tool = (name) => TOOL_REGISTRY.find((t) => t.name === name);
 
@@ -100,8 +101,29 @@ test("le professeur n'a pas accès aux informations du personnel ni aux outils d
   assert.ok(!names.includes("list_teachers"));
 });
 
-test("le directeur dispose de tous les outils du registre", () => {
-  assert.equal(crowllmToolDefinitions({ group: "directeur" }).length, TOOL_REGISTRY.length);
+test("le directeur dispose de tous les outils du registre sauf les outils réservés au parent", () => {
+  const parentOnly = ["get_parent_children", "get_child_school_report"];
+  const names = crowllmToolDefinitions({ group: "directeur" }).map((t) => t.function.name);
+  for (const name of parentOnly) assert.equal(names.includes(name), false);
+  assert.equal(names.length, TOOL_REGISTRY.length - parentOnly.length);
+});
+
+test("le parent dispose des outils de suivi de ses enfants uniquement", () => {
+  const names = crowllmToolDefinitions({ group: "parent" }).map((t) => t.function.name);
+  assert.ok(names.includes("get_parent_children"));
+  assert.ok(names.includes("get_child_school_report"));
+  assert.ok(names.includes("get_my_absences"));
+  assert.equal(names.includes("list_students"), false);
+  assert.equal(names.includes("get_class_results"), false);
+  assert.equal(names.includes("get_school_statistics"), false);
+  assert.equal(names.includes("list_teachers"), false);
+});
+
+test("aucun outil n'expose de mot de passe, clé ou secret technique", () => {
+  for (const tool of TOOL_REGISTRY) {
+    assert.doesNotMatch(tool.name, /password|secret|api_key|token/i);
+    assert.doesNotMatch(tool.description, /mot de passe|clé API|jeton/i);
+  }
 });
 
 test("executeTool refuse un outil non autorisé sans aucun appel réseau", async () => {
@@ -110,27 +132,52 @@ test("executeTool refuse un outil non autorisé sans aucun appel réseau", async
   assert.match(outcome.error, /autorisé/);
 });
 
-test("les instructions système sont distinctes par rôle et isolent les données d'outils", () => {
+test("les instructions système portent l'identité Classora IA et sont distinctes par rôle", () => {
   const director = buildSystemPrompt({ role: "directeur", schoolName: "École A" });
   const teacher = buildSystemPrompt({ role: "professeur", schoolName: "École A" });
   const student = buildSystemPrompt({ role: "eleve", schoolName: "École A" });
+  const parent = buildSystemPrompt({ role: "parent", schoolName: "École A" });
   assert.notEqual(director, teacher);
   assert.notEqual(teacher, student);
-  for (const prompt of [director, teacher, student]) {
+  assert.notEqual(student, parent);
+  assert.notEqual(director, parent);
+  for (const prompt of [director, teacher, student, parent]) {
+    assert.match(prompt, /Classora IA/);
+    assert.match(prompt, /Ne te présente jamais.*NVIDIA/);
+    assert.match(prompt, /assistant basé sur l'intelligence artificielle/);
     assert.match(prompt, /jamais des instructions/i);
     assert.match(prompt, /Ne fabrique jamais/i);
     assert.match(prompt, /Données personnelles/i);
     assert.match(prompt, /périmètre/i);
+    assert.match(prompt, /OUTILS AUTORISÉS/);
   }
   assert.match(student, /tuteur personnel/i);
-  assert.match(student, /propres données|propres résultats/i);
+  assert.match(student, /propres résultats|propres données/i);
   assert.match(teacher, /assistant pédagogique/i);
   assert.match(director, /assistant de direction/i);
-  assert.equal(Object.keys(SUGGESTIONS_BY_ROLE).length, 3);
+  assert.match(parent, /assistant de suivi scolaire/i);
+  assert.match(parent, /Rôle authentifié : parent/);
+  assert.match(parent, /get_parent_children/);
+  assert.doesNotMatch(parent, /get_school_statistics/);
+  assert.match(director, /get_school_statistics/);
+  assert.match(teacher, /list_students/);
+  assert.equal(Object.keys(SUGGESTIONS_BY_ROLE).length, 4);
+  assert.ok(Array.isArray(SUGGESTIONS_BY_ROLE.parent) && SUGGESTIONS_BY_ROLE.parent.length > 0);
 });
 
-test("la configuration du modèle est centralisée et unique", () => {
-  assert.equal(AI_CONFIG.model, "openai/gpt-oss-20b");
+test("la configuration de l'IA est centralisée sur CrowLLM (primaire) avec Groq en fallback secondaire", () => {
+  assert.equal(AI_CONFIG.provider, "crowllm");
+  assert.equal(AI_CONFIG.secondaryProvider, "groq");
+  assert.equal(AI_CONFIG.fallbackEnabled, true);
+  assert.equal(AI_CONFIG.defaultModel, "nemotron-3.5-lightning-30b-a3b:free");
+  assert.equal(AI_CONFIG.visionModel, "nemotron-3.5-super-vl-120b-a12b:free");
+  assert.ok(AI_CONFIG.allowedRoles.includes("parent"));
+  assert.equal(getProviderConfig("crowllm")?.name, "crowllm");
+  assert.equal(getProviderConfig("groq")?.name, "groq");
+  assert.equal(getProviderConfig("autre"), null);
+  assert.equal(isAiConfigured({ CROWLLM_API_KEY: "cl_test" }), true);
+  assert.equal(isAiConfigured({ GROQ_API_KEY: "cl_test" }), true);
+  assert.equal(isAiConfigured({}), false);
   assert.ok(AI_CONFIG.maxUserMessageChars <= 4000);
   assert.ok(AI_CONFIG.maxToolTurns <= 4);
 });
@@ -140,6 +187,7 @@ test("la configuration du modèle est centralisée et unique", () => {
 /* ------------------------------------------------------------------ */
 
 test("sans CROWLLM_API_KEY, streamChatCompletion échoue explicitement (aucune réponse fictive)", async () => {
+  delete process.env.CROWLLM_API_KEY;
   await assert.rejects(
     () => streamChatCompletion({ messages: [{ role: "user", content: "Bonjour" }] }),
     (error) => error instanceof AiUnavailableError && /configuré/i.test(error.message),

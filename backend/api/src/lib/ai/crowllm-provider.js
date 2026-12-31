@@ -12,8 +12,8 @@ const CROWLLM_MODELS = Object.freeze({
 });
 
 export class CrowllmProvider {
-  constructor(config) {
-    const mergedConfig = {
+  constructor(config = {}) {
+    const baseConfig = {
       name: "crowllm",
       baseUrl: "https://crowllm.com/v1",
       defaultModel: CROWLLM_MODELS.default,
@@ -25,9 +25,11 @@ export class CrowllmProvider {
       maxTokens: 2048,
       requestTimeoutMs: 45000,
       maxRetries: 1,
-      ...config,
     };
-    this.config = mergedConfig;
+    const defined = Object.fromEntries(
+      Object.entries(config).filter(([, value]) => value !== undefined && value !== null && value !== ""),
+    );
+    this.config = { ...baseConfig, ...defined };
     this.name = "crowllm";
   }
 
@@ -109,22 +111,6 @@ export class CrowllmProvider {
     };
   }
 
-  async transcribeAudio({ buffer, filename, mimeType }) {
-    const client = this.getClient();
-    try {
-      const file = new File([buffer], filename, { type: mimeType });
-      const result = await client.audio.transcriptions.create({
-        file,
-        model: "whisper-large-v3-turbo",
-        language: "fr",
-        response_format: "json",
-      });
-      return typeof result?.text === "string" ? result.text.trim() : "";
-    } catch (error) {
-      throw this.toProviderError(error);
-    }
-  }
-
   toProviderError(error) {
     if (error?.name === "APIConnectionTimeoutError" || error?.code === "ETIMEDOUT" || error?.message?.includes("timeout")) {
       return new AiTimeoutError("CrowLLM met trop de temps à répondre.", this.name);
@@ -180,19 +166,8 @@ export function createCrowllmProvider(envConfig = {}) {
 
 // Exportations utilisées par les routes AI (imports de named exports)
 export const streamChatCompletion = async ({ messages, tools, signal, onDelta, model }) => {
-  const provider = new CrowllmProvider({
-    apiKey: process.env.CROWLLM_API_KEY,
-    baseUrl: process.env.CROWLLM_BASE_URL,
-  });
+  const provider = createCrowllmProvider(process.env);
   return provider.streamChatCompletion({ messages, tools, signal, onDelta, model });
-};
-
-export const transcribeAudio = async ({ buffer, filename, mimeType }) => {
-  const provider = new CrowllmProvider({
-    apiKey: process.env.CROWLLM_API_KEY,
-    baseUrl: process.env.CROWLLM_BASE_URL,
-  });
-  return provider.transcribeAudio({ buffer, filename, mimeType });
 };
 
 // Exportations d'erreurs utilisées par les routes AI

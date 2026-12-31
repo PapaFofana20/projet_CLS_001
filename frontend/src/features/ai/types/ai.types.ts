@@ -51,6 +51,8 @@ export interface AICapabilities {
   suggestions: string[];
   tools: { name: string; category: string }[];
   configured: boolean;
+  /** Vrai si un fournisseur de transcription vocale serveur est configuré. */
+  transcription?: boolean;
 }
 
 export type AIStreamEvent =

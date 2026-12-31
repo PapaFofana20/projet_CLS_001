@@ -83,6 +83,7 @@ export function AIWorkspace() {
                 variant="hero"
                 streaming={ai.streaming}
                 disabled={ai.loading || (ai.capabilities !== null && !ai.capabilities.configured)}
+                serverTranscription={ai.capabilities?.transcription !== false}
                 error={ai.error}
                 onSend={(text, attachments) => void ai.sendMessage(text, attachments)}
                 onStop={ai.stopGeneration}
@@ -96,6 +97,7 @@ export function AIWorkspace() {
           <AIInput
             streaming={ai.streaming}
             disabled={ai.loading || ai.loadingConversation || (ai.capabilities !== null && !ai.capabilities.configured)}
+            serverTranscription={ai.capabilities?.transcription !== false}
             error={ai.error}
             onSend={(text, attachments) => void ai.sendMessage(text, attachments)}
             onStop={ai.stopGeneration}

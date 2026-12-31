@@ -6,7 +6,7 @@ import { Link, useLocation } from "react-router-dom";
 import { LogoMark } from "@/components/ui/Brand";
 import { useAuth } from "@/context/AuthContext";
 
-const ALLOWED = new Set(["directeur", "professeur", "instituteur", "eleve"]);
+const ALLOWED = new Set(["directeur", "professeur", "instituteur", "eleve", "parent"]);
 
 export function AIFloatingAssistant() {
   const { pathname } = useLocation();

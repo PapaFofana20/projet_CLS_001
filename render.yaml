@@ -112,9 +112,28 @@ services:
         sync: false
       - key: UPSTASH_REDIS_REST_TOKEN
         sync: false
-      # Classora AI (Groq) — secrets côté serveur uniquement.
+      # Classora IA (CrowLLM primaire, Groq secondaire) — secrets côté serveur uniquement.
+      - key: CROWLLM_API_KEY
+        sync: false
+      - key: CROWLLM_BASE_URL
+        value: https://crowllm.com/v1
+      - key: CROWLLM_MODEL_DEFAULT
+        value: nemotron-3.5-lightning-30b-a3b:free
+      - key: CROWLLM_MODEL_REASONING
+        value: nemotron-3-ultra-550b-a55b:free
+      - key: CROWLLM_MODEL_VISION
+        value: nemotron-3.5-super-vl-120b-a12b:free
+      - key: CROWLLM_MODEL_LIGHT
+        value: nemotron-3.5-bolt-e4b:free
       - key: GROQ_API_KEY
         sync: false
-      # Modèle Groq centralisé (par défaut : openai/gpt-oss-20b si absent).
-      - key: GROQ_MODEL
-        sync: false
+      - key: GROQ_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: GROQ_MODEL_DEFAULT
+        value: llama-3.1-8b-instant
+      - key: GROQ_MODEL_REASONING
+        value: llama-3.3-70b-versatile
+      - key: GROQ_MODEL_VISION
+        value: llama-3.2-11b-vision-preview
+      - key: GROQ_MODEL_LIGHT
+        value: gemma2-9b-it
