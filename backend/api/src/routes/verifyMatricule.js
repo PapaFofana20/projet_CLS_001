@@ -27,13 +27,15 @@ export default route(async (req, res) => {
       return ok(res, { error: "Saisissez le matricule communiqué par votre école." }, 400);
     }
     // Normalisation identique au frontend (schoolService.verifyMatricule) :
-    // trim + majuscules + suppression espaces/tirets + rejet des caractères
-    // ambigus (0/O/1/I) + borne de longueur (anti-balayage).
+    // trim + majuscules + suppression espaces/tirets. Borne de longueur
+    // (anti-balayage). Les caractères sont conservés tels quels : la
+    // vérification RPC fait correspondre exactement, aucun caractère n'est
+    // supprimé (évite la normalisation lossy qui confondrait deux matricules
+    // distincts).
     const matricule = raw
       .trim()
       .toUpperCase()
       .replace(/[\s-]/g, "")
-      .replace(/[01OI]/g, "")
       .slice(0, 20);
     await enforceRateLimit(svc, `verify-matricule:id:${matricule}`, 10, 600);
 

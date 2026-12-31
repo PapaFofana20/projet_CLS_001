@@ -42,10 +42,14 @@ export function encryptTOTPSecret(plain) {
   return `${PREFIX}${iv.toString("base64")}:${tag.toString("base64")}:${ciphertext.toString("base64")}`;
 }
 
-// Déchiffre un secret TOTP stocké. Les secrets historiques en clair sont retournés tels quels.
+// Déchiffre un secret TOTP stocké. Toute valeur sans le préfixe "enc:v1:" est
+// rejetée : le mode compatibilité plaintext a été supprimé pour garantir que
+// aucun secret TOTP ne reste lisible en clair en base de données.
 export function decryptTOTPSecret(stored) {
   if (stored == null) return null;
-  if (typeof stored !== "string" || !stored.startsWith(PREFIX)) return stored;
+  if (typeof stored !== "string" || !stored.startsWith(PREFIX)) {
+    throw new Error("Format de secret TOTP chiffré invalide (préfixe enc:v1: manquant).");
+  }
   const parts = stored.slice(PREFIX.length).split(":");
   if (parts.length !== 3 || parts.some((p) => !p)) {
     throw new Error("Format de secret TOTP chiffré invalide.");

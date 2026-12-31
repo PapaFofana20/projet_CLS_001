@@ -17,6 +17,7 @@ before(async () => {
     SUPABASE_URL: "https://test.supabase.co",
     SUPABASE_SERVICE_ROLE_KEY: "test-service-key",
     MFA_PREAUTH_SECRET: "test-mfa-preauth-secret",
+    TOTP_ENCRYPTION_KEY: "test-totp-enc-key",
     FRONTEND_ORIGIN: "https://ecole.test",
     PORT: "0",
   });

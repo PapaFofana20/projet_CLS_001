@@ -229,6 +229,19 @@ async function runAgent({ ctx, req, res, history, emit, lastUserContent = null, 
           toolOutcome = await executeTool(ctx, req, tool, call.function?.arguments);
         }
         const payload = toolOutcome.ok ? toolOutcome.data : { error: toolOutcome.error };
+        let serialized = JSON.stringify(payload);
+        // Tronquer à une limite de caractère valide : ne jamais couper au milieu
+        // d'un caractère UTF-8 ni d'une structure JSON (évite le JSON invalide
+        // retourné au modèle).
+        if (serialized.length > MAX_TOOL_RESULT_CHARS) {
+          serialized = serialized.slice(0, MAX_TOOL_RESULT_CHARS);
+          // Reculer jusqu'à trouver une frontière valide (espace, virgule,
+          // accolade fermante…) pour préserver la validité JSON.
+          while (serialized.length > 0 && !/[\]}“,;]/.test(serialized.slice(-1))) {
+            serialized = serialized.slice(0, -1);
+          }
+          serialized = serialized.trimEnd() + "…";
+        }
         emit({
           type: "tool_result",
           name: toolName,
@@ -239,7 +252,7 @@ async function runAgent({ ctx, req, res, history, emit, lastUserContent = null, 
         messages.push({
           role: "tool",
           tool_call_id: call.id,
-          content: JSON.stringify(payload).slice(0, MAX_TOOL_RESULT_CHARS),
+          content: serialized,
         });
       }
     }
@@ -427,6 +440,8 @@ async function handleConversations(ctx, req, res, id) {
     }
   }
   if (req.method === "DELETE") {
+    const conversation = await loadConversation(ctx, id);
+    if (!conversation) return notFound(res, "Conversation introuvable.");
     const { error } = await ctx.svc
       .from("ai_conversations")
       .delete()

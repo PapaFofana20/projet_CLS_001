@@ -42,7 +42,7 @@ export default route(async (req, res) => {
     if (!birthDate) return badRequest(res, "La date de naissance est requise pour créer ce compte.");
     const email = requireEmail(body);
     const phone = requireSnPhone(body, "phone", "Le téléphone");
-    const password = requireString(body, "password", "Le mot de passe", { min: 8, max: 128, trim: false });
+    const password = requireString(body, "password", "Le mot de passe", { min: 8, max: 72, trim: false });
 
     const pwError = passwordError(password);
     if (pwError) return badRequest(res, pwError);

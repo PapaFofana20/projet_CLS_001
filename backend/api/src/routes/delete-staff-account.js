@@ -34,14 +34,17 @@ export default route(async (req, res) => {
     const body = expectObject(req.body);
     const userId = requireUuid(body, "userId", "Le compte");
 
-    const { data: target, error } = await svc
+    // Récupérer l'éventuel teacher_id lié avant suppression.
+    const { data: targetWithTeacher, error: teacherError } = await svc
       .from("profiles")
-      .select("id, school_id, role")
+      .select("id, school_id, role, teacher_id")
       .eq("id", userId)
       .maybeSingle();
-    if (error || !target || target.school_id !== caller.schoolId) {
+    if (teacherError || !targetWithTeacher || targetWithTeacher.school_id !== caller.schoolId) {
       return ok(res, { error: "Compte introuvable dans votre école." }, 404);
     }
+    const target = targetWithTeacher;
+
     if (target.role === "directeur") {
       return badRequest(res, "Le compte directeur ne peut pas être supprimé depuis l'application.");
     }
@@ -56,6 +59,13 @@ export default route(async (req, res) => {
     // pour que l'utilisateur ne puisse pas rester connecté avec un token
     // encore valide après la suppression de son compte.
     await revokeUserSessions(svc, userId);
+
+    // Supprimer la fiche enseignante liée (si présente) pour éviter les
+    // données orphelines. La suppression en cascade de profiles est gérée par
+    // la FK auth.users.
+    if (target.teacher_id) {
+      await svc.from("teachers").delete().eq("id", target.teacher_id);
+    }
 
     const { error: deleteError } = await svc.auth.admin.deleteUser(userId);
     if (deleteError) return serverError(res);

@@ -24,8 +24,8 @@ test("decrypt TOTP refuse un format tronqué", () => {
   assert.throws(() => decryptTOTPSecret("enc:v1:abc"), /invalide/i);
 });
 
-test("decrypt TOTP laisse passer les secrets historiques en clair", () => {
-  assert.equal(decryptTOTPSecret("JBSWY3DPEHPK3PXP"), "JBSWY3DPEHPK3PXP");
+test("decrypt TOTP rejette les secrets sans préfixe chiffré (pas de plaintext)", () => {
+  assert.throws(() => decryptTOTPSecret("JBSWY3DPEHPK3PXP"), /invalide/i);
 });
 
 test("decrypt TOTP rejette une altération du chiffré", () => {

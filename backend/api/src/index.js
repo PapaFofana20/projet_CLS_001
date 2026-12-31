@@ -58,6 +58,24 @@ if (!SUPABASE_URL || !SERVICE_KEY) {
   );
 }
 
+if (!process.env.MFA_PREAUTH_SECRET) {
+  console.error(
+    "[scolia-api] MFA_PREAUTH_SECRET absent : le serveur REFUSE de démarrer. " +
+      "Cette variable est OBLIGATOIRE pour les sessions pré-authentifiées MFA (admin). " +
+      "Définissez-la dans les variables d'environnement (Render > Environment) ou .env.local.",
+  );
+  process.exit(1);
+}
+
+if (!process.env.TOTP_ENCRYPTION_KEY) {
+  console.error(
+    "[scolia-api] TOTP_ENCRYPTION_KEY absent : le serveur REFUSE de démarrer. " +
+      "Cette variable est OBLIGATOIRE pour le chiffrement au repos des secrets TOTP. " +
+      "Définissez-la dans les variables d'environnement (Render > Environment) ou .env.local.",
+  );
+  process.exit(1);
+}
+
 // Render ajoute EXACTEMENT un hop de proxy de confiance. Avec `trust proxy:
 // true`, Express accepterait TOUTE la chaîne X-Forwarded-For, y compris une
 // entrée falsifiée par le client (req.ip = maillon le plus à gauche), ce qui

@@ -53,20 +53,6 @@ export default route(async (req, res) => {
       // ilike() laisserait % et _ agir comme jokers (balayage d'écoles/codes).
       const { data: sch } = await svc.from("schools").select("id").eq("matricule", matricule).maybeSingle();
       resolvedSchool = sch?.id ?? null;
-      if (resolvedSchool) {
-        // Pré-validation du matricule élève + de la date de naissance.
-        // Message IDENTIQUE dans les deux cas d'échec : la pré-vérification
-        // ne doit pas servir d'oracle pour énumérer les matricules.
-        const { data: child } = await svc
-          .from("students")
-          .select("id, birth_date")
-          .eq("school_id", resolvedSchool)
-          .eq("matricule", studentMatricule)
-          .maybeSingle();
-        if (!child || child.birth_date !== birthDate) {
-          return badRequest(res, "Vérification échouée. Vérifiez le matricule et la date de naissance de l'élève auprès de l'école.");
-        }
-      }
     }
     if (!resolvedSchool) return badRequest(res, "École introuvable.");
 
@@ -77,6 +63,19 @@ export default route(async (req, res) => {
     const { data: writable, error: writableError } = await svc.rpc("school_is_writable", { p_school_id: resolvedSchool });
     if (writableError || writable !== true) {
       return badRequest(res, "L'abonnement de cette école n'est pas actif.");
+    }
+
+    // Pré-validation du matricule élève + de la date de naissance.
+    // Message IDENTIQUE dans les deux cas d'échec : la pré-vérification
+    // ne doit pas servir d'oracle pour énumérer les matricules.
+    const { data: child } = await svc
+      .from("students")
+      .select("id, birth_date")
+      .eq("school_id", resolvedSchool)
+      .eq("matricule", studentMatricule)
+      .maybeSingle();
+    if (!child || child.birth_date !== birthDate) {
+      return badRequest(res, "Vérification échouée. Vérifiez le matricule et la date de naissance de l'élève auprès de l'école.");
     }
 
     // Vérifier le plafond de demandes EN_ATTENTE (max 100 par école)

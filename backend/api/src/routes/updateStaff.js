@@ -103,6 +103,23 @@ export default route(async (req, res) => {
       if (phone !== undefined) teacherPatch.phone = phone;
       const { error } = await svc.from("teachers").update(teacherPatch).eq("id", target.teacher_id);
       if (error) {
+        // Rollback : l'email Auth et le profil profiles ont déjà été modifiés.
+        // On restaure l'email Auth précédent pour éviter une divergence Auth
+        // / profiles / teachers.
+        if (email !== undefined && email !== (target.email ?? "").toLowerCase()) {
+          await svc.auth.admin.updateUserById(userId, {
+            email: (target.email ?? "").toLowerCase(),
+            email_confirm: true,
+          }).catch(() => {});
+        }
+        if (Object.keys(patch).length > 0) {
+          await svc.from("profiles").update({
+            first_name: target.first_name,
+            last_name: target.last_name,
+            email: target.email,
+            phone: target.phone,
+          }).eq("id", userId).catch(() => {});
+        }
         logError("update-staff", error);
         return serverError(res);
       }
@@ -111,6 +128,19 @@ export default route(async (req, res) => {
     if (target.teacher_id && specialties !== undefined) {
       const { error } = await svc.from("teachers").update({ specialties }).eq("id", target.teacher_id);
       if (error) {
+        // Rollback des modifications précédentes (profils + email Auth).
+        await svc.from("profiles").update({
+          first_name: target.first_name,
+          last_name: target.last_name,
+          email: target.email,
+          phone: target.phone,
+        }).eq("id", userId).catch(() => {});
+        if (email !== undefined && email !== (target.email ?? "").toLowerCase()) {
+          await svc.auth.admin.updateUserById(userId, {
+            email: (target.email ?? "").toLowerCase(),
+            email_confirm: true,
+          }).catch(() => {});
+        }
         logError("update-staff", error);
         return serverError(res);
       }
