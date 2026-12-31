@@ -17,6 +17,7 @@ import { useSchool } from "@/context/SchoolContext";
 import { getPeriods } from "@/data/school";
 import { useAsync } from "@/hooks/useAsync";
 import { getStudentDetail } from "@/services/studentService";
+import type { StudentDetail } from "@/services/studentService";
 import { getStudentGradeHistory } from "@/services/gradeService";
 import { formatCurrency, formatDate, formatNumber } from "@/utils/format";
 import { averageTone } from "@/utils/grades";
@@ -170,7 +171,7 @@ export function StudentHome() {
 }
 
 // Bandeau forêt résumant la moyenne générale de l'élève.
-function HeroCardForStudent({ d, periodLabel, cycle }: { d: any; periodLabel: string | null | undefined; cycle: Cycle }) {
+function HeroCardForStudent({ d, periodLabel, cycle }: { d: StudentDetail; periodLabel: string | null | undefined; cycle: Cycle }) {
   const avg = d.report?.generalAverage;
   const scale = getScale(cycle);
   return (
