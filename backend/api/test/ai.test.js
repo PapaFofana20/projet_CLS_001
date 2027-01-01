@@ -178,7 +178,11 @@ test("la configuration de l'IA est centralisée sur CrowLLM avec les seuls modè
   assert.equal(resolveModel({ CROWLLM_MODEL: "deepseek-v4-flash-0731:free" }), AI_CONFIG.model);
   assert.equal(resolveBaseUrl({}), "https://crowllm.com/v1");
   assert.equal(resolveBaseUrl({ CROWLLM_BASE_URL: "https://exemple.test/v1/" }), "https://exemple.test/v1");
-  assert.ok(AI_CONFIG.allowedRoles.includes("parent"));
+  assert.ok(!AI_CONFIG.allowedRoles.includes("parent"), "parent ne doit plus être autorisé à utiliser Classora AI");
+  assert.ok(AI_CONFIG.allowedRoles.includes("directeur"));
+  assert.ok(AI_CONFIG.allowedRoles.includes("professeur"));
+  assert.ok(AI_CONFIG.allowedRoles.includes("instituteur"));
+  assert.ok(AI_CONFIG.allowedRoles.includes("eleve"));
   assert.equal(isAiConfigured({ CROWLLM_API_KEY: "cl_test" }), true);
   assert.equal(isAiConfigured({ GROQ_API_KEY: "cl_test" }), false);
   assert.equal(isAiConfigured({}), false);

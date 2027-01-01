@@ -106,7 +106,7 @@ export const AI_CONFIG = Object.freeze({
     history: { max: 120, windowSeconds: 300 },
   }),
   /** Rôles autorisés à utiliser Classora AI */
-  allowedRoles: Object.freeze(["directeur", "professeur", "instituteur", "eleve", "parent"]),
+  allowedRoles: Object.freeze(["directeur", "professeur", "instituteur", "eleve"]),
 });
 
 /** Vrai si la clé API CrowLLM est configurée (lecture dynamique de l'env). */

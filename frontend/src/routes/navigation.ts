@@ -107,7 +107,6 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: "/app/bulletins", label: "Bulletins", icon: "description", section: "Scolarité" },
     { to: "/app/timetables", label: "Emploi du temps", icon: "calendar_month", section: "Scolarité" },
     { to: "/app/paiements", label: "Paiements", icon: "payments", section: "Finances" },
-    { to: "/app/ai", label: "Classora AI", icon: "auto_awesome", section: "Outils" },
     profile,
   ]),
 };
@@ -132,7 +131,7 @@ export const ROUTE_ROLES = {
   bulletins: ["directeur", "instituteur", "professeur", "eleve", "parent"] as Role[],
   paiements: ["directeur", "econome", "eleve", "parent"] as Role[],
   parametres: ALL,
-  ai: ["directeur", "professeur", "instituteur", "eleve", "parent"] as Role[],
+  ai: ["directeur", "professeur", "instituteur", "eleve"] as Role[],
 };
 
 export interface NavOptions {

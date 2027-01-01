@@ -337,18 +337,10 @@ test("les pièces jointes texte sont réellement transmises au modèle", async (
   assert.match(String(lastUser.content), /Les équations du premier degré/);
 });
 
-test("le profil parent est accepté avec ses propres outils uniquement", async () => {
+test("le profil parent est refusé sur Classora AI (réservé à la direction, aux enseignants et aux élèves)", async () => {
   conversations.clear(); messages.clear();
-  requestedTool = "get_parent_children";
   const res = await streamChat({ message: "Quels sont mes enfants ?" }, { ...headers("parent-1", "parent", "ecole-a"), "x-test-parent": "par-1" });
-  assert.equal(res.status, 200);
-  const system = lastStreamMessages[0];
-  assert.match(system.content, /Profil IA : parent/);
-  assert.match(system.content, /assistant de suivi scolaire/i);
-  assert.ok(lastStreamTools.some((t) => t.function.name === "get_parent_children"));
-  assert.ok(lastStreamTools.some((t) => t.function.name === "get_child_school_report"));
-  assert.equal(lastStreamTools.some((t) => t.function.name === "list_students"), false);
-  assert.equal(lastStreamTools.some((t) => t.function.name === "get_school_statistics"), false);
+  assert.equal(res.status, 403);
 });
 
 test("une panne fournisseur ne divulgue jamais le nom d'un modèle ou fournisseur externe", async () => {
