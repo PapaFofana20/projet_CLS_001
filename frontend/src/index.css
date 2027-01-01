@@ -439,10 +439,8 @@ button:active, a:active, [role="button"]:active {
    accents forêt et leaf.
    ========================================================================== */
 .wa-chat-bg {
-  background-color: #fafbf9;
-  background-image:
-    radial-gradient(1200px 500px at 85% -10%, rgba(18, 161, 80, 0.04), transparent 60%),
-    radial-gradient(900px 420px at 0% 110%, rgba(198, 240, 104, 0.06), transparent 60%);
+  background-color: #ffffff;
+  background-image: none;
 }
 
 .wa-bubble {

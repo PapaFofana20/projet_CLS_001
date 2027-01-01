@@ -373,7 +373,7 @@ export function AIInput({
                 onKeyDown={onKeyDown}
                 placeholder={transcribing ? "Transcription en cours…" : listening ? "Parlez votre requête…" : "Comment puis-je vous aider aujourd'hui ?"}
                 className={cn(
-                  "wa-input w-full min-h-[84px] max-h-[220px] resize-none bg-transparent px-3 pt-2 text-[16.5px] leading-relaxed text-ink placeholder:text-neutral-400 focus:outline-none",
+                  "wa-input no-scrollbar w-full min-h-[84px] max-h-[220px] resize-none bg-transparent px-3 pt-2 text-[16.5px] leading-relaxed text-ink placeholder:text-neutral-400 focus:outline-none",
                   disabled && "opacity-60",
                   listening && "pointer-events-none text-transparent caret-transparent placeholder:text-transparent",
                 )}
@@ -396,7 +396,7 @@ export function AIInput({
             </div>
           </div>
         ) : (
-          <div className="mx-auto flex h-full items-end rounded-3xl border border-forest/10 bg-white px-2 pb-2 pt-2 shadow-[0_2px_16px_rgba(15,61,30,0.07)] transition focus-within:border-forest/30 focus-within:shadow-[0_4px_24px_rgba(15,61,30,0.1)] sm:px-3">
+          <div className="mx-auto flex h-full items-end rounded-3xl border border-forest/10 bg-white px-2 pb-2 pt-2 shadow-[0_4px_24px_rgba(15,61,30,0.1)] transition focus-within:border-forest/30 focus-within:shadow-[0_8px_32px_rgba(15,61,30,0.14)] sm:px-3">
             <div className="relative flex min-h-[44px] flex-1 items-end gap-0.5">
               {emojiButton}
               {paperclipButton}
@@ -412,11 +412,11 @@ export function AIInput({
                   onChange={(e) => { setValue(e.target.value); }}
                   onKeyDown={onKeyDown}
                   placeholder={transcribing ? "Transcription en cours…" : listening ? "Parlez votre requête…" : "Écrivez votre message…"}
-                  className={cn(
-                    "wa-input min-h-[34px] max-h-[150px] w-full resize-none bg-transparent px-1 py-1.5 text-[15px] leading-[1.4] text-ink placeholder:text-neutral-400 focus:outline-none",
-                    disabled && "opacity-60",
-                    listening && "pointer-events-none text-transparent caret-transparent placeholder:text-transparent",
-                  )}
+                className={cn(
+                  "wa-input no-scrollbar min-h-[34px] max-h-[150px] w-full resize-none bg-transparent px-1 py-1.5 text-[15px] leading-[1.4] text-ink placeholder:text-neutral-400 focus:outline-none",
+                  disabled && "opacity-60",
+                  listening && "pointer-events-none text-transparent caret-transparent placeholder:text-transparent",
+                )}
                 />
                 {listening && (
                   <div className="pointer-events-none absolute inset-0 flex items-center">
