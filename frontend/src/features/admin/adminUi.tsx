@@ -73,7 +73,16 @@ interface HeroCardProps {
 export function HeroCard({ eyebrow, icon, value, label, footnote, children, badge, valueClassName, variant = "forest" }: HeroCardProps) {
   const isOlive = variant === "olive";
   return (
-    <div className={cn("relative overflow-hidden rounded-3xl p-6 shadow-soft", isOlive ? "bg-olive" : "bg-forest", "text-white")}>
+    <div className={cn(
+      "relative overflow-hidden rounded-3xl p-6 shadow-soft",
+      isOlive
+        ? cn(
+            "bg-olive",
+            "[background-image:radial-gradient(circle_at_88%_8%_,rgba(198,240,104,0.25)_,transparent_45%)]",
+          )
+        : "bg-forest",
+      "text-white",
+    )}>
       <div
         className="pointer-events-none absolute inset-0 opacity-20 [background-image:radial-gradient(currentColor_1.4px,transparent_1.4px)] [background-size:18px_18px]"
         aria-hidden="true"
@@ -87,7 +96,7 @@ export function HeroCard({ eyebrow, icon, value, label, footnote, children, badg
             {badge}
           </div>
           <p className={cn("mt-3 text-4xl font-extrabold leading-none tabular-nums sm:text-5xl", valueClassName)}>{value}</p>
-          <p className="mt-2 text-sm text-white/70">{label}</p>
+          <p className={cn("mt-2 text-sm", isOlive ? "text-white" : "text-white/70")}>{label}</p>
         </div>
         <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-lime">
           <Icon name={icon} fill className="text-[26px]" />
@@ -95,7 +104,7 @@ export function HeroCard({ eyebrow, icon, value, label, footnote, children, badg
       </div>
 
       {children && <div className="relative mt-6">{children}</div>}
-      {footnote && <p className="relative mt-4 text-[11px] font-medium text-white/45">{footnote}</p>}
+      {footnote && <p className={cn("relative mt-4 text-[11px] font-medium", isOlive ? "text-white/60" : "text-white/45")}>{footnote}</p>}
     </div>
   );
 }
