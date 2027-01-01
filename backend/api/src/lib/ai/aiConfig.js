@@ -25,7 +25,7 @@ export const NVIDIA_FREE_MODELS = Object.freeze([
  * ne répond pas de façon fiable, sont exclus).
  */
 export const NVIDIA_MODELS = Object.freeze({
-  default: "nemotron-3-ultra-550b-a55b:free",
+  default: "nemotron-3.5-lightning-30b-a3b:free",
   lightning: "nemotron-3.5-lightning-30b-a3b:free",
   vision: "nemotron-3.5-super-vl-120b-a12b:free",
 });

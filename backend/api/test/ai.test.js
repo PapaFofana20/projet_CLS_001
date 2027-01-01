@@ -170,7 +170,7 @@ test("les instructions système portent l'identité Classora IA et sont distinct
 
 test("la configuration de l'IA est centralisée sur CrowLLM avec les seuls modèles NVIDIA", () => {
   assert.equal(AI_CONFIG.baseUrl, "https://crowllm.com/v1");
-  assert.equal(AI_CONFIG.model, "nemotron-3-ultra-550b-a55b:free");
+  assert.equal(AI_CONFIG.model, "nemotron-3.5-lightning-30b-a3b:free");
   assert.equal(isAllowedModel(AI_CONFIG.model), true);
   assert.equal(isAllowedModel("nemotron-3-ultra-550b-a55b-uncensored:free"), false);
   assert.equal(isNvidiaModel("gpt-4o"), false);

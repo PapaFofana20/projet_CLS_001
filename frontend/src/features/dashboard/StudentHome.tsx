@@ -10,7 +10,6 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { LinkButton } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { SchoolMark } from "@/components/ui/Brand";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useCurrentUser } from "@/context/AuthContext";
 import { useSchool } from "@/context/SchoolContext";
@@ -88,18 +87,6 @@ export function StudentHome() {
         {(d) =>
           !d ? null : (
             <div className="space-y-4">
-              {/* Carte d'identité de l'élève (fond forêt, style console admin). */}
-              <Card dark>
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <SchoolMark name={school.schoolName} matricule={school.school?.matricule} size={48} dark />
-                  <div className="text-right">
-                    <p className="text-2xl font-extrabold text-lime">{d.row.firstName} {d.row.lastName}</p>
-                    <p className="text-sm text-white/70">
-                      {d.row.matricule} · {d.classRoom.name}
-                    </p>
-                  </div>
-                </div>
-              </Card>
               {/* Bandeau de synthèse : moyenne générale. */}
               <HeroCardForStudent d={d} periodLabel={periodLabel} cycle={d.classRoom.cycle} />
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -176,6 +163,7 @@ function HeroCardForStudent({ d, periodLabel, cycle }: { d: StudentDetail; perio
   const scale = getScale(cycle);
   return (
     <HeroCard
+      variant="olive"
       eyebrow="Moyenne générale"
       icon="grade"
       value={avg == null ? "—" : `${formatNumber(avg)} / ${scale}`}

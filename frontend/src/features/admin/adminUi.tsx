@@ -66,12 +66,14 @@ interface HeroCardProps {
   children?: ReactNode;
   badge?: ReactNode;
   valueClassName?: string;
+  variant?: "forest" | "olive";
 }
 
-/** Carte vert forêt avec trame de points et halo lime. */
-export function HeroCard({ eyebrow, icon, value, label, footnote, children, badge, valueClassName }: HeroCardProps) {
+/** Carte vert forêt (défaut) ou vert olive avec trame de points et halo lime. */
+export function HeroCard({ eyebrow, icon, value, label, footnote, children, badge, valueClassName, variant = "forest" }: HeroCardProps) {
+  const isOlive = variant === "olive";
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-forest p-6 text-white shadow-soft">
+    <div className={cn("relative overflow-hidden rounded-3xl p-6 shadow-soft", isOlive ? "bg-olive" : "bg-forest", "text-white")}>
       <div
         className="pointer-events-none absolute inset-0 opacity-20 [background-image:radial-gradient(currentColor_1.4px,transparent_1.4px)] [background-size:18px_18px]"
         aria-hidden="true"

@@ -117,7 +117,7 @@ test("seuls les modèles NVIDIA gratuits autorisés figurent dans la configurati
     assert.ok(model.endsWith(":free"));
     assert.ok(isAllowedModel(model));
   }
-  assert.equal(NVIDIA_MODELS.default, "nemotron-3-ultra-550b-a55b:free");
+  assert.equal(NVIDIA_MODELS.default, "nemotron-3.5-lightning-30b-a3b:free");
   assert.equal(Object.keys(NVIDIA_MODELS).length, 3);
   assert.equal(isAllowedModel("nemotron-3.5-bolt-e4b:free"), false);
 });

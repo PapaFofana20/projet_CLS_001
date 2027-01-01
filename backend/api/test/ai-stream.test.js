@@ -116,7 +116,7 @@ before(async () => {
   mock.module("../src/lib/ai/aiConfig.js", {
     exports: {
       ...realAiConfig,
-      AI_CONFIG: { model: "nemotron-3-ultra-550b-a55b:free", maxTokens: 2048, requestTimeoutMs: 45000, maxToolTurns: 4, maxContextMessages: 12, maxUserMessageChars: 4000, maxTitleChars: 100, attachments: { maxFiles: 4, maxImageDataUrlChars: 5_600_000, maxTextChars: 15_000 }, rateLimits: { chat: { max: 20 }, history: { max: 120 } } },
+      AI_CONFIG: { model: "nemotron-3.5-lightning-30b-a3b:free", maxTokens: 2048, requestTimeoutMs: 45000, maxToolTurns: 4, maxContextMessages: 12, maxUserMessageChars: 4000, maxTitleChars: 100, attachments: { maxFiles: 4, maxImageDataUrlChars: 5_600_000, maxTextChars: 15_000 }, rateLimits: { chat: { max: 20 }, history: { max: 120 } } },
       isAiConfigured: () => configured,
     },
   });
