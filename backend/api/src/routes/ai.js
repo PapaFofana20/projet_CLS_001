@@ -506,7 +506,7 @@ async function handleTranscribe(ctx, req, res) {
       error: "Transcription serveur indisponible. Utilisez Chrome ou Edge pour dicter votre requête.",
     });
   }
-  const dataUrl = req.body?.audio;
+  const dataUrl = req.body?.audio?.dataUrl;
   if (!dataUrl || typeof dataUrl !== "string") {
     return badRequest(res, "Aucun audio fourni.");
   }
