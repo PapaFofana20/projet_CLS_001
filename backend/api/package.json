@@ -11,7 +11,8 @@
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
     "admin:bootstrap": "node scripts/bootstrap-admin.mjs",
-    "check": "node --check src/index.js"
+    "check": "node --check src/index.js",
+    "test": "node --experimental-test-module-mocks --test test/"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

@@ -41,6 +41,7 @@ import {
   ok,
   route,
   serverError,
+  RATE_LIMIT_RE,
   unauthorized,
   logError,
 } from "../lib/http.js";
@@ -74,7 +75,12 @@ async function handleStatus(svc, req, res) {
   if (!admin) return;
   const { agent } = admin;
 
-  await enforceRateLimit(svc, `admin-mfa-status:${agent.authUserId}`, 30, 300);
+  try {
+    await enforceRateLimit(svc, `admin-mfa-status:${agent.authUserId}`, 30, 300);
+  } catch (e) {
+    if (e instanceof Error && RATE_LIMIT_RE.test(e.message)) return ok(res, { error: e.message }, 429);
+    throw e;
+  }
 
   return ok(res, {
     mfaEnabled: agent.totpEnabled === true,
@@ -91,7 +97,12 @@ async function handleSetup(svc, req, res) {
   if (!admin) return;
   const { agent } = admin;
 
-  await enforceRateLimit(svc, `admin-mfa-setup:${agent.authUserId}`, 5, 300);
+  try {
+    await enforceRateLimit(svc, `admin-mfa-setup:${agent.authUserId}`, 5, 300);
+  } catch (e) {
+    if (e instanceof Error && RATE_LIMIT_RE.test(e.message)) return ok(res, { error: e.message }, 429);
+    throw e;
+  }
 
   if (agent.totpEnabled === true) {
     return badRequest(res, "Le MFA est déjà activé pour ce compte.");
@@ -124,7 +135,12 @@ async function handleVerifySetup(svc, req, res) {
   if (!admin) return;
   const { agent } = admin;
 
-  await enforceRateLimit(svc, `admin-mfa-verify-setup:${agent.authUserId}`, 10, 300);
+  try {
+    await enforceRateLimit(svc, `admin-mfa-verify-setup:${agent.authUserId}`, 10, 300);
+  } catch (e) {
+    if (e instanceof Error && RATE_LIMIT_RE.test(e.message)) return ok(res, { error: e.message }, 429);
+    throw e;
+  }
 
   const body = expectObject(req.body);
   const token = requireString(body, "token", "Le code TOTP", { min: 6, max: 6 });
@@ -176,7 +192,12 @@ async function handleVerify(svc, req, res) {
   const preAuthToken = requireString(body, "preAuthToken", "Le jeton pré-authentifié", { min: 16 });
   const token = requireString(body, "token", "Le code TOTP", { min: 6, max: 6 });
 
-  await enforceRateLimit(svc, `admin-mfa-verify:ip:${clientIp(req) ?? "sans-adresse"}`, 10, 300);
+  try {
+    await enforceRateLimit(svc, `admin-mfa-verify:ip:${clientIp(req) ?? "sans-adresse"}`, 10, 300);
+  } catch (e) {
+    if (e instanceof Error && RATE_LIMIT_RE.test(e.message)) return ok(res, { error: e.message }, 429);
+    throw e;
+  }
 
   const agentId = peekPreAuthSession(preAuthToken);
   if (!agentId) {
@@ -186,7 +207,12 @@ async function handleVerify(svc, req, res) {
   // Compteur par AGENT en plus de la limite par IP : sans lui, la limite par IP
   // se contourne en distribuant les tentatives (2 codes valides sur 10^6 par
   // fenêtre de 30 s, jeton de pré-auth valable 5 min).
-  await enforceRateLimit(svc, `admin-mfa-verify:agent:${agentId}`, VERIFY_MAX_PER_AGENT, VERIFY_AGENT_WINDOW_SECONDS);
+  try {
+    await enforceRateLimit(svc, `admin-mfa-verify:agent:${agentId}`, VERIFY_MAX_PER_AGENT, VERIFY_AGENT_WINDOW_SECONDS);
+  } catch (e) {
+    if (e instanceof Error && RATE_LIMIT_RE.test(e.message)) return ok(res, { error: e.message }, 429);
+    throw e;
+  }
 
   const { data: agent, error } = await svc
     .from("admin_agents")
@@ -251,7 +277,12 @@ async function handleDisable(svc, req, res) {
   if (!admin) return;
   const { agent } = admin;
 
-  await enforceRateLimit(svc, `admin-mfa-disable:${agent.authUserId}`, 5, 300);
+  try {
+    await enforceRateLimit(svc, `admin-mfa-disable:${agent.authUserId}`, 5, 300);
+  } catch (e) {
+    if (e instanceof Error && RATE_LIMIT_RE.test(e.message)) return ok(res, { error: e.message }, 429);
+    throw e;
+  }
 
   const body = expectObject(req.body);
   const token = requireString(body, "token", "Le code TOTP", { min: 6, max: 6 });

@@ -4,7 +4,7 @@
  * journalisée dans audit_log.
  */
 import { auditAdmin, requireAdminRole, requireSuperAdmin, serviceClient } from "../lib/authAdmin.js";
-import { badRequest, ok, route, serverError, logError } from "../lib/http.js";
+import { badRequest, ok, route, serverError, RATE_LIMIT_RE, logError } from "../lib/http.js";
 import { readPlatformSettings } from "../lib/platformSettings.js";
 import { enforceRateLimit } from "../lib/rateLimit.js";
 import { bool, expectObject, optionalString, requireEmail, requireString, ValidationError } from "../lib/validate.js";
@@ -31,7 +31,12 @@ export default route(async (req, res) => {
     if (!admin) return;
     const { caller } = admin;
 
-    await enforceRateLimit(svc, `admin-settings-read:${caller.id}`, 60, 300);
+    try {
+      await enforceRateLimit(svc, `admin-settings-read:${caller.id}`, 60, 300);
+    } catch (e) {
+      if (e instanceof Error && RATE_LIMIT_RE.test(e.message)) return ok(res, { error: e.message }, 429);
+      throw e;
+    }
 
     const { settings, migrationApplied, updatedAt, updatedBy } = await readPlatformSettings(svc);
 
