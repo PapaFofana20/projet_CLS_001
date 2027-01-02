@@ -484,107 +484,72 @@ button:active, a:active, [role="button"]:active {
 .wa-markdown tbody { border-color: rgba(15, 61, 30, 0.12); }
 
 /* ==========================================================================
-   GLOBE LOADER — chargement futuriste (remplace le spinner circulaire)
-   Sphère verte Classora + orbite holographique en anneau rotatif avec un
-   satellite. Tout en CSS, dimensionnable par `width/height` sur .globe-loader.
+   RING LOADER — chargement circulaire moderne (remplace le spinner classique)
+   Un anneau de fond discret sur lequel file un arc lumineux « comète » :
+   une traînée qui s'estompe derrière une tête brillante, qui balaie la bague
+   en accélérant puis ralentit (courbe premium). La couleur d'accent est
+   `currentColor` : l'arc suit automatiquement la couleur du bouton ou du
+   texte qui le contient. 100 % CSS, aucune dépendance.
+   Épaisseur de bague = --ring-thick (en px, posé par le composant ∝ size) ;
+   la bague est dessinée par un masque radial (couronne annulaire).
    ========================================================================== */
-.globe-loader {
+.ring-loader {
   position: relative;
   display: inline-block;
   flex-shrink: 0;
-  /* Le rayon du satellite est dérivé de la taille de l'élément : il reste
-     proportionnel en px, indépendamment de la taille choisie. */
-  --globe-sat-r: 11%;
+  --ring-thick: 2px;
 }
 
-/* Halo : lueur diffuse qui pulse derrière la sphère. */
-.globe-loader__halo {
-  position: absolute;
-  inset: 8%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(198, 240, 104, 0.5) 0%, rgba(198, 240, 104, 0) 68%);
-  animation: globe-pulse 1.8s ease-in-out infinite;
-}
-
-/* La sphère : dégradé radial de forêt vers lime, reflet en haut à gauche. */
-.globe-loader__globe {
-  position: absolute;
-  inset: 20%;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 42%),
-    radial-gradient(circle at 45% 55%, #4d8b43 0%, #0f3d1e 62%, #0d3420 100%);
-  box-shadow:
-    inset -3px -4px 8px rgba(0, 0, 0, 0.28),
-    0 0 12px rgba(198, 240, 104, 0.22);
-  animation: globe-breathe 2.4s var(--ease-in-out) infinite;
-}
-
-/* Porteur de l'orbite : une rotation continue de l'anneau et du satellite. */
-.globe-loader__spin {
-  position: absolute;
-  inset: -4%;
-  animation: globe-spin 1.1s linear infinite;
-}
-.globe-loader--slow .globe-loader__spin,
-.globe-loader__spin.globe-loader__spin--slow {
-  animation-duration: 1.6s;
-}
-
-/* Anneau : ellipse dessinée en perspective (rotateX) pour un effet « orbite ». */
-.globe-loader__ring {
+/* Repère statique : la bague complète, très discrète. */
+.ring-loader__track {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1.5px solid transparent;
-  border-top-color: rgba(198, 240, 104, 0.9);
-  border-right-color: rgba(198, 240, 104, 0.25);
-  border-bottom-color: rgba(198, 240, 104, 0.08);
-  border-left-color: rgba(198, 240, 104, 0.25);
-  transform: rotateX(72deg) rotateZ(0deg);
-  opacity: 0.85;
+  background: currentColor;
+  opacity: 0.14;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring-thick)), #000 calc(100% - var(--ring-thick) + 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring-thick)), #000 calc(100% - var(--ring-thick) + 0.5px));
 }
 
-/* Satellite : petite pastille lumineuse qui circule le long de l'anneau. */
-.globe-loader__sat {
+/* L'arc « comète » : on ne garde que la couronne annulaire via le même
+   masque. Le dégradé conique débute en traînée estompée (0°) et monte
+   jusqu'à une tête pleine (~110°) ; l'ensemble balaie la bague en rotation
+   douce — la tête mène, la traînée suit derrière. */
+.ring-loader__arc {
   position: absolute;
-  top: -7%;
-  left: 50%;
-  width: var(--globe-sat-r);
-  height: var(--globe-sat-r);
-  margin-left: calc(var(--globe-sat-r) / -2);
+  inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--color-lime) 46%, rgba(198, 240, 104, 0.2) 68%);
-  box-shadow: 0 0 8px rgba(198, 240, 104, 0.85);
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    color-mix(in srgb, currentColor 14%, transparent) 55deg,
+    color-mix(in srgb, currentColor 42%, transparent) 78deg,
+    currentColor 110deg,
+    color-mix(in srgb, currentColor 92%, transparent) 113deg,
+    transparent 113.5deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring-thick)), #000 calc(100% - var(--ring-thick) + 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring-thick)), #000 calc(100% - var(--ring-thick) + 0.5px));
+  animation: ring-comet 0.9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
-/* La rotation combinée transforme le cercle de l'anneau en orbite inclinée
-   qui semble « rouler » autour de la sphère. */
-@keyframes globe-spin {
-  to { transform: rotate(360deg); }
+/* Variante plus lente : surveillances fines (saisie, sauvegarde...). */
+.ring-loader--slow .ring-loader__arc {
+  animation-duration: 1.4s;
 }
 
-/* Le "encoding" de présence : le halo gonfle puis se resserre. */
-@keyframes globe-pulse {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.18); }
+/* La comète balaie la bague et pulse légèrement au passage. */
+@keyframes ring-comet {
+  0% { transform: rotate(0deg); opacity: 0.7; }
+  45% { opacity: 1; }
+  100% { transform: rotate(360deg); opacity: 0.7; }
 }
 
-/* La sphère respire légèrement comme une planète vivante. */
-@keyframes globe-breathe {
-  0%, 100% { transform: scale(0.96); }
-  50% { transform: scale(1.02); }
-}
-
-/* Utilisateurs sensibles au mouvement : l'orbite s'arrête, on garde juste le
-   halo et l'état « en attente » statique (le globe reste visible). */
+/* Utilisateurs sensibles au mouvement : l'arc s'immobilise, on garde la
+   bague statique pour l'état « en attente ». */
 @media (prefers-reduced-motion: reduce) {
-  .globe-loader__spin,
-  .globe-loader__halo,
-  .globe-loader__globe {
-    animation: none !important;
-  }
-  .globe-loader__ring {
+  .ring-loader__arc {
+    animation: none;
     opacity: 0.45;
   }
 }

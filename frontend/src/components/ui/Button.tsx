@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { cn } from "@/utils/cn";
 import { preloadRoute } from "@/lib/routePrefetch";
 import { Icon } from "./Icon";
-import { GlobeLoader } from "./GlobeLoader";
+import { RingLoader } from "./RingLoader";
 
 export type ButtonVariant = "primary" | "dark" | "outline" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -48,7 +48,7 @@ interface ButtonProps extends CommonProps, Omit<ButtonHTMLAttributes<HTMLButtonE
 export function Button({ variant, size, icon, className, children, loading, disabled, type = "button", ...rest }: ButtonProps) {
   return (
     <button type={type} disabled={disabled || loading} aria-busy={loading || undefined} className={buttonClasses(variant, size, className)} {...rest}>
-      {loading ? <GlobeLoader size={18} className="globe-loader--slow" /> : icon ? <Icon name={icon} className="text-[20px]" /> : null}
+      {loading ? <RingLoader size={18} className="ring-loader--slow" /> : icon ? <Icon name={icon} className="text-[20px]" /> : null}
       {children}
     </button>
   );

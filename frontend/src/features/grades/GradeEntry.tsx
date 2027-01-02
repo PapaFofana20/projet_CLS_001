@@ -5,7 +5,7 @@ import { AsyncView } from "@/components/ui/AsyncView";
 import { Avatar } from "@/components/ui/Brand";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
-import { GlobeLoader } from "@/components/ui/GlobeLoader";
+import { RingLoader } from "@/components/ui/RingLoader";
 import { Icon } from "@/components/ui/Icon";
 import { SkeletonTable } from "@/components/ui/Skeleton";
 import { useCurrentUser } from "@/context/AuthContext";
@@ -187,7 +187,7 @@ function Sheet({ sheet, period }: { sheet: GradeSheet; period: string }) {
             subtitle={`${sheet.classRoom.name} · coefficient ${sheet.coefficient} · ${sheet.students.length} élèves`}
             action={
               <span aria-live="polite" className="flex min-h-9 items-center gap-2 rounded-full bg-mist px-3 text-xs font-semibold">
-                {status === "saving" && (<> <GlobeLoader size={14} className="globe-loader--slow" /> Enregistrement…</>)}
+                {status === "saving" && (<> <RingLoader size={14} className="ring-loader--slow" /> Enregistrement…</>)}
                 {status === "saved" && (<><Icon name="check_circle" fill className="text-[16px] text-leaf" /> Enregistré à {savedAt}</>)}
                 {status === "error" && (<><Icon name="error" fill className="text-[16px] text-danger" /> Échec</>)}
                 {status === "idle" && (<><Icon name="cloud_done" className="text-[16px] text-neutral-400" /> {sheet.editable ? "Auto" : "Lecture seule"}</>)}

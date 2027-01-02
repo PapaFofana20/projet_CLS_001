@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { GlobeLoader } from "@/components/ui/GlobeLoader";
+import { RingLoader } from "@/components/ui/RingLoader";
 import { Input } from "@/components/ui/Input";
 import { SchoolMark } from "@/components/ui/Brand";
 import type { School } from "@/types";
@@ -104,7 +104,7 @@ export function MatriculeStep({ initial = "", onFound, onBack }: Props) {
       />
       {state === "checking" && (
         <p role="status" className="flex items-center gap-2 text-sm font-medium text-forest">
-          <GlobeLoader size={16} className="globe-loader--slow" />
+          <RingLoader size={16} className="ring-loader--slow" />
           Vérification du matricule…
         </p>
       )}

@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/utils/cn";
-import { GlobeLoader } from "@/components/ui/GlobeLoader";
+import { RingLoader } from "@/components/ui/RingLoader";
 import { AIMessage } from "./AIMessage";
 import { AIWelcome } from "./AIWelcome";
 import { AIAvatar, LockIcon } from "./waIcons";
@@ -93,7 +93,7 @@ export function AIChat({
     return (
       <div className="wa-chat-bg flex flex-1 flex-col items-center justify-center gap-4 p-8" role="status" aria-label="Chargement de la conversation">
         <AIAvatar className="size-16" />
-        <GlobeLoader size={24} className="globe-loader--slow" />
+        <RingLoader size={24} className="ring-loader--slow" />
         <p className="text-sm font-medium text-neutral-500">Chargement de la conversation…</p>
       </div>
     );
