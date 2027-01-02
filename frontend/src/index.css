@@ -363,26 +363,43 @@ button:active, a:active, [role="button"]:active {
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* Barre de défilement des pages publiques sur ordinateur : fond vert forêt
-   (#0f3d1e, couleur principale de la marque) et curseur vert lime, fin et
-   arrondi. La classe `public-site` est posée sur <html> par PublicLayout, et
-   retirée sur les espaces connectés (dashboard, admin, authentification). */
+/* ==========================================================================
+   BARRE DE DÉFILEMENT — design Classora appliqué partout
+   Même style sur toutes les pages (publiques, tableaux de bord client,
+   console admin, authentification) et sur TOUT conteneur défilable, en
+   vertical comme en horizontal (tables, panneaux, listes) : piste vert
+   forêt et curseur vert lime, fin et arrondi. Écarté sur les appareils
+   tactiles (souris requise) où les barres ne s'affichent pas.
+   Les éléments volontairement sans scrollbar (.no-scrollbar) restent
+   masqués grâce à leur spécificité plus forte.
+   ========================================================================== */
 @media (hover: hover) and (pointer: fine) {
   @supports selector(::-webkit-scrollbar) {
-    html.public-site::-webkit-scrollbar { width: 12px; height: 12px; }
-    html.public-site::-webkit-scrollbar-track { background: #0f3d1e; }
-    html.public-site::-webkit-scrollbar-thumb {
+    html::-webkit-scrollbar,
+    *::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    html::-webkit-scrollbar-track,
+    *::-webkit-scrollbar-track {
+      background: #0f3d1e;
+    }
+    html::-webkit-scrollbar-thumb,
+    *::-webkit-scrollbar-thumb {
       border-radius: 9999px;
       border: 3px solid transparent;
       background-color: #c6f068;
       background-clip: content-box;
     }
-    html.public-site::-webkit-scrollbar-thumb:hover { background-color: #d4f584; }
-    html.public-site::-webkit-scrollbar-thumb:active { background-color: #b3dd55; }
-    html.public-site::-webkit-scrollbar-corner { background: #0f3d1e; }
+    html::-webkit-scrollbar-thumb:hover,
+    *::-webkit-scrollbar-thumb:hover { background-color: #d4f584; }
+    html::-webkit-scrollbar-thumb:active,
+    *::-webkit-scrollbar-thumb:active { background-color: #b3dd55; }
+    html::-webkit-scrollbar-corner,
+    *::-webkit-scrollbar-corner { background: #0f3d1e; }
   }
   @supports not selector(::-webkit-scrollbar) {
-    html.public-site {
+    html, * {
       scrollbar-width: thin;
       scrollbar-color: #c6f068 #0f3d1e;
     }
