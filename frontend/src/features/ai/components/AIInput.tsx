@@ -396,8 +396,8 @@ export function AIInput({
             </div>
           </div>
         ) : (
-          <div className="mx-auto flex items-end gap-0.5 sm:px-3">
-            <div className="relative flex min-h-[44px] flex-1 items-end gap-0.5">
+          <div className="mx-auto w-full max-w-[700px] sm:px-3">
+            <div className="relative flex items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-3 py-2 shadow-sm focus-within:border-forest/30 focus-within:shadow-[0_4px_24px_rgba(15,61,30,0.1)] transition">
               {emojiButton}
               {paperclipButton}
               <div className="relative min-w-0 flex-1 self-center">
