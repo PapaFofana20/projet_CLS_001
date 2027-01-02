@@ -3,6 +3,7 @@
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { GlobeLoader } from "@/components/ui/GlobeLoader";
 import { useToast } from "@/context/ToastContext";
 import { PanelHeading } from "@/features/admin/adminUi";
 import type { School } from "@/types";
@@ -71,7 +72,7 @@ export function MatriculeCard({ school }: Props) {
         />
         <div className="mt-6 flex items-center justify-center py-6">
           <div className="flex flex-col items-center gap-4">
-            <div className="animate-spin rounded-full h-10 w-10 border-3 border-forest border-t-transparent" />
+            <GlobeLoader size={40} />
             <p className="text-sm text-neutral-600">Génération du matricule sécurisé…</p>
           </div>
         </div>

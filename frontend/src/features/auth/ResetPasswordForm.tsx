@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Button, LinkButton } from "@/components/ui/Button";
+import { GlobeLoader } from "@/components/ui/GlobeLoader";
 import { Icon } from "@/components/ui/Icon";
 import { PasswordField } from "@/features/auth/PasswordField";
 import { useAuth } from "@/context/AuthContext";
@@ -97,7 +98,7 @@ export function ResetPasswordForm() {
   if (status === "checking") {
     return (
       <div role="status" className="rounded-3xl bg-mist p-8 text-center">
-        <span className="mx-auto block size-8 animate-spin rounded-full border-2 border-forest border-t-transparent" aria-hidden="true" />
+        <GlobeLoader size={30} className="mx-auto block" />
         <p className="mt-4 text-sm font-medium text-neutral-600">Vérification du lien…</p>
       </div>
     );

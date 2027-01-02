@@ -6,6 +6,7 @@ import { useSchool } from "@/context/SchoolContext";
 import type { Role } from "@/types";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { GlobeLoader } from "@/components/ui/GlobeLoader";
 import { isAlwaysAllowed } from "./navigation";
 import { ContactSchoolScreen, RenewScreen, SubscriptionRequiredScreen } from "@/features/subscription/SubscriptionScreens";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -26,13 +27,13 @@ export async function signOutThenRedirect(): Promise<void> {
   window.location.replace("/connexion");
 }
 
-/** Écran de chargement de session : spinner + libellé (au lieu d'un écran blanc). */
+/** Écran de chargement de session : globe + libellé (au lieu d'un écran blanc). */
 // Affiche une attente claire pendant que la session se restaure.
 export function SessionLoading() {
   return (
     <div className="grid min-h-screen place-items-center bg-mist p-4" role="status" aria-label="Chargement de votre session">
-      <div className="flex flex-col items-center gap-3 text-center">
-        <span className="size-10 animate-spin rounded-full border-4 border-forest/15 border-t-forest" aria-hidden="true" />
+      <div className="flex flex-col items-center gap-5 text-center">
+        <GlobeLoader size={48} />
         <p className="text-sm font-semibold text-forest">Chargement de votre session…</p>
       </div>
     </div>
